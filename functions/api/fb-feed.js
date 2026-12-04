@@ -1,6 +1,6 @@
 export async function onRequestGet(context) {
   const { env, request } = context;
-  const pageId = env.FB_PAGE_ID || '61581888696342';
+  const pageId = env.FB_PAGE_ID || 'me';
   const token = env.FB_PAGE_TOKEN;
 
   if (!token) {
