@@ -384,25 +384,6 @@
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10 items-center">
               <!-- Left Column: Calm, Confident Brand Story -->
               <div class="lg:col-span-5 space-y-5">
-                <div class="flex flex-wrap items-center gap-2">
-                  <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#0a2540]/[0.05] border border-[#0a2540]/10 text-[#0a2540] text-xs font-extrabold tracking-wide">
-                    <span class="w-2 h-2 rounded-full bg-[#00d09c]" aria-hidden="true"></span>
-                    <span>${esc(c.eyebrow)}</span>
-                  </div>
-                  <a
-                    id="homeVerifiedReviewsPill"
-                    href="${lang === 'es' ? '/es/reviews' : '/reviews'}"
-                    class="min-h-[34px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#ffde59]/45 hover:bg-[#ffde59] border border-[#0a2540]/20 text-[#0a2540] text-xs font-extrabold tracking-wide transition-colors"
-                  >
-                    <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" class="w-3.5 h-3.5 text-[#F59E0B] shrink-0"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-                    <span id="homeVerifiedReviewsText">${
-                      window.PPO_REVIEWS_STATS && window.PPO_REVIEWS_STATS.totalRatings > 0
-                        ? `${Number(window.PPO_REVIEWS_STATS.overallRating || 4.95).toFixed(2).replace(/\.00$/, '.0')}★ · ${window.PPO_REVIEWS_STATS.totalRatings} ${esc(c.verifiedRatingsSuffix)}`
-                        : `4.95★ · 84+ ${esc(c.verifiedRatingsSuffix)}`
-                    }</span>
-                  </a>
-                </div>
-
                 <h1 class="font-display text-3xl sm:text-4xl xl:text-[2.7rem] text-[#0a2540] leading-[1.1] tracking-tight">
                   <span class="block">${esc(c.h1_line1)}</span>
                   <span class="block mt-1"><span class="text-[#ff1fa9]">${esc(c.h1_hl)}</span>${esc(c.h1_line2)}</span>
@@ -419,12 +400,6 @@
                       <svg viewBox="0 0 16 16" width="12" height="12"><path d="M3.5 8.5 6.5 11.5l6-6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
                     </span>
                     <span>${esc(c.feat1)}</span>
-                  </li>
-                  <li class="flex items-center gap-2.5">
-                    <span class="w-5 h-5 rounded-full bg-[#ff1fa9]/15 text-[#0a2540] inline-flex items-center justify-center shrink-0" aria-hidden="true">
-                      <svg viewBox="0 0 16 16" width="12" height="12"><path d="M3.5 8.5 6.5 11.5l6-6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                    </span>
-                    <span>${esc(c.feat2)}</span>
                   </li>
                   <li class="flex items-center gap-2.5">
                     <span class="w-5 h-5 rounded-full bg-[#ffde59]/45 text-[#0a2540] inline-flex items-center justify-center shrink-0" aria-hidden="true">
@@ -544,33 +519,18 @@
             </div>
           </div>
 
-          <!-- Curated 19-Department Visual Selector Strip (Static & User-Controlled, Zero Marquee Clutter) -->
-          <div class="bg-[#F8FAFC] border-t border-[#0a2540]/10 px-5 sm:px-8 py-4 space-y-2.5">
-            <div class="flex items-center justify-between gap-2">
-              <p class="text-[11px] font-extrabold uppercase tracking-wider text-[#0a2540]/65">
-                ${esc(c.stripHeading)}
-              </p>
-              <div class="hidden sm:flex items-center gap-1.5">
-                <button
-                  type="button"
-                  id="hmStripScrollL"
-                  aria-label="${esc(c.scrollLeftAria)}"
-                  class="w-8 h-8 rounded-full bg-white hover:bg-[#0a2540]/[0.05] border border-[#0a2540]/15 text-[#0a2540] inline-flex items-center justify-center transition-colors"
-                >
-                  <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M9.5 4 5.5 8l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                </button>
-                <button
-                  type="button"
-                  id="hmStripScrollR"
-                  aria-label="${esc(c.scrollRightAria)}"
-                  class="w-8 h-8 rounded-full bg-white hover:bg-[#0a2540]/[0.05] border border-[#0a2540]/15 text-[#0a2540] inline-flex items-center justify-center transition-colors"
-                >
-                  <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M6.5 4 10.5 8l-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                </button>
-              </div>
-            </div>
+          <!-- Curated Department Visual Selector Strip (Static & User-Controlled, Zero Marquee Clutter) -->
+          <div class="bg-[#F8FAFC] border-t border-[#0a2540]/10 px-5 sm:px-8 py-4 flex items-center gap-2.5">
+            <button
+              type="button"
+              id="hmStripScrollL"
+              aria-label="${esc(c.scrollLeftAria)}"
+              class="hidden sm:flex w-8 h-8 shrink-0 rounded-full bg-white hover:bg-[#0a2540]/[0.05] border border-[#0a2540]/15 text-[#0a2540] items-center justify-center transition-colors"
+            >
+              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M9.5 4 5.5 8l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
 
-            <div id="hmDeptStrip" class="flex items-center gap-2.5 overflow-x-auto no-scrollbar py-0.5">
+            <div id="hmDeptStrip" class="flex-1 min-w-0 flex items-center gap-2.5 overflow-x-auto no-scrollbar py-0.5">
               ${CATEGORIES.map((cat, idx) => {
                 const isOn = idx === activeIdx;
                 const label = catTitle(cat, lang);
@@ -599,6 +559,15 @@
                 `;
               }).join('')}
             </div>
+
+            <button
+              type="button"
+              id="hmStripScrollR"
+              aria-label="${esc(c.scrollRightAria)}"
+              class="hidden sm:flex w-8 h-8 shrink-0 rounded-full bg-white hover:bg-[#0a2540]/[0.05] border border-[#0a2540]/15 text-[#0a2540] items-center justify-center transition-colors"
+            >
+              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M6.5 4 10.5 8l-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
           </div>
         </section>
       `;
@@ -674,14 +643,6 @@
 
     render();
     window.addEventListener('ppo:langchange', render);
-    window.addEventListener('ppo:reviewsstats', () => {
-      const textEl = document.getElementById('homeVerifiedReviewsText');
-      const st = window.PPO_REVIEWS_STATS;
-      if (!textEl || !st || !st.totalRatings) return;
-      const c = COPY[getLang()] || COPY.en;
-      const scoreStr = Number(st.overallRating || 4.95).toFixed(2).replace(/\.00$/, '.0');
-      textEl.textContent = `${scoreStr}★ · ${st.totalRatings} ${c.verifiedRatingsSuffix}`;
-    });
   }
 
   if (document.readyState === 'loading') {

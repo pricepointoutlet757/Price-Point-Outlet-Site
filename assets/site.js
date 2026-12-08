@@ -1558,16 +1558,6 @@
       .catch(() => {});
 
     if (activePage === 'showroom') {
-      fetch('/api/reviews')
-        .then((r) => r.json())
-        .then((d) => {
-          if (d && d.ok && d.combinedStats && d.combinedStats.totalRatings > 0) {
-            window.PPO_REVIEWS_STATS = d.combinedStats;
-            window.dispatchEvent(new CustomEvent('ppo:reviewsstats', { detail: d.combinedStats }));
-          }
-        })
-        .catch(() => {});
-
       fetch('/api/fb-feed')
         .then((r) => r.json())
         .then((d) => {
