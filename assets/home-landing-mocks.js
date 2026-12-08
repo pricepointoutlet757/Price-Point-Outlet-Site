@@ -149,7 +149,7 @@
       h1_hl: 'Fresh Finds',
       h1_line2: ' Every Week.',
       story:
-        'We bring in truckloads of overstock and shelf-pulls from America’s leading retailers, inspect and test items in-house here in Williamsburg, and stock our showroom shelves and treasure-hunt bins across 19 departments every week.',
+        'We bring in truckloads of overstock and shelf-pulls from America’s leading retailers, inspect and test items in-house here in Williamsburg, and stock our showroom shelves and treasure-hunt bins every week.',
       feat1: 'Inspected & Tested In-House',
       feat2: '19 Storewide Departments',
       feat3: 'Showroom Shelves & Treasure Bins',
@@ -172,7 +172,7 @@
       h1_hl: 'Nuevos Hallazgos',
       h1_line2: ' Cada Semana.',
       story:
-        'Traemos camiones de excedentes de las principales tiendas del país, revisamos y probamos los artículos aquí en Williamsburg, y surtimos nuestros estantes y contenedores del tesoro en 19 departamentos cada semana.',
+        'Traemos camiones de excedentes de las principales tiendas del país, revisamos y probamos los artículos aquí en Williamsburg, y surtimos nuestros estantes y contenedores del tesoro cada semana.',
       feat1: 'Revisado y Probado en Tienda',
       feat2: '19 Departamentos en Tienda',
       feat3: 'Estantes y Bins del Tesoro',
