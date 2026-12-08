@@ -212,6 +212,43 @@ for (const p of PAGES) {
     esHtml = esHtml
       .replace('href="/" data-i18n="how_cta"', 'href="/es" data-i18n="how_cta"')
       .replace('href="/visit#send-message" data-i18n="faq_ask_cta"', 'href="/es/visit#send-message" data-i18n="faq_ask_cta"');
+
+    // Localize FAQPage JSON-LD structured data to Spanish on /es/how-we-do-it
+    const esFaqEntities = [
+      { q: ES.faq_q1, a: ES.faq_a1 },
+      { q: ES.faq_q2, a: ES.faq_a2 },
+      { q: ES.faq_q3, a: ES.faq_a3 },
+      { q: ES.faq_q4, a: ES.faq_a4 },
+      { q: ES.faq_q5, a: ES.faq_a5 },
+      { q: ES.faq_q6, a: ES.faq_a6 },
+      { q: ES.faq_q7, a: `${ES.faq_a7_a || ''}${ES.faq_a7_hl || ''}${ES.faq_a7_b || ''}` }
+    ]
+      .filter((x) => x.q && x.a)
+      .map((x) => ({
+        '@type': 'Question',
+        name: x.q,
+        acceptedAnswer: { '@type': 'Answer', text: x.a }
+      }));
+
+    if (esFaqEntities.length) {
+      const esFaqBlock = JSON.stringify(
+        {
+          '@type': 'FAQPage',
+          '@id': 'https://pricepointoutlet.us/es/how-we-do-it#faq',
+          mainEntity: esFaqEntities
+        },
+        null,
+        8
+      )
+        .split('\n')
+        .map((line, i) => (i === 0 ? line : `      ${line}`))
+        .join('\n');
+
+      esHtml = esHtml.replace(
+        /\{\s*"@type":\s*"FAQPage"[\s\S]*?\n      \}/,
+        esFaqBlock
+      );
+    }
   }
 
   // Pre-translate static leaf [data-i18n="key"] elements that contain no nested HTML tags
