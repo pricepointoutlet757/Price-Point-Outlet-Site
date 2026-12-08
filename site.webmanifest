@@ -1,0 +1,21 @@
+{
+  "name": "Price Point Outlet — Williamsburg, VA",
+  "short_name": "Price Point Outlet",
+  "description": "Williamsburg's woman-owned name-brand liquidation outlet and treasure-hunt bin store—40–70% below retail every day.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f4f6f9",
+  "theme_color": "#0a2540",
+  "icons": [
+    {
+      "src": "/assets/favicon.png",
+      "sizes": "64x64",
+      "type": "image/png"
+    },
+    {
+      "src": "/assets/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

@@ -1,0 +1,755 @@
+:root {
+  --ppo-magenta: #ff1fa9;
+  --ppo-mint: #00d09c;
+  --ppo-navy: #0a2540;
+  --ppo-yellow: #ffde59;
+  --in-oklab: ;
+}
+
+@supports (background: linear-gradient(in oklab, white, black)) {
+  :root {
+    --in-oklab: in oklab;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  position: relative;
+  isolation: isolate;
+  font-family: 'Bricolage Grotesque', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  color: #0a2540;
+  background-color: #051424;
+  overflow-x: hidden;
+}
+
+/* Fixed 60fps Deep Navy (#0a2540) Vault + Ambient Backlit Showroom Light Pools */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: #0a2540;
+  background-image:
+    radial-gradient(circle 560px at 8% 26%, rgba(255, 31, 169, 0.26), transparent 72%),
+    radial-gradient(circle 580px at 92% 30%, rgba(0, 208, 156, 0.25), transparent 72%),
+    radial-gradient(ellipse 700px 300px at 50% 8%, rgba(255, 222, 89, 0.20), transparent 74%),
+    radial-gradient(circle 520px at 16% 84%, rgba(0, 208, 156, 0.22), transparent 72%),
+    radial-gradient(circle 520px at 86% 82%, rgba(255, 31, 169, 0.24), transparent 72%),
+    radial-gradient(ellipse 95% 62% at 50% 20% var(--in-oklab), #123c68 0%, #0a2540 55%, #041120 100%);
+}
+
+.font-display {
+  font-family: 'Paytone One', 'Bricolage Grotesque', sans-serif;
+  font-weight: 400;
+  font-synthesis: none;
+  letter-spacing: -0.005em;
+}
+
+/* Ambient Blurred Photo Stage */
+.ambient-stage {
+  position: relative;
+  overflow: hidden;
+  background: #0a2540;
+}
+
+.ambient-bg {
+  position: absolute;
+  inset: -18px;
+  width: calc(100% + 36px);
+  height: calc(100% + 36px);
+  object-fit: cover;
+  filter: blur(22px) saturate(1.3) brightness(0.82);
+  transform: scale(1.15);
+  opacity: 0.78;
+  pointer-events: none;
+}
+
+.ambient-fg {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 20px rgba(10, 37, 64, 0.28));
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.group:hover .ambient-fg {
+  transform: scale(1.03);
+}
+
+/* Stretched Full-Card Link & Hot-Pink Pizzazz Price Sticker */
+.stretched-card-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+}
+
+@keyframes priceSheen {
+  0%, 74%, 100% {
+    transform: translate3d(-150%, 0, 0) skewX(-22deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.75;
+  }
+  38% {
+    transform: translate3d(230%, 0, 0) skewX(-22deg);
+    opacity: 0;
+  }
+}
+
+.price-pizzazz-badge {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.3rem 0.85rem 0.34rem;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #ff1fa9 0%, #ff007f 55%, #ff3bb5 100%);
+  color: #ffffff;
+  border: 2.5px solid #ffffff;
+  box-shadow:
+    0 0 0 2px #0a2540,
+    4px 4px 0 1px #0a2540,
+    0 10px 22px rgba(255, 31, 169, 0.55);
+  text-shadow: 0 1.5px 0 #0a2540;
+  transform: rotate(-5deg);
+  overflow: hidden;
+  pointer-events: none;
+  transition: transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.price-pizzazz-badge::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.78), transparent);
+  transform: translate3d(-150%, 0, 0) skewX(-22deg);
+  pointer-events: none;
+}
+
+.group:hover .price-pizzazz-badge {
+  transform: scale(1.1) rotate(-2deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .price-pizzazz-badge::after {
+    animation: priceSheen 5.5s ease-in-out infinite;
+  }
+}
+
+.hard-shadow {
+  box-shadow: 5px 5px 0 0 #0a2540;
+}
+
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.page-animate {
+  animation: pageEnter 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ==========================================================================
+   Showroom Architectural Brand Texture (Tailored Diagonal Pinstripe Weave)
+   ========================================================================== */
+.banner-tex-3b {
+  background-color: #071b30;
+  background-image:
+    radial-gradient(ellipse at 24% 85%, rgba(0, 208, 156, 0.14), transparent 52%),
+    radial-gradient(ellipse at 92% 15%, rgba(255, 31, 169, 0.12), transparent 48%),
+    repeating-linear-gradient(
+      -45deg,
+      rgba(255, 255, 255, 0.032) 0px,
+      rgba(255, 255, 255, 0.032) 1px,
+      transparent 1px,
+      transparent 8px
+    );
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.12),
+    0 18px 38px -14px rgba(10, 37, 64, 0.45);
+}
+
+/* ==========================================================================
+   Compact Showroom Banner & Smooth Vertical Department Loop
+   ========================================================================== */
+@keyframes deptScrollUp {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(0, -50%, 0);
+  }
+}
+
+.dept-v-viewport {
+  position: relative;
+  overflow: hidden;
+  mask-image: linear-gradient(180deg, transparent 0%, #000 20%, #000 80%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 20%, #000 80%, transparent 100%);
+}
+
+.dept-v-track {
+  display: flex;
+  flex-direction: column;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dept-v-track {
+    animation: deptScrollUp 20s linear infinite;
+  }
+  .dept-v-viewport:hover .dept-v-track,
+  .dept-v-viewport:focus-within .dept-v-track {
+    animation-play-state: paused;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dept-v-viewport {
+    overflow-y: auto;
+    mask-image: none;
+    -webkit-mask-image: none;
+  }
+  .dept-v-duplicate {
+    display: none;
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.line-clamp-4 {
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ==========================================================================
+   Reviews Mascot Stage — Comic Pop-Art Sunburst & Halftone Dots
+   ========================================================================== */
+.rv-hero-ad-copy {
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.96);
+}
+
+@media (min-width: 640px) {
+  .rv-hero-ad-copy {
+    font-size: 1.2rem;
+    line-height: 1.58;
+  }
+}
+
+.rv-btn-brand-google {
+  background-color: #ffffff;
+  color: #1f1f1f;
+  border: 2px solid #e2e8f0;
+  box-shadow: 0 6px 16px rgba(2, 8, 18, 0.32);
+  transition: transform 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+}
+
+.rv-btn-brand-google:hover {
+  background-color: #f8fafc;
+  transform: translateY(-1px);
+  box-shadow: 0 10px 22px rgba(2, 8, 18, 0.42);
+}
+
+.rv-btn-brand-facebook {
+  background-color: #1877f2;
+  color: #ffffff;
+  border: 2px solid #1877f2;
+  box-shadow: 0 6px 16px rgba(2, 8, 18, 0.34);
+  transition: transform 150ms ease, background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.rv-btn-brand-facebook:hover {
+  background-color: #166fe5;
+  border-color: #166fe5;
+  transform: translateY(-1px);
+  box-shadow: 0 10px 22px rgba(2, 8, 18, 0.44);
+}
+
+.rv-mascot-stage {
+  --rv-burst-x: 50%;
+  --rv-burst-y: 42%;
+  background-color: #fff6d6;
+  background-image:
+    radial-gradient(circle at var(--rv-burst-x) var(--rv-burst-y), rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0) 46%),
+    radial-gradient(rgba(10, 37, 64, 0.09) 1.35px, transparent 1.35px),
+    repeating-conic-gradient(
+      from -12deg at var(--rv-burst-x) var(--rv-burst-y),
+      rgba(255, 222, 89, 0.42) 0deg 11deg,
+      rgba(255, 255, 255, 0.55) 11deg 22deg
+    ),
+    linear-gradient(125deg, #bdf8e6 0%, #fff4c2 48%, #ffd6ef 100%);
+  background-size: 100% 100%, 14px 14px, 100% 100%, 100% 100%;
+  border: 3px solid #ffde59;
+}
+
+@media (min-width: 900px) {
+  .rv-mascot-stage {
+    --rv-burst-x: 48.5%;
+    --rv-burst-y: 56%;
+  }
+}
+
+/* ==========================================================================
+   Two-Line Navigation Header — Color-Coded Department Awning Tabs
+   ========================================================================== */
+.nav-2line-link {
+  min-height: 50px;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  line-height: 1.15;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.nav-2line-link:focus-visible {
+  outline: 3px solid #ff1fa9;
+  outline-offset: 2px;
+}
+
+.hdr-awning-tab {
+  position: relative;
+  background-color: #f4f6f9;
+  border: 2px solid rgba(10, 37, 64, 0.14);
+  border-bottom: 0;
+  border-radius: 1rem 1rem 0 0;
+  overflow: hidden;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.hdr-awning-tab::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 4px;
+  background-color: var(--tab-accent, #00d09c);
+}
+
+.hdr-awning-tab:hover {
+  background-color: #ffffff;
+  border-color: #0a2540;
+}
+
+.hdr-awning-tab[aria-current="page"] {
+  background-color: #0a2540;
+  border-color: #0a2540;
+}
+
+.hdr-awning-tab[aria-current="page"]::before {
+  height: 5px;
+  background-color: #ffde59;
+}
+
+/* ==========================================================================
+   Editorial 19-Department Realistic Vignette Showcase (Clean, Calm, Upscale)
+   ========================================================================== */
+.hm-editorial-card {
+  background: linear-gradient(135deg, #ffffff 0%, #f9fbfe 58%, #fef9fc 100%);
+  border: 1.5px solid rgba(10, 37, 64, 0.12);
+  box-shadow:
+    0 20px 48px -22px rgba(10, 37, 64, 0.16),
+    0 2px 8px rgba(10, 37, 64, 0.04);
+}
+
+.hm-brand-hairline {
+  height: 4px;
+  background: linear-gradient(
+    90deg,
+    #ff1fa9 0%,
+    #ff1fa9 25%,
+    #00d09c 25%,
+    #00d09c 50%,
+    #ffde59 50%,
+    #ffde59 75%,
+    #0a2540 75%,
+    #0a2540 100%
+  );
+}
+
+.hm-vignette-stage {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  background-color: #0a2540;
+  overflow: hidden;
+  box-shadow: 0 18px 40px -18px rgba(10, 37, 64, 0.35);
+}
+
+@keyframes hmLensFadeIn {
+  from {
+    opacity: 0;
+    transform: scale(1.035);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes hmTitleRise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes hmProgressSweep {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hm-img-enter {
+    animation: hmLensFadeIn 680ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    will-change: opacity, transform;
+  }
+  .hm-title-enter {
+    animation: hmTitleRise 380ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  .hm-progress-run {
+    transform-origin: left center;
+    animation: hmProgressSweep 4800ms linear forwards;
+  }
+}
+
+.hm-paused .hm-progress-run {
+  animation-play-state: paused !important;
+}
+
+/* ==========================================================================
+   Option 1 Backlit LED Lightbox Underglow + Optical Rim Spotlights
+   Applied to Header, Footer, and Every Top-Level Card Across All Pages
+   ========================================================================== */
+
+/* Header: Optical Tricolor Bottom Rim + Downward Backlit Lightbox Underglow */
+#siteHeader > header {
+  position: relative;
+  overflow: visible;
+  border-bottom: 3px solid transparent !important;
+  background-clip: padding-box;
+  box-shadow:
+    0 3px 0 0 #00d09c,
+    0 14px 38px rgba(3, 10, 22, 0.58),
+    -180px 16px 52px rgba(255, 31, 169, 0.42),
+    0 18px 54px rgba(0, 208, 156, 0.38),
+    180px 16px 52px rgba(255, 222, 89, 0.40);
+}
+
+@media (min-width: 1024px) {
+  #siteHeader > header {
+    position: sticky;
+    top: 0;
+  }
+}
+
+#siteHeader > header::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -3px;
+  height: 3px;
+  background: linear-gradient(
+    90deg,
+    #ff1fa9 0%,
+    #ffde59 35%,
+    #00d09c 70%,
+    #ff1fa9 100%
+  );
+  pointer-events: none;
+  z-index: 5;
+}
+
+#siteHeader > header::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 32px;
+  background: linear-gradient(
+    90deg var(--in-oklab),
+    rgba(255, 31, 169, 0.82) 0%,
+    rgba(255, 222, 89, 0.74) 36%,
+    rgba(0, 208, 156, 0.80) 70%,
+    rgba(255, 31, 169, 0.82) 100%
+  );
+  filter: blur(20px);
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* Footer: Optical Tricolor Top Rim + Upward Backlit Lightbox Underglow */
+#siteFooter > footer {
+  position: relative;
+  overflow: visible;
+  border-top: 3px solid transparent !important;
+  box-shadow:
+    0 -3px 0 0 #ff1fa9,
+    0 -16px 42px rgba(3, 10, 22, 0.65),
+    -180px -18px 58px rgba(255, 31, 169, 0.48),
+    0 -20px 60px rgba(255, 222, 89, 0.40),
+    180px -18px 58px rgba(0, 208, 156, 0.48);
+}
+
+#siteFooter > footer::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -3px;
+  height: 3px;
+  background: linear-gradient(
+    90deg,
+    #ff1fa9 0%,
+    #ffde59 50%,
+    #00d09c 100%
+  );
+  pointer-events: none;
+  z-index: 5;
+}
+
+#siteFooter > footer::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: 36px;
+  background: linear-gradient(
+    90deg var(--in-oklab),
+    rgba(255, 31, 169, 0.86) 0%,
+    rgba(255, 222, 89, 0.78) 50%,
+    rgba(0, 208, 156, 0.86) 100%
+  );
+  filter: blur(22px);
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* Keep all page cards clean (zero colored card glow) with crisp grounded depth on #0a2540 */
+body main > section.bg-\[\#0a2540\],
+body #directions > div.bg-\[\#0a2540\],
+body #contact > div.bg-\[\#0a2540\] {
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 22px 48px -12px rgba(2, 8, 18, 0.72);
+}
+
+body main .hm-editorial-card,
+body #homeLandingMount > section,
+body main > section.bg-white,
+body #directions > div.bg-white,
+body #campus-map,
+body #contact > div.bg-white,
+body[data-page="404"] main > div.bg-white,
+body #showroomToolbar,
+body #showroomGrid > article,
+body #showroomGrid > div.bg-white,
+body main > section > a.rounded-3xl,
+body main > section > article.bg-white,
+body main > section > div > article.bg-white,
+body #reviewsGrid > article {
+  box-shadow: 0 18px 40px -12px rgba(2, 8, 18, 0.65);
+}
+
+body #showroomGrid > article:hover,
+body main > section > a.rounded-3xl:hover,
+body #reviewsGrid > article:hover {
+  box-shadow: 0 24px 48px -10px rgba(2, 8, 18, 0.78);
+}
+
+  @media (forced-colors: active) {
+  body main .hm-editorial-card,
+  body #showroomToolbar,
+  body #showroomGrid > article,
+  body main > section > a.rounded-3xl,
+  body #reviewsGrid > article {
+    outline: 2px solid CanvasText;
+  }
+}
+
+.vs-copy-inline-btn {
+  margin-left: 0.45rem;
+  vertical-align: middle;
+}
+
+.vs-msg-textarea {
+  resize: vertical;
+}
+
+.vs-msg-input:focus {
+  border-color: #0a2540;
+  box-shadow: 0 0 0 2px rgba(0, 208, 156, 0.32);
+}
+
+.vs-chevron-open {
+  transform: rotate(180deg);
+}
+
+/* ==========================================================================
+   Mascot Review Stage — 3-Zone Layout:
+   [1. Full Owner Response Bubble (Mascot's Right)] [2. Mascot] [3. Tilted Review Card]
+   ========================================================================== */
+.rv-stage-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  align-items: center;
+  min-height: 292px;
+}
+
+.rv-speech-zone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 76px;
+  position: relative;
+  z-index: 30;
+}
+
+.rv-actor-zone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 20;
+}
+
+.rv-card-perspective {
+  perspective: 920px;
+  transform-style: preserve-3d;
+  display: flex;
+  align-items: center;
+  position: relative;
+  z-index: 15;
+}
+
+.rv-spotlight-card {
+  width: 100%;
+  border-radius: 1.5rem;
+  background-color: #ffffff;
+  color: #0a2540;
+  border: 3px solid #0a2540;
+  box-shadow:
+    6px 8px 0 #0a2540,
+    0 20px 38px rgba(10, 37, 64, 0.22);
+  transform-origin: left center;
+  will-change: transform, opacity;
+}
+
+.rv-bubble-outer {
+  position: relative;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  transform-origin: right center;
+  will-change: transform, opacity;
+}
+
+.rv-bubble-card {
+  position: relative;
+  border-radius: 1.35rem;
+  background-color: #ffffff;
+  color: #0a2540;
+  border: 3px solid #0a2540;
+  box-shadow:
+    -4px 6px 0 #0a2540,
+    0 14px 28px rgba(10, 37, 64, 0.18);
+  padding: 0.95rem 1.15rem;
+  max-width: 100%;
+}
+
+.rv-bubble-card.is-short-shout {
+  width: auto;
+  padding: 0.6rem 1.15rem;
+  text-align: center;
+}
+
+.rv-bubble-card.is-full-reply {
+  width: 100%;
+  text-align: left;
+}
+
+.rv-bubble-tail {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  background-color: inherit;
+  border-right: 3px solid #0a2540;
+  border-bottom: 3px solid #0a2540;
+  bottom: -9.5px;
+  left: 50%;
+  transform: translateX(-50%) rotate(45deg);
+}
+
+@media (min-width: 900px) {
+  .rv-stage-grid {
+    grid-template-columns: minmax(250px, 1.08fr) 222px minmax(310px, 1.24fr);
+    gap: 0.5rem;
+  }
+
+  .rv-speech-zone {
+    justify-content: flex-end;
+    padding-right: 0.5rem;
+    min-height: 220px;
+  }
+
+  .rv-bubble-outer {
+    justify-content: flex-end;
+  }
+
+  .rv-actor-zone {
+    justify-content: flex-end;
+    margin-right: -6px;
+  }
+
+  .rv-bubble-tail {
+    bottom: auto;
+    left: auto;
+    right: -9.5px;
+    top: 50%;
+    border-right: 3px solid #0a2540;
+    border-top: 3px solid #0a2540;
+    border-bottom: 0;
+    transform: translateY(-50%) rotate(45deg);
+  }
+}

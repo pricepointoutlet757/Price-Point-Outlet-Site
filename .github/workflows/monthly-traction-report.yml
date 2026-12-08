@@ -1,0 +1,35 @@
+name: Monthly Performance & Traction Email Report
+
+on:
+  schedule:
+    # Runs automatically on the 4th of every month at 13:00 UTC (8:00 AM EST / 9:00 AM EDT)
+    # (Waiting until the 4th ensures Google Maps metrics for the completed month are 100% finalized)
+    - cron: '0 13 4 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  send-monthly-report:
+    name: Email Zero-AI Monthly Traction Report to Store Gmail
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Compile MoM comparison metrics and email HTML report via Gmail API
+        env:
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          GBP_CLIENT_ID: ${{ secrets.GBP_CLIENT_ID }}
+          GBP_CLIENT_SECRET: ${{ secrets.GBP_CLIENT_SECRET }}
+          GBP_REFRESH_TOKEN: ${{ secrets.GBP_REFRESH_TOKEN }}
+          GBP_LOCATION_NAME: ${{ secrets.GBP_LOCATION_NAME }}
+        run: node scripts/send-monthly-report.mjs --send

@@ -1,0 +1,1634 @@
+(function () {
+  const FB_PAGE_URL = 'https://www.facebook.com/profile.php?id=61581888696342';
+  const MAPS_PLACE_URL = 'https://www.google.com/maps/place/Price+Point+Outlet/@37.3709472,-76.7793374,17z/data=!4m15!1m8!3m7!1s0x89b08da62c121819:0x68dbafc0c2f89caf!2s7521+Richmond+Rd,+Williamsburg,+VA+23188!3b1!8m2!3d37.3709472!4d-76.7767625!16s%2Fg%2F11b8v5qx40!3m5!1s0x89b08d84eb86d917:0x4d8ee186c0598f4f!8m2!3d37.371719!4d-76.776226!16s%2Fg%2F11yn3s0vfs!5m1!1e4?entry=ttu&g_ep=EgoyMDI2MTIwMi4wIKXMDSoASAFQAw%3D%3D';
+  const LANG_KEY = 'ppo_lang_v3';
+
+  const PAGES = [
+    { id: 'showroom', href: '/', key: 'nav_showroom', l1: 'nav_showroom_1', l2: 'nav_showroom_2', accent: '#ff1fa9' },
+    { id: 'how-we-do-it', href: '/how-we-do-it', key: 'nav_how', l1: 'nav_how_1', l2: 'nav_how_2', accent: '#00d09c' },
+    { id: 'reviews', href: '/reviews', key: 'nav_reviews', l1: 'nav_reviews_1', l2: 'nav_reviews_2', accent: '#ffde59' },
+    { id: 'community', href: '/community', key: 'nav_community', l1: 'nav_community_1', l2: 'nav_community_2', accent: '#ff1fa9' },
+    { id: 'jobs', href: '/jobs', key: 'nav_jobs', l1: 'nav_jobs_1', l2: 'nav_jobs_2', accent: '#00d09c' },
+    { id: 'amanda', href: '/meet-amanda', key: 'nav_amanda', l1: 'nav_amanda_1', l2: 'nav_amanda_2', accent: '#ffde59' },
+    { id: 'visit', href: '/visit', key: 'nav_visit', l1: 'nav_visit_1', l2: 'nav_visit_2', accent: '#00d09c' }
+  ];
+
+  const I18N = {
+    en: {
+      nav_showroom: 'Hot Deals',
+      nav_showroom_1: 'HOT',
+      nav_showroom_2: 'DEALS',
+      nav_how: 'This Is How We Do It!',
+      nav_how_1: 'THIS IS HOW',
+      nav_how_2: 'WE DO IT!',
+      nav_amanda: 'Meet the Owner: Amanda Fekete',
+      nav_amanda_1: 'MEET THE OWNER',
+      nav_amanda_2: 'AMANDA FEKETE',
+      nav_reviews: 'What Our Customers Say About Us',
+      nav_reviews_1: 'WHAT OUR CUSTOMERS',
+      nav_reviews_2: 'SAY ABOUT US',
+      nav_community: "Price Point's Charitable Mission",
+      nav_community_1: "PRICE POINT'S",
+      nav_community_2: 'CHARITABLE MISSION',
+      nav_jobs: 'Job Opportunities',
+      nav_jobs_1: 'JOB',
+      nav_jobs_2: 'OPPORTUNITIES',
+      nav_visit: 'Visit & Contact Us',
+      nav_visit_1: 'VISIT &',
+      nav_visit_2: 'CONTACT US',
+      hdr_loc_kicker: 'Directions & Contact →',
+      hdr_address: '7521-E Richmond Rd · Williamsburg, VA',
+      hdr_hours_kicker: 'Suite E Store Hours',
+      hdr_hours_full: 'Thu–Sat 10a – 6p · Sun 10a – 5p',
+      hdr_open_now: 'Open Now · Suite E',
+      hdr_intake: 'Closed Mon–Wed · Suite E Hours',
+      hdr_special_open: 'Open Today · Special Hours',
+      hdr_special_hours: 'Special Hours Today',
+      hdr_holiday_closed: 'Closed Today · Holiday Hours',
+      hdr_temp_closed: 'Temporarily Closed · Suite E',
+      hdr_today_prefix: 'Today',
+
+      // Footer
+      ftr_blurb: "Williamsburg's woman-owned brand-name liquidation outlet—every item inspected and priced 40–70% below retail every day.",
+      ftr_explore: 'Explore Pages',
+      ftr_storefront: 'Suite E Storefront',
+      ftr_hours: 'Thu–Sat: 10:00 AM – 6:00 PM · Sun: 10:00 AM – 5:00 PM',
+      ftr_intake: 'Mon–Wed: Closed (Suite 9 warehouse receiving)',
+      ftr_copy_l: '© 2026 DP Productions Inc. DBA Price Point Outlet · Williamsburg, VA 23188',
+      ftr_copy_r: 'Virginia Woman-Owned Small Business · Amanda Fekete, Owner',
+
+      // Showroom Page
+      sr_h1_a: 'Name-Brand Finds and Everyday Essentials at ',
+      sr_h1_hl: '40–70% Below',
+      sr_h1_b: ' Retail. Restocked Daily.',
+      dept_1_h: 'Kitchen & Small Appliances',
+      dept_2_h: 'Everyday Essentials',
+      dept_3_h: 'Home, Bedding & Decor',
+      dept_4_h: 'Toys, LEGO & Baby',
+      dept_5_h: 'Tools & Home Improvement',
+      dept_6_h: 'Electronics & Tech',
+      dept_7_h: 'Health & Personal Care',
+      dept_8_h: 'Patio, Lawn & Seasonal',
+      dept_9_h: 'Pet Supplies',
+      dept_10_h: 'Discount Treasure Bins',
+      dept_11_h: 'Amazon Mystery Boxes',
+      sr_feed_kicker: 'Live From Suite E · Restocked Daily',
+      sr_feed_h2: "Today's Hot Deals & Rare Finds",
+      sr_feed_sub: 'Click any item below to view the live Facebook post, photos, and availability—first come, first served in store!',
+      sr_syncing: 'Syncing live deals from Facebook...',
+      sr_empty: 'No deals match that price filter right now.',
+      sr_portals_h2: 'Explore Our Store & Community',
+      flt_all: 'Hot Deals!',
+      flt_u40: 'Under $40',
+      flt_o40: '$40+',
+      srt_new: 'Sort: Newest',
+      srt_low: 'Price: Low → High',
+      srt_high: 'Price: High → Low',
+      time_just_now: 'Just now',
+      card_posted: 'Posted Price',
+      card_sold: 'SOLD',
+      card_prev_photo: 'Previous photo',
+      card_next_photo: 'Next photo',
+      card_open_fb: 'Open deal on Facebook',
+      card_foot_l1: 'In store purchase only.',
+      card_foot_l2: 'Limited Quantities. No holds.',
+      card_foot_l3_a: 'Products sell fast, so ',
+      card_foot_link: 'visit us',
+      card_foot_l3_b: ' soon!',
+      prt_1_tag: 'Inside Our Process',
+      prt_1_h: 'This Is How We Do It →',
+      prt_1_p: 'Big-box overstock, every item inspected, dramatic deals in our discount bins, and low overhead—everything priced 40–70% below retail every day.',
+      prt_2_tag: 'Owner & Founder',
+      prt_2_h: '“Hi, I’m Amanda!” →',
+      prt_2_p: 'How local neighbors and 15 years of operations leadership built our store.',
+      prt_3_h: 'Thousands Donated →',
+      prt_3_p: 'Our proud donation partnerships supporting Habitat PGW ReStore & CHKD retail shelves.',
+      hm_photos_kicker: 'Inside Suite E · Williamsburg, VA',
+      hm_photos_h2: 'Inside Our Showroom',
+      hm_photos_sub: 'Take a peek inside our Suite E storefront at The Historic Candle Factory—fresh name-brand shelves, kitchen appliances, LEGO & toys, and treasure bins restocked weekly.',
+      hm_photos_cta: 'See More Photos on Google Maps ↗',
+
+      // How We Do It Page
+      how_h1: 'This Is How We Do It',
+      how_s1_h: 'We Buy Overstock & Excess Inventory',
+      how_s1_p_a: 'We purchase ',
+      how_s1_p_hl: 'large quantities',
+      how_s1_p_b: ' from big box stores in various conditions.',
+      how_s1_pause: 'Pause',
+      how_s1_replay: 'Replay',
+      how_s1_box_l1: 'OVERSTOCK',
+      how_s1_box_l2: 'LIQUIDATION',
+      how_s1_svg_alt: 'Price Point Outlet mascot backing a pallet of Overstock Liquidation out of a big-box semi-truck on his rolling dollar-coin base while sweating, then turning to the camera smiling and wiping his brow.',
+      how_s2_h_hl: 'Every Item',
+      how_s2_h_b: ' Is Inspected',
+      how_s2_p: 'All products are checked and priced against big box retail values.',
+      how_s2_tested: '✓ Power & Motor Verified',
+      how_s2_wm_title: 'KitchenAid Artisan 5 Qt Mixer',
+      how_s2_wm_retail: 'Big-Box Retail Price',
+      how_s2_wm_cart: 'Add to cart',
+      how_s2_svg_alt: 'Photorealistic warehouse workbench where the animated Price Point Outlet mascot unpacks a red stand mixer, plugs it into the wall outlet to test that it works, and gasps in surprise at the $325 Walmart retail price.',
+      how_s3_h_hl: 'Dramatic Deals',
+      how_s3_h_b: ' in Our Discount Bins',
+      how_s3_p: 'Hunt for hidden gems at ridiculous prices!',
+      how_s4_every: 'EVERYTHING',
+      how_s4_svg_alt: 'Price Point Outlet mascot rolling past four 6x3 light-grey raised discount bins labeled Everything $4, $3, $2, and $1, looking surprised at each price and eagerly filling a large royal-blue tote bag.',
+      how_s4_h_a: 'Low Overhead Means ',
+      how_s4_h_hl: 'Big Savings',
+      how_s4_p: 'We keep it simple so prices stay low.',
+      how_s5_beam: 'OVERHEAD',
+      how_s5_svg_alt: 'Customer POV at the checkout counter with a $195 KitchenAid mixer as an OVERHEAD steel beam swings low and out left; the mascot coolly ducks, waves with one hand, and the customer removes one of three $20 bills.',
+      how_s5_h_a: 'The ',
+      how_s5_h_hl: 'Lowest Price Point',
+      how_s5_h_b: ' Is Our Goal',
+      how_s5_p: 'Everything priced 40–70% below retail every day!',
+      how_s3_tag_kicker: '40–70% BELOW RETAIL',
+      how_s3_tag_l1: 'UNBEATABLE',
+      how_s3_tag_l2: 'PRICES!',
+      how_s3_svg_alt: 'Close-up of the KitchenAid Artisan box as the mascot stamps a bright UNBEATABLE PRICES! tag with a realistic price gun, followed by a zoom-out to the mascot smiling with a nod and a wink.',
+      how_cta: 'Check out our Hot Deals and Rare Finds →',
+      faq_kicker: 'Williamsburg Shopper Guide',
+      faq_h2: 'Frequently Asked Questions',
+      faq_q1: 'What kind of store is Price Point Outlet in Williamsburg, VA?',
+      faq_a1: 'Price Point Outlet (DP Productions Inc.) is a woman-owned discount liquidation outlet and treasure-hunt bin store at 7521-E Richmond Rd, Suite E, Williamsburg, VA 23188—serving Williamsburg, Norge, Lightfoot, Toano, Yorktown, Newport News, and Hampton Roads with name-brand merchandise priced 40–70% below retail every day.',
+      faq_q2: 'Are small appliances, tools, and electronics tested before sale?',
+      faq_a2: 'Yes. Before merchandise moves onto our Suite E showroom floor, our team inspects and plug-in tests appliances, power tools, and electronics in-house in our Suite 9 receiving warehouse and prices every item against big-box retail values.',
+      faq_q3: 'How do your discount treasure bins work?',
+      faq_a3: 'Alongside our organized showroom shelves across 19 departments, our raised discount bins are stocked with hidden gems, household essentials, toys, and everyday gadgets priced at flat $4, $3, $2, and $1 tiers.',
+      faq_q4: 'What are your store hours and when do new items hit the floor?',
+      faq_a4: 'Our Suite E storefront is open Thursday–Saturday from 10:00 AM to 6:00 PM and Sunday from 10:00 AM to 5:00 PM. We close Monday–Wednesday to receive, inspect, and restock new truckloads in Suite 9, and we post fresh arrivals to our live Hot Deals feed.',
+      faq_q5: 'Can you hold items posted on the Hot Deals feed?',
+      faq_a5: 'Because overstock quantities are limited and priced 40–70% below retail, all items are sold in store only on a first-come, first-served basis with no holds. We accept cash, credit cards, and debit cards.',
+      faq_q6: 'Do you partner with local charities or commercial overstock suppliers?',
+      faq_a6: 'Yes. We proudly donate thousands of household and hardware items to support Habitat for Humanity Peninsula & Greater Williamsburg ReStore and CHKD thrift stores, and our Suite 9 dock handles commercial pallet and truckload purchasing.',
+      faq_gbp_badge: 'Google Maps Q&A',
+      faq_ask_p: 'Have another question about our inventory or store hours?',
+      faq_ask_cta: 'Send Us a Message →',
+
+      // Meet Amanda Page
+      am_name: 'Amanda Fekete',
+      am_role: 'Owner & Founder · Price Point Outlet (DP Productions Inc.)',
+      am_kicker: 'Woman-Owned Virginia Small Business · Williamsburg, VA',
+      am_h1: '“Hi, I’m Amanda!”',
+      am_p1: 'Several months before opening our storefront, I started buying liquidation pallets—partly for fun, and partly so I could learn how the distribution channels work. I’d list items on Facebook Marketplace and hold large weekend yard sales to move through inventory.',
+      am_p2: 'The local response was incredible. My phone was constantly buzzing with messages—people asking what I had available, when the next sale was, and if I could hold items. I had dozens of pickups scheduled every week, my yard sales drew big crowds, and I loved getting to know so many neighbors along the way. People kept telling me the exact same thing:',
+      am_quote: '“I wish you had a store so I could just come browse!” · “Let me know when you get more stuff in!”',
+      am_p3: 'That’s when I realized there was real demand in our community for a permanent local place where people can hunt for deals regularly—not just wait on an occasional yard sale or hope to catch a listing first.',
+      am_p4: 'Stepping into a brick-and-mortar store also felt like coming home professionally. Earlier in my career, I spent 15 years in operations management with McDonald’s Corporation, working my way up from Assistant General Manager to General Manager. Over those years, I was fortunate to learn how to steward multi-million-dollar store budgets, open brand-new locations from the ground up, help turn struggling stores around, and build welcoming teams around four everyday habits: quality, service, cleanliness, and value. All of that experience gave me the foundation to build Price Point Outlet in a disciplined, organized, customer-first way.',
+      am_p5: 'I hope you love shopping my store as much as I’ve loved building it for our community—and when you find a deal you love, please tell your friends and neighbors about us!',
+
+      // Community Giving Page
+      cm_kicker: 'Community Impact & Charitable Partnerships',
+      cm_h1: 'Thousands of Products Donated to Support Local Retail Nonprofits.',
+      cm_sub: 'We are deeply proud to partner with local charitable organizations—donating thousands of quality household, hardware, lighting, and family items directly to assist their retail store inventory while keeping good merchandise out of landfills.',
+      cm_hab_tag: 'Peninsula & Greater Williamsburg',
+      cm_hab_h: 'Habitat for Humanity Peninsula & Greater Williamsburg ReStore',
+      cm_hab_p: 'Through an ongoing local donation partnership, Price Point Outlet donates thousands of home-improvement goods, lighting, small appliances, hardware, and household essentials to help stock local Habitat ReStore shelves—supporting affordable homebuilding for families right here in Greater Williamsburg and across the Peninsula.',
+      cm_hab_foot: 'Proud Local ReStore Inventory Partner',
+      cm_chkd_tag: 'Norfolk & Hampton Roads',
+      cm_chkd_h: 'CHKD — Children’s Hospital of The King’s Daughters',
+      cm_chkd_p: 'We have also proudly donated bulk retail products to support CHKD’s thrift store operations in Norfolk—helping stock charitable retail floors whose proceeds support pediatric care, equipment, and services for children across Coastal Virginia.',
+      cm_chkd_foot: 'Supporting Pediatric Care Through Retail Giving',
+
+      // Visit & Contact Us Page
+      vs_kicker: 'Visit & Contact Us',
+      vs_h1: 'The Historic Candle Factory · Williamsburg, VA',
+      vs_sub: 'Visit our public retail storefront in Suite E at 7521-E Richmond Rd, Williamsburg, VA 23188 (James City County), with plenty of free on-site parking right out front.',
+      vs_se_tag: 'Suite E · Public Storefront',
+      vs_se_h1: 'Thu – Sat: 10:00 AM – 6:00 PM',
+      vs_se_h2: 'Sun: 10:00 AM – 5:00 PM',
+      vs_s9_tag: 'Suite 9 · Warehouse Facility',
+      vs_s9_h1: 'Mon – Wed: Closed to Public',
+      vs_s9_note: 'Scheduled commercial freight, pallet receiving & testing',
+      vs_spec_kicker: 'Live Google Schedule Update · Holiday & Special Hours',
+      vs_spec_closed: 'Closed',
+      vs_call_cta: 'Call (757) 504-4436',
+      vs_msg_fb: 'Message Us on Facebook',
+      vs_copy_addr: 'Copy Address',
+      vs_copied_addr: 'Address Copied!',
+      vs_maps: 'Open in Google Maps',
+      vs_fb: 'Follow Us on Facebook',
+      vs_rt_kicker: 'Google Live Traffic · Route Finder',
+      vs_rt_h2: 'See How Long Your Drive Takes',
+      vs_rt_label: 'Step 1: Enter Where You Are Starting From',
+      vs_rt_hint: 'Type your street address, town, or ZIP code in the box below (or click Use My Location for GPS), then click Check Time.',
+      vs_rt_placeholder: 'Example: 401 W Duke of Gloucester St or 23185',
+      vs_rt_gps: 'Use My Location',
+      vs_rt_gps_locating: 'Locating…',
+      vs_rt_calc: 'Check Time',
+      vs_rt_prompt: 'Enter your starting location above and click Check Time to see your live drive time, miles, and current traffic.',
+      vs_rt_from_prefix: 'Driving from',
+      vs_rt_loading: 'Checking live Google traffic…',
+      vs_rt_traffic_clear: 'Clear Traffic',
+      vs_rt_traffic_mod: 'Moderate Traffic',
+      vs_rt_traffic_heavy: 'Heavy Traffic',
+      vs_rt_estimated: 'Estimated Drive',
+      vs_rt_via_prefix: 'Fastest route via',
+      vs_rt_min_unit: 'min',
+      vs_rt_mi_unit: 'mi',
+      vs_rt_get_dir: 'Step 2: Open Turn-by-Turn Directions',
+      vs_rt_nav_hint: 'Pick your favorite map app below to start GPS directions straight to our front parking lot:',
+      vs_rt_nav_gmaps: 'Google Maps ↗',
+      vs_rt_nav_apple: 'Apple Maps ↗',
+      vs_rt_nav_waze: 'Waze ↗',
+      vs_rt_err_empty: 'Type your street address, town, or ZIP code first (or click Use My Location).',
+      vs_rt_err_gps: 'Could not read your GPS location. Type your street address, town, or ZIP code instead.',
+      vs_rt_err_route: 'Could not calculate driving time from that spot. Try a nearby town name or ZIP code.',
+      vs_rt_my_gps_label: 'Your Current Location',
+      vs_map_kicker: 'Historic Candle Factory Campus Guide',
+      vs_map_h2: 'Interactive Map & Entrance Guide',
+      vs_map_btn_road: 'Map View',
+      vs_map_btn_sat: 'Satellite View',
+      vs_map_iframe_title: 'Interactive Google Map for Price Point Outlet at 7521-E Richmond Rd, Williamsburg, VA 23188',
+      vs_camp_e_badge: 'Shoppers · Walk-In Entrance',
+      vs_camp_e_h3: 'Suite E · Retail Storefront & Free Front Lot',
+      vs_camp_e_p: 'Pull directly into The Historic Candle Factory off US-60 (Richmond Rd). Free customer parking is right outside Suite E with ground-level cart and stroller access.',
+      vs_camp_e_cta: 'Focus Suite E Storefront Map',
+      vs_camp_9_badge: 'Carriers & Suppliers · By Appointment',
+      vs_camp_9_h3: 'Suite 9 · Receiving & Loading Dock',
+      vs_camp_9_p: 'Scheduled pallet, LTL, and truckload deliveries unload at the exact Suite 9 dock pin (37°22\'17.4"N 76°46\'36.4"W). Click to drop an aerial satellite pin on the dock.',
+      vs_camp_9_cta: 'Pin Suite 9 Loading Dock (Satellite)',
+      vs_camp_9_dock_link: 'Open Dock Pin in Google Maps ↗',
+      vs_camp_tip_h: 'Local Highway Landmark',
+      vs_camp_tip_p: 'Located on US-60 (Richmond Rd) in Norge, minutes from I-64 Exit 231A (Norge / Croaker) and Exit 234 (Lightfoot).',
+      vs_contact_kicker: 'Shopper & General Contact',
+      vs_contact_h2: 'Questions? Reach Out Anytime',
+      vs_contact_p: 'Have a question about store hours, an item you spotted on our Hot Deals feed, or planning your first visit? Call our Suite E storefront during open hours, message us on Facebook, or click Send Us a Message below.',
+      vs_contact_phone_lbl: 'Storefront Phone (Thu–Sun)',
+      vs_contact_fb_lbl: 'Quick Item & Deal Questions',
+      vs_msg_open_kicker: 'Email Our Store Team',
+      vs_msg_open_btn: 'Send Us a Message',
+      vs_msg_name_lbl: 'Your Name',
+      vs_msg_name_ph: 'First and last name',
+      vs_msg_email_lbl: 'Your Email Address',
+      vs_msg_email_ph: 'you@example.com',
+      vs_msg_body_lbl: 'Your Message',
+      vs_msg_body_ph: 'Type your question or message here...',
+      vs_msg_send_btn: 'Send Message',
+      vs_msg_sending: 'Sending…',
+      vs_msg_sent_ok: 'Message sent! Thank you—our team will reply to your email soon.',
+      vs_msg_activate_note: 'One-time inbox setup sent to store Gmail—click Activate Form in Gmail to enable live messages.',
+      vs_msg_err_fields: 'Please fill in your name, email address, and message.',
+      vs_msg_err_send: 'Could not send your message right now. Please try again in a moment.',
+      vs_b2b_kicker: 'Commercial, Freight & Partner Desk',
+      vs_b2b_h: 'Company & Supplier Profile',
+      vs_b2b_p: 'For wholesale truckload/pallet liquidation sourcing, Suite 9 freight carrier scheduling, charitable donation inquiries, or business verification:',
+      vs_dt_ent: 'Legal Entity',
+      vs_dd_ent: 'DP Productions Inc.',
+      vs_dt_dba: 'Trade Name (DBA)',
+      vs_dd_dba: 'Price Point Outlet',
+      vs_dt_own: 'Owner & Founder',
+      vs_dd_own: 'Amanda Fekete',
+      vs_dt_cls: 'Classification',
+      vs_dd_cls: 'Virginia Woman-Owned Small Business',
+      vs_dt_jur: 'Jurisdiction',
+      vs_dd_jur: 'James City County, VA',
+      vs_dt_fac: 'Facilities',
+      vs_dd_fac: 'Suite E Storefront · Suite 9 Warehouse',
+      vs_dt_naics: 'NAICS Codes',
+      vs_dd_naics: '459999 · 423990',
+      vs_email_cta: 'Email pricepointoutlet757@gmail.com',
+
+      // Job Opportunities Page
+      jb_kicker: 'Careers & Team Roles · Williamsburg, VA',
+      jb_h1: 'Job Opportunities',
+      jb_sub: 'At Price Point Outlet, our team works across our Suite E retail showroom, our Suite 9 receiving and inspection warehouse, and our daily digital deal channels to bring Greater Williamsburg 40–70% off big-box retail every day.',
+      jb_status_h: 'Hiring Status: We Are Not Currently Hiring',
+      jb_status_p: 'All current team positions are filled. Review our core department roles below and check back here as our Williamsburg operation grows.',
+      jb_status_pill: '0 Open Positions',
+      jb_sec_kicker: 'Storefront, Warehouse & Digital Operations',
+      jb_sec_h2: 'Core Team Positions',
+      jb_sec_note: 'Suite E & Suite 9 · 7521-E Richmond Rd, Williamsburg, VA',
+      jb_closed_badge: 'Not Currently Hiring',
+      jb_filled_label: 'Position Filled',
+      jb_r1_dept: 'Suite E Storefront · Thu–Sun Shifts',
+      jb_r1_title: 'Retail Associate',
+      jb_r1_desc: 'Welcomes shoppers onto our showroom floor, assists customers browsing name-brand shelves and treasure-hunt discount bins, and keeps checkout fast, friendly, and organized.',
+      jb_r1_b1: 'Provide warm customer service and accurate point-of-sale checkout.',
+      jb_r1_b2: 'Restock showroom displays and refresh $4–$1 discount bins throughout open hours.',
+      jb_r1_b3: 'Maintain clean, tidy aisles and clear everyday outlet price tags.',
+      jb_r1_type: 'Part-Time / Full-Time',
+      jb_r2_dept: 'Suite 9 Warehouse · Mon–Wed Intake',
+      jb_r2_title: 'Warehouse & Logistics',
+      jb_r2_desc: 'Handles commercial pallet receiving, unboxes big-box overstock shipments, tests appliances and electronics, and stages verified merchandise for Thursday opening.',
+      jb_r2_b1: 'Unload commercial freight and Gaylord pallets safely using pallet jacks.',
+      jb_r2_b2: 'Inspect, plug-in test, and verify item quality against big-box retail values.',
+      jb_r2_b3: 'Sort, price-tag, and organize inventory transfers between Suite 9 and Suite E.',
+      jb_r2_type: 'Part-Time / Flexible',
+      jb_r3_dept: 'Suite E & Digital · Hybrid Schedule',
+      jb_r3_title: 'Marketing and Online Presence',
+      jb_r3_desc: 'Showcases fresh showroom arrivals online, photographs featured deals with retail price comparisons, and grows community engagement across local social channels.',
+      jb_r3_b1: 'Photograph newly stocked brand-name finds and weekly showroom highlights.',
+      jb_r3_b2: 'Publish daily Facebook deal posts that power our live online showroom feed.',
+      jb_r3_b3: 'Share store announcements, bin restocks, and local charitable partnerships.',
+      jb_r3_type: 'Part-Time / Hybrid',
+      jb_fut_kicker: 'Future Talent File',
+      jb_fut_h2: 'Keep Your Resume on File for Future Openings',
+      jb_fut_p: 'While we are not currently hiring, we always welcome introductions from dependable, customer-focused neighbors in Greater Williamsburg. Send a short note and resume with your preferred role in the subject line, and we will keep your information on file when a position opens.',
+      jb_eoe: 'DP Productions Inc. DBA Price Point Outlet is an Equal Opportunity Employer in James City County, Virginia.',
+      jb_fut_cta: 'Email Resume for Future File',
+
+      // Customer Reviews Page
+      rv_h1: 'What Our Customers Say About Us',
+      rv_sub: "If you've never been here, then seeing is believing! And if you've already been here, then you already know! So if you already know the value and variety we provide to our community, please share an honest review about our deals or your experience. Please and Thank You!",
+      rv_btn_google: 'Review Us on Google ↗',
+      rv_btn_fb: 'Review Us on Facebook ↗',
+      rv_seal_sub: '4★ & 5★ Verified Customer Reviews',
+      rv_feed_sr: 'Verified 4 and 5 Star Reviews',
+      rv_syncing: 'Loading verified 4★ & 5★ customer reviews...',
+      rv_flt_all: 'All 4★ & 5★ Reviews',
+      rv_flt_fb: 'Facebook',
+      rv_flt_gg: 'Google',
+      rv_srt_new: 'Sort: Newest First',
+      rv_srt_old: 'Sort: Oldest First',
+      rv_recommends: 'Recommends',
+      rv_verified_fb: 'Verified Facebook Shopper',
+      rv_verified_gg: 'Verified Google Reviewer',
+      rv_view_src: 'View Review ↗',
+      rv_load_more: 'Show More Reviews',
+      rv_gg_empty_h: 'Share Your Experience on Google Maps',
+      rv_gg_empty_p: 'Visited our Suite E showroom in Williamsburg? Leave us a Google review to help local deal-hunters discover Price Point Outlet!',
+      rv_gg_empty_cta: 'Open Price Point Outlet on Google Maps ↗',
+      rv_stage_aww: 'AWWW!',
+      rv_stage_thanks: 'Thank you, {name}!',
+      rv_stage_sr: 'Animated Price Point Outlet mascot slipping on black reading glasses to read customer reviews, sharing owner replies, and blowing thank-you hearts',
+      rv_stage_reply_from: 'Amanda Fekete · Owner Response',
+      rv_owner_reply_lbl: 'Response from Amanda Fekete, Owner',
+      rv_verified_pill_lbl: 'Verified Google & Facebook Ratings'
+    },
+    es: {
+      nav_showroom: 'Ofertas del Día',
+      nav_showroom_1: 'OFERTAS',
+      nav_showroom_2: 'DEL DÍA',
+      nav_how: '¡Así Es Como Lo Hacemos!',
+      nav_how_1: '¡ASÍ ES COMO',
+      nav_how_2: 'LO HACEMOS!',
+      nav_amanda: 'Conoce a la Dueña: Amanda Fekete',
+      nav_amanda_1: 'CONOCE A LA DUEÑA',
+      nav_amanda_2: 'AMANDA FEKETE',
+      nav_reviews: 'Lo Que Dicen Nuestros Clientes',
+      nav_reviews_1: 'LO QUE DICEN',
+      nav_reviews_2: 'NUESTROS CLIENTES',
+      nav_community: 'Misión Solidaria de Price Point',
+      nav_community_1: 'MISIÓN SOLIDARIA',
+      nav_community_2: 'DE PRICE POINT',
+      nav_jobs: 'Oportunidades de Empleo',
+      nav_jobs_1: 'OPORTUNIDADES',
+      nav_jobs_2: 'DE EMPLEO',
+      nav_visit: 'Visítanos y Contacto',
+      nav_visit_1: 'VISÍTANOS Y',
+      nav_visit_2: 'CONTACTO',
+      hdr_loc_kicker: 'Cómo Llegar y Contacto →',
+      hdr_address: '7521-E Richmond Rd · Williamsburg, VA',
+      hdr_hours_kicker: 'Horario Tienda Suite E',
+      hdr_hours_full: 'Jue–Sáb 10a – 6p · Dom 10a – 5p',
+      hdr_open_now: 'Abierto Ahora · Suite E',
+      hdr_intake: 'Cerrado Lun–Mié · Horario Suite E',
+      hdr_special_open: 'Abierto Hoy · Horario Especial',
+      hdr_special_hours: 'Horario Especial Hoy',
+      hdr_holiday_closed: 'Cerrado Hoy · Horario Festivo',
+      hdr_temp_closed: 'Cerrado Temporalmente · Suite E',
+      hdr_today_prefix: 'Hoy',
+
+      ftr_blurb: 'Tienda de liquidación de marcas propiedad de mujer en Williamsburg, VA—cada artículo inspeccionado y con precios entre 40% y 70% bajo el valor minorista todos los días.',
+      ftr_explore: 'Explorar Páginas',
+      ftr_storefront: 'Tienda Suite E',
+      ftr_hours: 'Jue–Sáb: 10:00 AM – 6:00 PM · Dom: 10:00 AM – 5:00 PM',
+      ftr_intake: 'Lun–Mié: Cerrado al público (Recepción en almacén Suite 9)',
+      ftr_copy_l: '© 2026 DP Productions Inc. DBA Price Point Outlet · Williamsburg, VA 23188',
+      ftr_copy_r: 'Pequeña Empresa Propiedad de Mujer en Virginia · Amanda Fekete, Propietaria',
+
+      sr_h1_a: 'Grandes Marcas y Artículos Esenciales entre ',
+      sr_h1_hl: '40% y 70% Bajo',
+      sr_h1_b: ' el Precio Minorista. Surtido Diario.',
+      dept_1_h: 'Cocina y Electrodomésticos',
+      dept_2_h: 'Esenciales del Hogar',
+      dept_3_h: 'Hogar, Cama y Decoración',
+      dept_4_h: 'Juguetes, LEGO y Bebé',
+      dept_5_h: 'Herramientas y Ferretería',
+      dept_6_h: 'Electrónica y Tecnología',
+      dept_7_h: 'Salud y Cuidado Personal',
+      dept_8_h: 'Patio, Jardín y Temporada',
+      dept_9_h: 'Artículos para Mascotas',
+      dept_10_h: 'Contenedores de Descuento',
+      dept_11_h: 'Cajas Misteriosas de Amazon',
+      sr_feed_kicker: 'En Vivo Desde Suite E · Surtido Diario',
+      sr_feed_h2: 'Ofertas del Día y Hallazgos Únicos',
+      sr_feed_sub: 'Haga clic en cualquier artículo para ver la publicación en Facebook, fotos y disponibilidad en tienda.',
+      sr_syncing: 'Sincronizando ofertas recientes desde Facebook...',
+      sr_empty: 'No hay ofertas que coincidan con ese filtro de precio.',
+      sr_portals_h2: 'Conozca Nuestra Tienda y Comunidad',
+      flt_all: '¡Ofertas Destacadas!',
+      flt_u40: 'Menos de $40',
+      flt_o40: '$40+',
+      srt_new: 'Orden: Más Recientes',
+      srt_low: 'Precio: Menor a Mayor',
+      srt_high: 'Precio: Mayor a Menor',
+      time_just_now: 'Justo ahora',
+      card_posted: 'Precio Publicado',
+      card_sold: 'VENDIDO',
+      card_prev_photo: 'Foto anterior',
+      card_next_photo: 'Foto siguiente',
+      card_open_fb: 'Abrir oferta en Facebook',
+      card_foot_l1: 'Solo compra en tienda.',
+      card_foot_l2: 'Cantidades limitadas. Sin apartados.',
+      card_foot_l3_a: '¡Los productos vuelan, así que ',
+      card_foot_link: 'visítenos',
+      card_foot_l3_b: ' pronto!',
+      prt_1_tag: 'Nuestro Proceso',
+      prt_1_h: 'Así Trabajamos →',
+      prt_1_p: 'Excedentes de grandes tiendas, cada artículo inspeccionado, ofertas increíbles en contenedores de descuento y precios 40%–70% más bajos todos los días.',
+      prt_2_tag: 'Propietaria y Fundadora',
+      prt_2_h: '“¡Hola, soy Amanda!” →',
+      prt_2_p: 'Cómo nuestros vecinos y 15 años de liderazgo operativo dieron vida a esta tienda.',
+      prt_3_h: 'Miles de Productos Donados →',
+      prt_3_p: 'Nuestras alianzas de donación apoyando el inventario de Habitat PGW ReStore y CHKD.',
+      hm_photos_kicker: 'Dentro de Suite E · Williamsburg, VA',
+      hm_photos_h2: 'Nuestra Sala de Ventas',
+      hm_photos_sub: 'Un vistazo a nuestra tienda Suite E en The Historic Candle Factory—estantes de marcas, cocina, LEGO y juguetes, y contenedores del tesoro surtidos cada semana.',
+      hm_photos_cta: 'Ver Más Fotos en Google Maps ↗',
+
+      how_h1: 'Así Trabajamos',
+      how_s1_h: 'Compramos Excedentes de Inventario',
+      how_s1_p_a: 'Adquirimos ',
+      how_s1_p_hl: 'grandes cantidades',
+      how_s1_p_b: ' de tiendas de grandes superficies en diversas condiciones.',
+      how_s1_pause: 'Pausar',
+      how_s1_replay: 'Repetir',
+      how_s1_box_l1: 'LIQUIDACIÓN DE',
+      how_s1_box_l2: 'EXCEDENTES',
+      how_s1_svg_alt: 'Mascota de Price Point Outlet sacando una tarima de Liquidación de Excedentes de un camión sobre su moneda de dólar mientras suda, luego girando hacia la cámara sonriendo y secándose la frente.',
+      how_s2_h_hl: 'Cada Artículo',
+      how_s2_h_b: ' Es Inspeccionado',
+      how_s2_p: 'Todos los productos son revisados y valorados frente a los precios de las grandes tiendas.',
+      how_s2_tested: '✓ Motor y Encendido Verificados',
+      how_s2_wm_title: 'Batidora KitchenAid Artisan 5 Qt',
+      how_s2_wm_retail: 'Precio en Gran Tienda',
+      how_s2_wm_cart: 'Agregar al carrito',
+      how_s2_svg_alt: 'Mesa de inspección fotorrealista donde la mascota animada de Price Point Outlet saca una batidora roja de su caja, la conecta para verificar que funciona y se sorprende al ver el precio de $325 en Walmart.',
+      how_s3_h_hl: 'Ofertas Increíbles',
+      how_s3_h_b: ' en Nuestros Contenedores de Descuento',
+      how_s3_p: '¡Busque tesoros escondidos a precios ridículos!',
+      how_s4_every: 'TODO A',
+      how_s4_svg_alt: 'Mascota de Price Point Outlet recorriendo cuatro contenedores elevados gris claro de 6x3 pies etiquetados Todo a $4, $3, $2 y $1, sorprendiéndose por los precios y llenando con entusiasmo una gran bolsa azul.',
+      how_s4_h_a: 'Bajos Costos Operativos Significan ',
+      how_s4_h_hl: 'Grandes Ahorros',
+      how_s4_p: 'Mantenemos todo simple para que los precios sigan bajos.',
+      how_s5_beam: 'OVERHEAD',
+      how_s5_svg_alt: 'Vista del cliente en caja con una batidora KitchenAid a $195 mientras una viga OVERHEAD pasa bajo hacia la izquierda; la mascota se agacha con calma, hace una seña con una mano y el cliente retira un billete de $20.',
+      how_s5_h_a: 'El ',
+      how_s5_h_hl: 'Precio Más Bajo',
+      how_s5_h_b: ' Es Nuestra Meta',
+      how_s5_p: '¡Todo con precios entre 40% y 70% por debajo del valor minorista todos los días!',
+      how_s3_tag_kicker: '40–70% BAJO RETAIL',
+      how_s3_tag_l1: '¡PRECIOS',
+      how_s3_tag_l2: 'INSUPERABLES!',
+      how_s3_svg_alt: 'Primer plano de la caja KitchenAid Artisan mientras la mascota coloca una etiqueta brillante de ¡PRECIOS INSUPERABLES! con una etiquetadora real, alejándose luego hacia la mascota asintiendo y guiñando un ojo.',
+      how_cta: 'Descubre nuestras Ofertas y Hallazgos Únicos →',
+      faq_kicker: 'Guía Para Compradores en Williamsburg',
+      faq_h2: 'Preguntas Frecuentes',
+      faq_q1: '¿Qué tipo de tienda es Price Point Outlet en Williamsburg, VA?',
+      faq_a1: 'Price Point Outlet (DP Productions Inc.) es una tienda outlet de liquidación y contenedores de descuento propiedad de mujer en 7521-E Richmond Rd, Suite E, Williamsburg, VA 23188—atendiendo a Williamsburg, Norge, Lightfoot, Toano, Yorktown, Newport News y Hampton Roads con marcas reconocidas entre 40% y 70% bajo el precio minorista todos los días.',
+      faq_q2: '¿Prueban los electrodomésticos, herramientas y electrónica antes de venderlos?',
+      faq_a2: 'Sí. Antes de pasar a nuestra sala de ventas en Suite E, nuestro equipo revisa y prueba en tienda los electrodomésticos, herramientas y artículos electrónicos en nuestro almacén Suite 9.',
+      faq_q3: '¿Cómo funcionan los contenedores del tesoro de $4 a $1?',
+      faq_a3: 'Además de nuestros estantes organizados en 19 departamentos, nuestros contenedores de descuento ofrecen artículos para el hogar, juguetes y accesorios a precios fijos de $4, $3, $2 y $1.',
+      faq_q4: '¿Cuál es el horario de tienda y cuándo llega mercancía nueva?',
+      faq_a4: 'Abrimos en Suite E de jueves a sábado de 10:00 AM a 6:00 PM y domingos de 10:00 AM a 5:00 PM. Cerramos de lunes a miércoles para recibir, revisar y surtir nuevos camiones en Suite 9.',
+      faq_q5: '¿Pueden apartar artículos publicados en Ofertas del Día?',
+      faq_a5: 'Debido a las cantidades limitadas de liquidación, todas las ventas son únicamente en tienda por orden de llegada y sin apartados. Aceptamos efectivo y tarjetas de crédito o débito.',
+      faq_q6: '¿Colaboran con organizaciones benéficas locales o proveedores mayoristas?',
+      faq_a6: 'Sí. Donamos miles de artículos para apoyar las tiendas de Habitat for Humanity Peninsula & Greater Williamsburg ReStore y CHKD, y recibimos carga comercial por tarima o camión en nuestro muelle Suite 9.',
+      faq_gbp_badge: 'Preguntas en Google Maps',
+      faq_ask_p: '¿Tiene otra pregunta sobre nuestro inventario u horarios?',
+      faq_ask_cta: 'Envíenos un Mensaje →',
+
+      am_name: 'Amanda Fekete',
+      am_role: 'Propietaria y Fundadora · Price Point Outlet (DP Productions Inc.)',
+      am_kicker: 'Pequeña Empresa Propiedad de Mujer en Virginia · Williamsburg, VA',
+      am_h1: '“¡Hola, soy Amanda!”',
+      am_p1: 'Varios meses antes de abrir nuestra tienda, comencé a comprar tarimas de liquidación—en parte por diversión y en parte para aprender cómo funcionan los canales de distribución—publicando artículos en Facebook Marketplace y organizando grandes ventas de patio los fines de semana.',
+      am_p2: 'La respuesta local fue increíble. Mi teléfono sonaba constantemente con mensajes preguntando qué tenía disponible y cuándo sería la próxima venta. Programaba docenas de entregas cada semana y me encantó conocer a tantos vecinos. Todos me decían lo mismo:',
+      am_quote: '“¡Ojalá tuvieras una tienda para poder ir a mirar!” · “¡Avísame cuando te llegue más mercancía!”',
+      am_p3: 'Ahí comprendí que nuestra comunidad necesitaba un lugar local permanente donde buscar ofertas con regularidad, sin esperar a una venta ocasional.',
+      am_p4: 'Abrir una tienda física también se sintió muy natural gracias a mi trayectoria: trabajé durante 15 años en gerencia de operaciones en McDonald’s Corporation, creciendo desde Subgerente General hasta Gerente General. Durante esos años tuve el privilegio de administrar presupuestos multimillonarios, abrir nuevas sucursales desde cero, liderar recuperaciones operativas y formar equipos guiados por cuatro hábitos diarios: calidad, servicio, limpieza y valor. Toda esa experiencia me dio la base para construir Price Point Outlet con orden y enfoque en el cliente.',
+      am_p5: '¡Espero que disfruten comprar en mi tienda tanto como yo he disfrutado construirla para nuestra comunidad—y cuando encuentren una gran oferta, por favor cuéntenles a sus amigos y vecinos!',
+
+      cm_kicker: 'Impacto Comunitario y Alianzas Solidarias',
+      cm_h1: 'Miles de Productos Donados a Tiendas Benéficas Locales.',
+      cm_sub: 'Nos enorgullece profundamente colaborar con organizaciones locales sin fines de lucro—donando miles de artículos para el hogar, ferretería, iluminación y familia para fortalecer el inventario de sus tiendas y evitar residuos.',
+      cm_hab_tag: 'Península y Greater Williamsburg',
+      cm_hab_h: 'Habitat for Humanity Peninsula & Greater Williamsburg ReStore',
+      cm_hab_p: 'Mediante una alianza continua de donación, Price Point Outlet entrega miles de artículos de mejora del hogar, iluminación, pequeños electrodomésticos y ferretería para surtir las tiendas locales ReStore y apoyar programas de vivienda accesible en nuestra región.',
+      cm_hab_foot: 'Aliado Local de Inventario para ReStore',
+      cm_chkd_tag: 'Norfolk y Hampton Roads',
+      cm_chkd_h: 'CHKD — Children’s Hospital of The King’s Daughters',
+      cm_chkd_p: 'También hemos donado lotes de mercancía para apoyar las tiendas benéficas de CHKD en Norfolk—ayudando a financiar atención y servicios pediátricos para niños y familias de Virginia.',
+      cm_chkd_foot: 'Apoyando la Salud Pediátrica Mediante Donaciones',
+
+      vs_kicker: 'Visítanos y Contacto',
+      vs_h1: 'The Historic Candle Factory · Williamsburg, VA',
+      vs_sub: 'Visite nuestra tienda al público en Suite E en 7521-E Richmond Rd, Williamsburg, VA 23188 (Condado de James City), con amplio estacionamiento gratuito frente al local.',
+      vs_se_tag: 'Suite E · Tienda al Público',
+      vs_se_h1: 'Jue – Sáb: 10:00 AM – 6:00 PM',
+      vs_se_h2: 'Dom: 10:00 AM – 5:00 PM',
+      vs_s9_tag: 'Suite 9 · Almacén Comercial',
+      vs_s9_h1: 'Lun – Mié: Cerrado al Público',
+      vs_s9_note: 'Recepción programada de carga, tarimas y pruebas',
+      vs_spec_kicker: 'Actualización en Vivo de Google · Horarios Especiales',
+      vs_spec_closed: 'Cerrado',
+      vs_call_cta: 'Llamar al (757) 504-4436',
+      vs_msg_fb: 'Escribir por Facebook',
+      vs_copy_addr: 'Copiar Dirección',
+      vs_copied_addr: '¡Dirección Copiada!',
+      vs_maps: 'Abrir en Google Maps',
+      vs_fb: 'Síguenos en Facebook',
+      vs_rt_kicker: 'Tráfico en Vivo de Google · Ruta',
+      vs_rt_h2: 'Vea Cuánto Dura Su Viaje',
+      vs_rt_label: 'Paso 1: Escriba Desde Dónde Sale',
+      vs_rt_hint: 'Escriba su dirección, ciudad o código postal abajo (o haga clic en Usar Mi Ubicación para GPS) y luego toque Ver Tiempo.',
+      vs_rt_placeholder: 'Ejemplo: 401 W Duke of Gloucester St o 23185',
+      vs_rt_gps: 'Usar Mi Ubicación',
+      vs_rt_gps_locating: 'Ubicando…',
+      vs_rt_calc: 'Ver Tiempo',
+      vs_rt_prompt: 'Escriba su punto de salida arriba y haga clic en Ver Tiempo para ver minutos en vivo, millas y el tráfico actual.',
+      vs_rt_from_prefix: 'Saliendo desde',
+      vs_rt_loading: 'Consultando tráfico en vivo de Google…',
+      vs_rt_traffic_clear: 'Tráfico Fluido',
+      vs_rt_traffic_mod: 'Tráfico Moderado',
+      vs_rt_traffic_heavy: 'Tráfico Intenso',
+      vs_rt_estimated: 'Viaje Estimado',
+      vs_rt_via_prefix: 'Ruta más rápida por',
+      vs_rt_min_unit: 'min',
+      vs_rt_mi_unit: 'mi',
+      vs_rt_get_dir: 'Paso 2: Abrir Indicaciones Paso a Paso',
+      vs_rt_nav_hint: 'Elija su aplicación de mapas favorita abajo para iniciar indicaciones GPS hasta nuestro estacionamiento:',
+      vs_rt_nav_gmaps: 'Google Maps ↗',
+      vs_rt_nav_apple: 'Apple Maps ↗',
+      vs_rt_nav_waze: 'Waze ↗',
+      vs_rt_err_empty: 'Escriba primero su dirección, ciudad o código postal (o haga clic en Usar Mi Ubicación).',
+      vs_rt_err_gps: 'No se pudo leer su ubicación GPS. Escriba su dirección, ciudad o código postal.',
+      vs_rt_err_route: 'No se pudo calcular la ruta desde ese punto. Pruebe con una ciudad o código postal cercano.',
+      vs_rt_my_gps_label: 'Su Ubicación Actual',
+      vs_map_kicker: 'Guía del Complejo Historic Candle Factory',
+      vs_map_h2: 'Mapa Interactivo y Guía de Entradas',
+      vs_map_btn_road: 'Vista de Mapa',
+      vs_map_btn_sat: 'Vista Satelital',
+      vs_map_iframe_title: 'Mapa interactivo de Google para Price Point Outlet en 7521-E Richmond Rd, Williamsburg, VA 23188',
+      vs_camp_e_badge: 'Clientes · Entrada Principal',
+      vs_camp_e_h3: 'Suite E · Tienda y Estacionamiento Gratuito',
+      vs_camp_e_p: 'Ingrese directamente a The Historic Candle Factory desde US-60 (Richmond Rd). Estacionamiento gratuito frente a Suite E con acceso a nivel de acera.',
+      vs_camp_e_cta: 'Enfocar Tienda Suite E en el Mapa',
+      vs_camp_9_badge: 'Transportistas y Proveedores · Con Cita',
+      vs_camp_9_h3: 'Suite 9 · Recepción y Muelle de Carga',
+      vs_camp_9_p: 'Las entregas programadas de tarimas y camiones descargan en el pin exacto del muelle Suite 9 (37°22\'17.4"N 76°46\'36.4"W). Haga clic para ver el muelle en vista satelital.',
+      vs_camp_9_cta: 'Marcar Muelle Suite 9 (Satélite)',
+      vs_camp_9_dock_link: 'Abrir Pin del Muelle en Google Maps ↗',
+      vs_camp_tip_h: 'Referencia Vial Local',
+      vs_camp_tip_p: 'Ubicados sobre US-60 (Richmond Rd) en Norge, a pocos minutos de I-64 Salida 231A (Norge / Croaker) y Salida 234 (Lightfoot).',
+      vs_contact_kicker: 'Atención al Cliente y Contacto General',
+      vs_contact_h2: '¿Preguntas? Contáctenos',
+      vs_contact_p: '¿Tiene preguntas sobre horarios, algún artículo publicado en Ofertas del Día o su primera visita? Llame a nuestra tienda Suite E en horario de atención, escríbanos por Facebook o haga clic en Envíenos un Mensaje abajo.',
+      vs_contact_phone_lbl: 'Teléfono de Tienda (Jue–Dom)',
+      vs_contact_fb_lbl: 'Consultas Rápidas por Messenger',
+      vs_msg_open_kicker: 'Correo Directo a Nuestro Equipo',
+      vs_msg_open_btn: 'Envíenos un Mensaje',
+      vs_msg_name_lbl: 'Su Nombre',
+      vs_msg_name_ph: 'Nombre y apellido',
+      vs_msg_email_lbl: 'Su Correo Electrónico',
+      vs_msg_email_ph: 'usted@ejemplo.com',
+      vs_msg_body_lbl: 'Su Mensaje',
+      vs_msg_body_ph: 'Escriba su pregunta o mensaje aquí...',
+      vs_msg_send_btn: 'Enviar Mensaje',
+      vs_msg_sending: 'Enviando…',
+      vs_msg_sent_ok: '¡Mensaje enviado! Gracias—nuestro equipo le responderá pronto por correo.',
+      vs_msg_activate_note: 'Se envió un correo único de activación al Gmail de la tienda—haga clic en Activate Form en Gmail para activar.',
+      vs_msg_err_fields: 'Por favor complete su nombre, correo electrónico y mensaje.',
+      vs_msg_err_send: 'No se pudo enviar su mensaje en este momento. Inténtelo de nuevo en unos instantes.',
+      vs_b2b_kicker: 'Mesa Comercial, Carga y Aliados',
+      vs_b2b_h: 'Perfil Corporativo y Proveedores',
+      vs_b2b_p: 'Para compra mayorista de camiones/tarimas, programación de carga en Suite 9, alianzas comunitarias o verificación empresarial:',
+      vs_dt_ent: 'Entidad Legal',
+      vs_dd_ent: 'DP Productions Inc.',
+      vs_dt_dba: 'Nombre Comercial (DBA)',
+      vs_dd_dba: 'Price Point Outlet',
+      vs_dt_own: 'Propietaria y Fundadora',
+      vs_dd_own: 'Amanda Fekete',
+      vs_dt_cls: 'Clasificación',
+      vs_dd_cls: 'Pequeña Empresa Propiedad de Mujer en VA',
+      vs_dt_jur: 'Jurisdicción',
+      vs_dd_jur: 'Condado de James City, VA',
+      vs_dt_fac: 'Instalaciones',
+      vs_dd_fac: 'Tienda Suite E · Almacén Suite 9',
+      vs_dt_naics: 'Códigos NAICS',
+      vs_dd_naics: '459999 · 423990',
+      vs_email_cta: 'Escribir a pricepointoutlet757@gmail.com',
+
+      jb_kicker: 'Empleo y Equipo · Williamsburg, VA',
+      jb_h1: 'Oportunidades de Empleo',
+      jb_sub: 'En Price Point Outlet, nuestro equipo trabaja en nuestra tienda Suite E, nuestro almacén de recepción e inspección Suite 9 y nuestros canales digitales diarios para ofrecer ahorros de 40% a 70% bajo retail todos los días.',
+      jb_status_h: 'Estado Actual: No Estamos Contratando en Este Momento',
+      jb_status_p: 'Todas nuestras posiciones están cubiertas actualmente. Conozca nuestros puestos principales a continuación y vuelva a consultar a medida que crezcamos en Williamsburg.',
+      jb_status_pill: '0 Vacantes Abiertas',
+      jb_sec_kicker: 'Operaciones de Tienda, Almacén y Canales Digitales',
+      jb_sec_h2: 'Puestos Principales del Equipo',
+      jb_sec_note: 'Suite E y Suite 9 · 7521-E Richmond Rd, Williamsburg, VA',
+      jb_closed_badge: 'Sin Vacantes Actuales',
+      jb_filled_label: 'Puesto Cubierto',
+      jb_r1_dept: 'Tienda Suite E · Turnos Jue–Dom',
+      jb_r1_title: 'Asociado de Ventas (Retail Associate)',
+      jb_r1_desc: 'Da la bienvenida a los clientes en la sala de ventas, apoya en estantes de marcas y contenedores de descuento, y mantiene una atención rápida, amable y ordenada en caja.',
+      jb_r1_b1: 'Brindar atención amable al cliente y cobro preciso en punto de venta.',
+      jb_r1_b2: 'Resurtir estantes y renovar los contenedores de descuento de $4 a $1 durante el día.',
+      jb_r1_b3: 'Mantener pasillos limpios, ordenados y con etiquetas de precio claras.',
+      jb_r1_type: 'Medio Tiempo / Tiempo Completo',
+      jb_r2_dept: 'Almacén Suite 9 · Recepción Lun–Mié',
+      jb_r2_title: 'Almacén y Logística (Warehouse & Logistics)',
+      jb_r2_desc: 'Recibe tarimas comerciales, desempaca excedentes de grandes tiendas, prueba electrodomésticos y electrónica, y prepara mercancía verificada para la apertura del jueves.',
+      jb_r2_b1: 'Descargar carga comercial y cajas Gaylord de forma segura con patín hidráulico.',
+      jb_r2_b2: 'Inspeccionar, conectar y verificar el funcionamiento frente a valores minoristas.',
+      jb_r2_b3: 'Clasificar, etiquetar precios y organizar traslados entre Suite 9 y Suite E.',
+      jb_r2_type: 'Medio Tiempo / Horario Flexible',
+      jb_r3_dept: 'Suite E y Digital · Horario Híbrido',
+      jb_r3_title: 'Marketing y Presencia en Línea',
+      jb_r3_desc: 'Presenta en línea las llegadas diarias a piso, fotografía ofertas destacadas con comparativas de precio minorista e impulsa la comunidad en redes sociales locales.',
+      jb_r3_b1: 'Fotografiar productos de marca recién surtidos y ofertas destacadas de la semana.',
+      jb_r3_b2: 'Publicar ofertas diarias en Facebook que alimentan nuestro catálogo web en vivo.',
+      jb_r3_b3: 'Difundir anuncios de tienda, resurtido de contenedores y alianzas solidarias.',
+      jb_r3_type: 'Medio Tiempo / Híbrido',
+      jb_fut_kicker: 'Archivo de Talento Futuro',
+      jb_fut_h2: 'Deje Su Currículum en Archivo Para Futuras Vacantes',
+      jb_fut_p: 'Aunque no estamos contratando actualmente, siempre nos alegra conocer vecinos responsables y orientados al servicio en Greater Williamsburg. Envíe una breve presentación y su currículum indicando el puesto de interés para futuras aperturas.',
+      jb_eoe: 'DP Productions Inc. DBA Price Point Outlet es un Empleador con Igualdad de Oportunidades en el Condado de James City, Virginia.',
+      jb_fut_cta: 'Enviar Currículum Para Archivo Futuro',
+
+      rv_h1: 'Lo Que Dicen Nuestros Clientes',
+      rv_sub: '¡Si nunca nos ha visitado, ver para creer! ¡Y si ya vino, ya lo sabe! Si ya conoce el ahorro y la variedad que brindamos a nuestra comunidad, por favor comparta una reseña sincera sobre nuestras ofertas o su experiencia. ¡Por favor y muchas gracias!',
+      rv_btn_google: 'Dejar Reseña en Google ↗',
+      rv_btn_fb: 'Dejar Reseña en Facebook ↗',
+      rv_seal_sub: 'Reseñas Verificadas de 4★ y 5★',
+      rv_feed_sr: 'Reseñas Verificadas de 4 y 5 Estrellas',
+      rv_syncing: 'Cargando reseñas verificadas de 4★ y 5★...',
+      rv_flt_all: 'Todas las Reseñas (4★–5★)',
+      rv_flt_fb: 'Facebook',
+      rv_flt_gg: 'Google',
+      rv_srt_new: 'Orden: Más Recientes',
+      rv_srt_old: 'Orden: Más Antiguas',
+      rv_recommends: 'Recomienda',
+      rv_verified_fb: 'Cliente Verificado en Facebook',
+      rv_verified_gg: 'Cliente Verificado en Google',
+      rv_view_src: 'Ver Reseña ↗',
+      rv_load_more: 'Ver Más Reseñas',
+      rv_gg_empty_h: 'Comparta Su Experiencia en Google Maps',
+      rv_gg_empty_p: '¿Ya visitó nuestra tienda Suite E en Williamsburg? ¡Déjenos su reseña en Google para ayudar a más vecinos a descubrir Price Point Outlet!',
+      rv_gg_empty_cta: 'Abrir Price Point Outlet en Google Maps ↗',
+      rv_stage_aww: '¡AWWW!',
+      rv_stage_thanks: '¡Gracias, {name}!',
+      rv_stage_sr: 'Mascota animada de Price Point Outlet poniéndose gafas de lectura para leer reseñas reales, compartiendo respuestas de la propietaria y enviando corazones de agradecimiento',
+      rv_stage_reply_from: 'Amanda Fekete · Respuesta de la Propietaria',
+      rv_owner_reply_lbl: 'Respuesta de Amanda Fekete, Propietaria',
+      rv_verified_pill_lbl: 'Calificaciones Verificadas en Google y Facebook'
+    }
+  };
+
+  const isEsPath = /^\/es(?:\/|$)/.test(window.location.pathname || '');
+  let lang = isEsPath || document.documentElement.lang === 'es' ? 'es' : 'en';
+  if (!isEsPath) {
+    try {
+      const saved = localStorage.getItem(LANG_KEY);
+      if (saved === 'es' || saved === 'en') lang = saved;
+    } catch (_) {}
+  } else {
+    try {
+      localStorage.setItem(LANG_KEY, 'es');
+    } catch (_) {}
+  }
+
+  function routeHref(cleanEnPath) {
+    if (!cleanEnPath || !cleanEnPath.startsWith('/')) return cleanEnPath;
+    if (lang !== 'es') return cleanEnPath;
+    if (cleanEnPath === '/') return '/es';
+    if (cleanEnPath.startsWith('/#')) return `/es${cleanEnPath.slice(1)}`;
+    if (cleanEnPath.startsWith('/es')) return cleanEnPath;
+    return `/es${cleanEnPath}`;
+  }
+
+  function syncUrlWithLang() {
+    try {
+      const rawPath = window.location.pathname || '/';
+      const hash = window.location.hash || '';
+      const search = window.location.search || '';
+      const stripped = rawPath.replace(/^\/es(?=\/|$)/, '') || '/';
+      const cleanBase = stripped === '/index.html' ? '/' : stripped.replace(/\.html$/, '');
+      const nextPath = lang === 'es' ? (cleanBase === '/' ? '/es' : `/es${cleanBase}`) : cleanBase;
+      if (nextPath !== rawPath) {
+        window.history.replaceState(null, '', `${nextPath}${search}${hash}`);
+      }
+    } catch (_) {}
+  }
+
+  const activePage = document.body.getAttribute('data-page') || 'showroom';
+  let filter = 'all';
+  let sortBy = 'newest';
+  let posts = [];
+  let feedLoaded = false;
+
+  const FB_REVIEWS_URL = 'https://www.facebook.com/profile.php?id=61581888696342&sk=reviews';
+  const FALLBACK_REVIEWS = [
+    {
+      id: 'fb_f1',
+      source: 'facebook',
+      stars: 5,
+      recommends: true,
+      author: "D'Lynn Amatrone",
+      text: 'This is quickly becoming my new favorite store in town! So many new and different items each and every time I stop in, all at excellent prices too. If you haven’t stopped in yet, you’ve gotta check this place out!',
+      createdAt: '2026-09-03T17:24:52+0000',
+      url: FB_REVIEWS_URL
+    },
+    {
+      id: 'fb_f2',
+      source: 'facebook',
+      stars: 5,
+      recommends: true,
+      author: 'Stacy Masters',
+      text: 'Super friendly service and great prices. It’s like a treasure hunt each time we go. You never know what you’ll find!',
+      createdAt: '2026-08-26T09:49:31+0000',
+      url: FB_REVIEWS_URL
+    },
+    {
+      id: 'fb_f3',
+      source: 'facebook',
+      stars: 5,
+      recommends: true,
+      author: 'Alicia Burney',
+      text: 'We love this store! Owner is awesome. Prices are great and always something new to find each week. Definitely check it out.',
+      createdAt: '2026-08-22T15:28:46+0000',
+      url: FB_REVIEWS_URL
+    }
+  ];
+  let reviewItems = [];
+  let reviewsLoaded = false;
+  let revSourceFilter = 'all';
+  let revSort = 'newest';
+  let revLimit = 12;
+  let revOverallScore = 4.95;
+  let revSourcesMeta = { fbRating: null, fbTotal: 0, ggRating: null, ggTotal: 0 };
+  let gbpSyncData = null;
+
+  const DEPARTMENTS = [
+    { key: 'dept_1_h', dot: 'bg-[#00d09c]' },
+    { key: 'dept_2_h', dot: 'bg-[#ffde59]' },
+    { key: 'dept_3_h', dot: 'bg-[#ff1fa9]' },
+    { key: 'dept_4_h', dot: 'bg-[#00d09c]' },
+    { key: 'dept_5_h', dot: 'bg-[#ffde59]' },
+    { key: 'dept_6_h', dot: 'bg-[#ff1fa9]' },
+    { key: 'dept_7_h', dot: 'bg-[#00d09c]' },
+    { key: 'dept_8_h', dot: 'bg-[#ffde59]' },
+    { key: 'dept_9_h', dot: 'bg-[#ff1fa9]' },
+    { key: 'dept_10_h', dot: 'bg-[#00d09c]' },
+    { key: 'dept_11_h', dot: 'bg-[#ffde59]' }
+  ];
+
+  const FALLBACK_POSTS = [
+    {
+      msg: "Kitchen & Small Appliances — Visit our Facebook page for today's posted arrivals.",
+      msgEs: 'Cocina y Pequeños Electrodomésticos — Visite nuestra página de Facebook para ver las llegadas de hoy.',
+      price: '',
+      priceNum: null,
+      isSold: false,
+      images: [{ src: '/assets/showcase-1.jpg' }],
+      url: FB_PAGE_URL,
+      time: null
+    },
+    {
+      msg: "Tested Consumer Electronics — Visit our Facebook page for today's posted arrivals.",
+      msgEs: 'Electrónica Probada en Tienda — Visite nuestra página de Facebook para ver las llegadas de hoy.',
+      price: '',
+      priceNum: null,
+      isSold: false,
+      images: [{ src: '/assets/showcase-2.jpg' }],
+      url: FB_PAGE_URL,
+      time: null
+    },
+    {
+      msg: "Tools & Hardware — Visit our Facebook page for today's posted arrivals.",
+      msgEs: 'Herramientas y Ferretería — Visite nuestra página de Facebook para ver las llegadas de hoy.',
+      price: '',
+      priceNum: null,
+      isSold: false,
+      images: [{ src: '/assets/showcase-3.jpg' }],
+      url: FB_PAGE_URL,
+      time: null
+    },
+    {
+      msg: "Baby Gear, Home Decor & Essentials — Visit our Facebook page for today's posted arrivals.",
+      msgEs: 'Artículos para Bebé, Decoración y Hogar — Visite nuestra página de Facebook para ver las llegadas de hoy.',
+      price: '',
+      priceNum: null,
+      isSold: false,
+      images: [{ src: '/assets/showcase-4.jpg' }],
+      url: FB_PAGE_URL,
+      time: null
+    }
+  ];
+
+  function t(key) {
+    return (I18N[lang] && I18N[lang][key]) || I18N.en[key] || '';
+  }
+
+  function esc(s) {
+    return String(s || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function getPostMessage(p) {
+    if (!feedLoaded && lang === 'es' && p.msgEs) return p.msgEs;
+    return p.msg || '';
+  }
+
+  function getStoreStatus() {
+    const h = gbpSyncData && gbpSyncData.hours && gbpSyncData.hours.ok ? gbpSyncData.hours : null;
+    if (h) {
+      if (h.isTemporarilyClosed) {
+        return { open: false, special: true, badge: t('hdr_temp_closed'), subline: t('hdr_hours_full') };
+      }
+      if (h.isSpecialHoursToday) {
+        if (h.isHolidayClosedToday) {
+          return { open: false, special: true, badge: t('hdr_holiday_closed'), subline: t('hdr_hours_full') };
+        }
+        const sub = h.todayHoursText ? `${t('hdr_today_prefix')}: ${h.todayHoursText}` : t('hdr_hours_full');
+        return {
+          open: Boolean(h.isOpenNow),
+          special: true,
+          badge: h.isOpenNow ? t('hdr_special_open') : t('hdr_special_hours'),
+          subline: sub
+        };
+      }
+      if (h.isOpenNow) {
+        return { open: true, special: false, badge: t('hdr_open_now'), subline: t('hdr_hours_full') };
+      }
+      if (['MONDAY', 'TUESDAY', 'WEDNESDAY'].includes(h.easternWeekday)) {
+        return { open: false, special: false, badge: t('hdr_intake'), subline: t('hdr_hours_full') };
+      }
+      return { open: false, special: false, badge: t('hdr_hours_kicker'), subline: t('hdr_hours_full') };
+    }
+
+    try {
+      const parts = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'America/New_York',
+        weekday: 'short',
+        hour: 'numeric',
+        hour12: false
+      }).formatToParts(new Date());
+      const wk = parts.find((p) => p.type === 'weekday')?.value || '';
+      const hr = parseInt(parts.find((p) => p.type === 'hour')?.value || '12', 10);
+      if (['Thu', 'Fri', 'Sat'].includes(wk) && hr >= 10 && hr < 18)
+        return { open: true, special: false, badge: t('hdr_open_now'), subline: t('hdr_hours_full') };
+      if (wk === 'Sun' && hr >= 10 && hr < 17)
+        return { open: true, special: false, badge: t('hdr_open_now'), subline: t('hdr_hours_full') };
+      if (['Mon', 'Tue', 'Wed'].includes(wk))
+        return { open: false, special: false, badge: t('hdr_intake'), subline: t('hdr_hours_full') };
+      return { open: false, special: false, badge: t('hdr_hours_kicker'), subline: t('hdr_hours_full') };
+    } catch (_) {
+      return { open: false, special: false, badge: t('hdr_hours_kicker'), subline: t('hdr_hours_full') };
+    }
+  }
+
+  function renderHeader() {
+    const mount = document.getElementById('siteHeader');
+    if (!mount) return;
+    const status = getStoreStatus();
+
+    mount.innerHTML = `
+      <header class="bg-white/95 backdrop-blur-xl border-b-[3px] border-[#0a2540] pt-4 px-4 sm:px-6 lg:sticky lg:top-0 z-40 shadow-sm">
+        <div class="max-w-7xl mx-auto flex flex-col items-center gap-4">
+          <div class="w-full grid grid-cols-1 lg:grid-cols-[1fr_auto_1fr] items-center gap-3.5">
+            <!-- Left: Address Pill Linking to Visit & Contact Us -->
+            <div class="flex justify-center lg:justify-start order-2 lg:order-1">
+              <a href="${routeHref('/visit')}" class="group inline-flex items-center gap-2.5 min-h-[48px] px-3.5 py-2 rounded-2xl bg-[#F4F6F9]/80 hover:bg-[#00d09c]/15 border border-[#0a2540]/10 hover:border-[#00d09c] transition-all">
+                <span class="w-9 h-9 rounded-xl bg-[#ff1fa9]/15 text-[#0a2540] flex items-center justify-center shrink-0 group-hover:bg-[#ff1fa9] transition-colors">
+                  <i data-lucide="map-pin" class="w-4 h-4" aria-hidden="true"></i>
+                </span>
+                <span class="text-left leading-snug">
+                  <span class="block text-[11px] font-extrabold uppercase tracking-wider text-[#0a2540]/65">${esc(t('hdr_loc_kicker'))}</span>
+                  <span class="block text-xs sm:text-sm font-extrabold text-[#0a2540] underline decoration-[#00d09c] decoration-2 underline-offset-4 group-hover:decoration-[#ff1fa9]">${esc(t('hdr_address'))}</span>
+                </span>
+              </a>
+            </div>
+
+            <!-- Center: Enlarged Storefront Logo -->
+            <div class="flex justify-center order-1 lg:order-2">
+              <a href="${routeHref('/')}" class="inline-flex items-center justify-center py-0.5 shrink-0" aria-label="Price Point Outlet Home">
+                <img src="/assets/logo.svg" alt="Price Point Outlet" width="320" height="142" fetchpriority="high" class="h-20 sm:h-24 lg:h-[96px] w-auto object-contain" />
+              </a>
+            </div>
+
+            <!-- Right: Descriptive Store Hours + Language Switch -->
+            <div class="flex flex-wrap items-center justify-center lg:justify-end gap-2.5 order-3">
+              <a href="${routeHref('/visit')}" class="inline-flex items-center gap-2.5 min-h-[48px] px-3.5 py-2 rounded-2xl bg-[#F4F6F9]/80 hover:bg-[#ffde59]/30 border border-[#0a2540]/10 hover:border-[#0a2540]/30 transition-all">
+                <span class="w-9 h-9 rounded-xl bg-[#00d09c]/20 text-[#0a2540] flex items-center justify-center shrink-0">
+                  <i data-lucide="clock" class="w-4 h-4" aria-hidden="true"></i>
+                </span>
+                <span class="text-left leading-snug">
+                  <span class="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#0a2540]/65">
+                    <span class="w-2 h-2 rounded-full ${status.open ? 'bg-[#00d09c] animate-pulse' : status.special ? 'bg-[#ff1fa9]' : 'bg-[#ffde59] border border-[#0a2540]/40'}"></span>
+                    <span>${esc(status.badge)}</span>
+                  </span>
+                  <span class="block text-xs sm:text-sm font-extrabold text-[#0a2540]">${esc(status.subline || t('hdr_hours_full'))}</span>
+                </span>
+              </a>
+
+              <button id="langSwitchBtn" type="button" aria-label="¡Se habla español! Switch language between English and Spanish" class="group min-h-[48px] inline-flex flex-col items-center justify-center gap-1 px-1.5 rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ff1fa9]">
+                <span lang="es" class="text-[10.5px] font-bold tracking-wide text-[#0a2540]/65 group-hover:text-[#0a2540] leading-none transition-colors">¡Se habla español!</span>
+                <span class="inline-flex items-center gap-0.5 p-0.5 rounded-full bg-[#F4F6F9]/90 border border-[#0a2540]/12 group-hover:border-[#0a2540]/28 transition-all">
+                  <span class="px-2.5 py-1 rounded-full text-[11px] leading-none transition-all ${
+                    lang === 'en'
+                      ? 'bg-white text-[#0a2540] font-extrabold shadow-sm ring-1 ring-[#0a2540]/10'
+                      : 'text-[#0a2540]/55 group-hover:text-[#0a2540]/80 font-semibold'
+                  }">EN</span>
+                  <span class="px-2.5 py-1 rounded-full text-[11px] leading-none transition-all ${
+                    lang === 'es'
+                      ? 'bg-white text-[#0a2540] font-extrabold shadow-sm ring-1 ring-[#0a2540]/10'
+                      : 'text-[#0a2540]/55 group-hover:text-[#0a2540]/80 font-semibold'
+                  }">ES</span>
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <nav aria-label="Primary" class="w-full overflow-x-auto no-scrollbar">
+            <div class="flex lg:grid lg:grid-cols-7 items-end gap-1.5 min-w-max lg:min-w-0 pt-1">
+              ${PAGES.map((p) => {
+                const on = activePage === p.id;
+                return `<a href="${routeHref(p.href)}" style="--tab-accent:${p.accent}" ${on ? 'aria-current="page"' : ''} class="nav-2line-link hdr-awning-tab px-3.5 lg:px-2 pt-3 pb-2.5">
+                  <span class="text-[10px] xl:text-[10.5px] font-extrabold uppercase tracking-wider ${
+                    on ? 'text-[#00d09c]' : 'text-[#0a2540]/65'
+                  }">${esc(t(p.l1))}</span> <span class="text-xs xl:text-[13px] font-black uppercase tracking-tight ${
+                    on ? 'text-[#ffde59]' : 'text-[#0a2540]'
+                  }">${esc(t(p.l2))}</span>
+                </a>`;
+              }).join('')}
+            </div>
+          </nav>
+        </div>
+      </header>
+    `;
+
+    const btn = document.getElementById('langSwitchBtn');
+    if (btn) {
+      btn.addEventListener('click', () => {
+        lang = lang === 'en' ? 'es' : 'en';
+        try { localStorage.setItem(LANG_KEY, lang); } catch (_) {}
+        syncUrlWithLang();
+        applyAllTranslations();
+      });
+    }
+  }
+
+  function renderFooter() {
+    const mount = document.getElementById('siteFooter');
+    if (!mount) return;
+    mount.innerHTML = `
+      <footer class="bg-[#0a2540] text-white/85 py-12 px-4 sm:px-8 border-t-4 border-[#ff1fa9] mt-16">
+        <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-8 pb-8 border-b border-white/15">
+          <div class="md:col-span-5 space-y-3">
+            <a href="${routeHref('/')}" class="inline-flex items-center min-h-[44px] bg-white rounded-2xl px-4 py-2 border-2 border-[#00d09c]">
+              <img src="/assets/logo.svg" alt="Price Point Outlet" width="200" height="88" loading="lazy" decoding="async" class="h-10 w-auto object-contain" />
+            </a>
+            <p class="text-xs sm:text-sm text-white/80 max-w-sm leading-relaxed">${esc(t('ftr_blurb'))}</p>
+          </div>
+          <div class="md:col-span-3 space-y-1 text-xs">
+            <span class="font-display text-sm text-[#ffde59] block mb-2">${esc(t('ftr_explore'))}</span>
+            ${PAGES.map((p) => `<a href="${routeHref(p.href)}" class="min-h-[44px] flex items-center text-white/85 hover:text-[#00d09c] font-bold">${esc(t(p.key))}</a>`).join('')}
+          </div>
+          <div class="md:col-span-4 space-y-2 text-xs">
+            <span class="font-display text-sm text-[#ffde59] block mb-2">${esc(t('ftr_storefront'))}</span>
+            <p><a href="${MAPS_PLACE_URL}" target="_blank" rel="noopener noreferrer" class="font-bold text-white hover:text-[#00d09c] underline decoration-white/35 underline-offset-4">7521-E Richmond Rd, Williamsburg, VA 23188 ↗</a></p>
+            <p><a href="tel:+17575044436" class="font-bold text-white hover:text-[#00d09c]">(757) 504-4436</a></p>
+            <p>${esc(t('ftr_hours'))}</p>
+            <p class="text-white/70">${esc(t('ftr_intake'))}</p>
+            <p class="pt-1">
+              <a href="mailto:pricepointoutlet757@gmail.com" class="inline-flex items-center min-h-[44px] text-[#00d09c] font-bold hover:underline">pricepointoutlet757@gmail.com</a>
+            </p>
+          </div>
+        </div>
+        <div class="max-w-7xl mx-auto pt-6 flex flex-wrap items-center justify-between gap-2 text-[11px] text-white/70">
+          <span>${esc(t('ftr_copy_l'))}</span>
+          <span>${esc(t('ftr_copy_r'))}</span>
+        </div>
+      </footer>
+    `;
+  }
+
+  function extractImages(entry) {
+    const att = entry.attachments?.data?.[0];
+    const subs = att?.subattachments?.data;
+    if (Array.isArray(subs) && subs.length > 0) {
+      const out = [];
+      subs.forEach((s) => {
+        const u = s?.media?.image?.src;
+        if (u && !out.some((x) => x.src === u)) out.push({ src: u });
+      });
+      if (out.length) return out;
+    }
+    const one = entry.full_picture || att?.media?.image?.src || '';
+    return one ? [{ src: one }] : [];
+  }
+
+  function extractPrice(msg) {
+    if (!msg) return { text: '', num: null };
+    const cleaned = msg.replace(/\b(?:retail|msrp|was|reg(?:ular)?|comp(?:are)?|online|amazon|walmart|target)\s*(?:price|is|:)?\s*\$[0-9]{1,4}(?:\.[0-9]{1,2})?/gi, ' ');
+    const matches = cleaned.match(/\$[0-9]{1,4}(?:\.[0-9]{1,2})?(?:\s*(?:each|ea\.?))?/gi);
+    if (!matches) return { text: '', num: null };
+    const uniq = [];
+    matches.forEach((m) => {
+      const n = m.trim().replace(/\s+/g, ' ');
+      if (!uniq.some((u) => u.toLowerCase() === n.toLowerCase())) uniq.push(n);
+    });
+    const firstNum = parseFloat((uniq[0] || '').replace(/[^0-9.]/g, '')) || null;
+    if (uniq.length === 1) return { text: uniq[0], num: firstNum };
+    if (uniq.length === 2) return { text: `${uniq[0]} / ${uniq[1]}`, num: firstNum };
+    return { text: '', num: null };
+  }
+
+  function hasWords(msg) {
+    if (!msg) return false;
+    return msg.replace(/\$[0-9]{1,4}(?:\.[0-9]{1,2})?(?:\s*(?:each|ea\.?))?/gi, '').replace(/\bsold\b/gi, '').replace(/[^\p{L}\p{N}]+/gu, '').trim().length > 0;
+  }
+
+  function formatPostTimestamps(isoTime) {
+    if (!isoTime) return { fullDate: '', ago: '', iso: '' };
+    const dt = new Date(isoTime);
+    const ms = dt.getTime();
+    if (Number.isNaN(ms)) return { fullDate: '', ago: '', iso: '' };
+
+    const locale = lang === 'es' ? 'es-US' : 'en-US';
+    const fullDate = dt.toLocaleDateString(locale, {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric'
+    });
+
+    const diffSec = Math.max(0, Math.floor((Date.now() - ms) / 1000));
+    let ago = t('time_just_now');
+    try {
+      const rtf = new Intl.RelativeTimeFormat(locale, { numeric: 'always' });
+      if (diffSec >= 60 && diffSec < 3600) {
+        ago = rtf.format(-Math.floor(diffSec / 60), 'minute');
+      } else if (diffSec >= 3600 && diffSec < 86400) {
+        ago = rtf.format(-Math.floor(diffSec / 3600), 'hour');
+      } else if (diffSec >= 86400 && diffSec < 2592000) {
+        ago = rtf.format(-Math.floor(diffSec / 86400), 'day');
+      } else if (diffSec >= 2592000 && diffSec < 31536000) {
+        ago = rtf.format(-Math.floor(diffSec / 2592000), 'month');
+      } else if (diffSec >= 31536000) {
+        ago = rtf.format(-Math.floor(diffSec / 31536000), 'year');
+      }
+    } catch (_) {
+      const hrs = Math.max(1, Math.floor(diffSec / 3600));
+      ago = diffSec < 3600 ? t('time_just_now') : `${hrs} hours ago`;
+    }
+
+    return { fullDate, ago, iso: dt.toISOString() };
+  }
+
+  function getFilteredPosts() {
+    const source = feedLoaded ? posts : FALLBACK_POSTS;
+    let list = [...source];
+    if (filter === 'under40') list = list.filter((p) => !p.isSold && p.priceNum !== null && p.priceNum < 40);
+    if (filter === 'over40') list = list.filter((p) => !p.isSold && p.priceNum !== null && p.priceNum >= 40);
+    if (sortBy === 'low') list.sort((a, b) => (a.priceNum ?? 999999) - (b.priceNum ?? 999999));
+    if (sortBy === 'high') list.sort((a, b) => (b.priceNum ?? -1) - (a.priceNum ?? -1));
+    return list;
+  }
+
+  function renderHeroDepartments() {
+    const mount = document.getElementById('heroDepartmentsMount');
+    if (!mount) return;
+
+    const renderList = (isDup) => `
+      <ul ${isDup ? 'aria-hidden="true"' : ''} class="${isDup ? 'dept-v-duplicate' : ''}">
+        ${DEPARTMENTS.map((d) => `
+          <li class="pb-3 sm:pb-3.5 flex items-center gap-3">
+            <span class="w-2 h-2 rounded-full ${d.dot} shrink-0"></span>
+            <span class="text-xl sm:text-2xl font-extrabold tracking-tight text-white leading-snug">${esc(t(d.key))}</span>
+          </li>
+        `).join('')}
+      </ul>
+    `;
+
+    mount.innerHTML = `
+      <div class="dept-v-viewport h-[152px] sm:h-[168px]">
+        <div class="dept-v-track">
+          ${renderList(false)}
+          ${renderList(true)}
+        </div>
+      </div>
+    `;
+  }
+
+  function renderShowroomFeed() {
+    const toolbar = document.getElementById('showroomToolbar');
+    const grid = document.getElementById('showroomGrid');
+    if (!toolbar || !grid) return;
+
+    const source = feedLoaded ? posts : FALLBACK_POSTS;
+    const counts = {
+      all: source.length,
+      under40: source.filter((p) => !p.isSold && p.priceNum !== null && p.priceNum < 40).length,
+      over40: source.filter((p) => !p.isSold && p.priceNum !== null && p.priceNum >= 40).length
+    };
+
+    const chips = [
+      ['all', t('flt_all'), counts.all],
+      ['under40', t('flt_u40'), counts.under40],
+      ['over40', t('flt_o40'), counts.over40]
+    ].map(([id, label, c]) => {
+      const on = filter === id;
+      return `<button type="button" data-filter="${id}" class="min-h-[44px] px-4 py-2 rounded-full text-xs sm:text-sm font-extrabold transition-all ${on ? 'bg-[#0a2540] text-[#ffde59] shadow-sm' : 'bg-white text-[#0a2540] border border-[#0a2540]/15 hover:border-[#ff1fa9]'}">${esc(label)} <span class="opacity-70 ml-0.5">${c}</span></button>`;
+    }).join('');
+
+    toolbar.innerHTML = `
+      <div class="flex flex-wrap items-center gap-2">${chips}</div>
+      <div class="flex items-center">
+        <select id="floorSortSelect" aria-label="Sort floor items" class="min-h-[44px] px-4 py-1.5 rounded-full bg-white border border-[#0a2540]/15 text-xs sm:text-sm font-extrabold text-[#0a2540]">
+          <option value="newest" ${sortBy === 'newest' ? 'selected' : ''}>${esc(t('srt_new'))}</option>
+          <option value="low" ${sortBy === 'low' ? 'selected' : ''}>${esc(t('srt_low'))}</option>
+          <option value="high" ${sortBy === 'high' ? 'selected' : ''}>${esc(t('srt_high'))}</option>
+        </select>
+      </div>
+    `;
+
+    const list = getFilteredPosts();
+
+    if (!list.length) {
+      grid.innerHTML = `<div class="col-span-full rounded-3xl bg-white border border-[#0a2540]/10 py-14 px-6 text-center text-sm font-bold text-[#0a2540]/75">${esc(t('sr_empty'))}</div>`;
+    } else {
+      grid.innerHTML = list.map((p, idx) => {
+        const totalImgs = p.images.length || 1;
+        const activeIdx = Math.min(p.activeIdx || 0, totalImgs - 1);
+        const cover = p.images[activeIdx]?.src || '/assets/mascot.jpg';
+        const ts = formatPostTimestamps(p.time);
+        const text = getPostMessage(p);
+        const cleanAlt = (text || '').replace(/\s+/g, ' ').trim().slice(0, 110) || 'Price Point Outlet Williamsburg showroom deal';
+        return `
+          <article data-card-idx="${idx}" class="group relative rounded-3xl bg-white overflow-hidden flex flex-col transition-all duration-300 border border-[#0a2540]/12 shadow-sm hover:shadow-xl hover:-translate-y-1 cursor-pointer">
+            <div class="ambient-stage aspect-[4/4.5] p-2.5">
+              <img data-card-bg src="${esc(cover)}" alt="" aria-hidden="true" loading="lazy" decoding="async" class="ambient-bg" />
+              <img data-card-fg src="${esc(cover)}" alt="${esc(cleanAlt)}" loading="lazy" decoding="async" class="ambient-fg rounded-2xl" />
+
+              ${totalImgs > 1 ? `
+                <button type="button" data-cycle-card="${idx}" data-cycle-dir="-1" aria-label="${esc(t('card_prev_photo'))}" class="absolute left-2.5 top-1/2 -translate-y-1/2 z-30 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[#0a2540]/80 hover:bg-[#ff1fa9] text-white border border-white/35 shadow-lg backdrop-blur-md flex items-center justify-center transition-colors">
+                  <i data-lucide="chevron-left" class="w-5 h-5"></i>
+                </button>
+                <button type="button" data-cycle-card="${idx}" data-cycle-dir="1" aria-label="${esc(t('card_next_photo'))}" class="absolute right-2.5 top-1/2 -translate-y-1/2 z-30 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[#0a2540]/80 hover:bg-[#ff1fa9] text-white border border-white/35 shadow-lg backdrop-blur-md flex items-center justify-center transition-colors">
+                  <i data-lucide="chevron-right" class="w-5 h-5"></i>
+                </button>
+                <span data-card-counter class="absolute bottom-3 left-3 z-20 px-2.5 py-1 rounded-full bg-[#0a2540]/90 backdrop-blur-md text-white text-[11px] font-extrabold pointer-events-none">
+                  ${activeIdx + 1} / ${totalImgs}
+                </span>
+              ` : ''}
+
+              ${p.price ? `
+                <span class="price-pizzazz-badge font-display text-lg sm:text-xl leading-none">
+                  <svg viewBox="0 0 16 16" class="w-3.5 h-3.5 text-[#ffde59] shrink-0" fill="currentColor" aria-hidden="true">
+                    <path d="M8 0l2.1 5.4L16 8l-5.9 2.6L8 16l-2.1-5.4L0 8l5.9-2.6L8 0z"/>
+                  </svg>
+                  <span>${esc(p.price)}</span>
+                </span>
+              ` : ''}
+
+              ${p.isSold ? `
+                <div class="absolute inset-0 z-20 bg-[#0a2540]/75 backdrop-blur-[2px] flex items-center justify-center pointer-events-none">
+                  <span class="px-4 py-1.5 rounded-full bg-[#ffde59] text-[#0a2540] border-2 border-[#0a2540] font-display text-xs uppercase tracking-widest">${esc(t('card_sold'))}</span>
+                </div>
+              ` : ''}
+            </div>
+
+            <div class="p-4 flex-1 flex flex-col justify-between">
+              <div>
+                ${ts.fullDate ? `
+                  <div class="flex items-center justify-between gap-2 text-[11px] font-bold text-[#0a2540]/65 mb-2">
+                    <time datetime="${esc(ts.iso)}">${esc(ts.fullDate)}</time>
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#00d09c]/15 text-[#0a2540] font-extrabold">
+                      <span class="w-1.5 h-1.5 rounded-full bg-[#00d09c]"></span>
+                      <span>${esc(ts.ago)}</span>
+                    </span>
+                  </div>
+                ` : ''}
+                <a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(t('card_open_fb'))}" class="stretched-card-link focus:outline-none">
+                  ${hasWords(text)
+                    ? `<p class="text-xs sm:text-sm font-bold text-[#0a2540] whitespace-pre-line line-clamp-4 leading-relaxed">${esc(text)}</p>`
+                    : `<p class="text-xs font-extrabold text-[#0a2540]/80">${esc(t('card_posted'))}: <span class="text-[#0a2540]">${esc(p.price || text)}</span></p>`
+                  }
+                </a>
+              </div>
+
+              <div class="mt-3 pt-2.5 border-t border-[#0a2540]/08 text-[11px] leading-snug text-[#0a2540]/65 font-semibold space-y-0.5">
+                <p>${esc(t('card_foot_l1'))}</p>
+                <p>${esc(t('card_foot_l2'))}</p>
+                <p>${esc(t('card_foot_l3_a'))}<a href="${routeHref('/visit#directions')}" class="relative z-30 font-extrabold text-[#0a2540] underline decoration-[#00d09c] decoration-2 underline-offset-2 hover:text-[#ff1fa9] hover:decoration-[#ff1fa9] transition-colors">${esc(t('card_foot_link'))}</a>${esc(t('card_foot_l3_b'))}</p>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    const sortEl = document.getElementById('floorSortSelect');
+    if (sortEl) {
+      sortEl.addEventListener('change', (ev) => {
+        sortBy = ev.target.value;
+        renderShowroomFeed();
+      });
+    }
+
+    if (window.lucide) window.lucide.createIcons();
+  }
+
+  function cycleCardPhoto(cardIdx, dir) {
+    const list = getFilteredPosts();
+    const item = list[cardIdx];
+    if (!item || !item.images || item.images.length <= 1) return;
+
+    const total = item.images.length;
+    item.activeIdx = ((item.activeIdx || 0) + dir + total) % total;
+    const nextSrc = item.images[item.activeIdx]?.src;
+    if (!nextSrc) return;
+
+    const cardEl = document.querySelector(`[data-card-idx="${cardIdx}"]`);
+    if (!cardEl) return;
+    const fg = cardEl.querySelector('[data-card-fg]');
+    const bg = cardEl.querySelector('[data-card-bg]');
+    const counter = cardEl.querySelector('[data-card-counter]');
+    if (fg) fg.src = nextSrc;
+    if (bg) bg.src = nextSrc;
+    if (counter) counter.textContent = `${item.activeIdx + 1} / ${total}`;
+  }
+
+  function renderStarRow(starCount) {
+    const n = Math.max(4, Math.min(5, Math.round(starCount || 5)));
+    let out = '';
+    for (let i = 0; i < 5; i++) {
+      const filled = i < n;
+      out += `<svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" class="w-4 h-4 ${filled ? 'text-[#F59E0B]' : 'text-[#0a2540]/15'}"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>`;
+    }
+    return out;
+  }
+
+  function renderReviewsPage() {
+    const grid = document.getElementById('reviewsGrid');
+    const moreWrap = document.getElementById('reviewsLoadMoreWrap');
+    const scoreEl = document.getElementById('reviewsHeroScore');
+    if (!grid) return;
+
+    const sourceList = reviewsLoaded ? reviewItems : FALLBACK_REVIEWS;
+    if (scoreEl) {
+      scoreEl.textContent = `${Number(revOverallScore || 4.95).toFixed(2).replace(/\.00$/, '.0')} / 5`;
+    }
+    const combinedTotalEl = document.getElementById('reviewsCombinedTotalVal');
+    const combinedSum = (revSourcesMeta.fbTotal || 0) + (revSourcesMeta.ggTotal || 0);
+    if (combinedTotalEl && combinedSum > 0) {
+      combinedTotalEl.textContent = String(combinedSum);
+    }
+    const fbBadgeEl = document.getElementById('reviewsFbBadge');
+    const ggBadgeEl = document.getElementById('reviewsGgBadge');
+    if (fbBadgeEl && revSourcesMeta.fbTotal > 0) {
+      const s = typeof revSourcesMeta.fbRating === 'number' ? ` ${revSourcesMeta.fbRating.toFixed(1)}★` : '';
+      fbBadgeEl.textContent = `Facebook${s} (${revSourcesMeta.fbTotal})`;
+    }
+    if (ggBadgeEl && revSourcesMeta.ggTotal > 0) {
+      const s = typeof revSourcesMeta.ggRating === 'number' ? ` ${revSourcesMeta.ggRating.toFixed(1)}★` : '';
+      ggBadgeEl.textContent = `Google${s} (${revSourcesMeta.ggTotal})`;
+    }
+
+    const filtered = [...sourceList].sort((a, b) => {
+      const ta = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+      const tb = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+      return tb - ta;
+    });
+
+    const visible = filtered.slice(0, revLimit);
+    grid.innerHTML = visible.map((r) => {
+      const ts = formatPostTimestamps(r.createdAt);
+      const isGoogle = r.source === 'google';
+      const authorName = r.author || (isGoogle ? t('rv_verified_gg') : t('rv_verified_fb'));
+      const sourceBadge = isGoogle
+        ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F2F5F9] border border-[#0a2540]/15 text-[11px] font-extrabold text-[#0a2540]">Google · ${r.stars}.0★</span>`
+        : `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#00d09c]/15 text-[11px] font-extrabold text-[#0a2540]">Facebook · ${esc(t('rv_recommends'))}</span>`;
+
+      return `
+        <article class="rounded-3xl bg-white border-2 border-[#0a2540]/12 hover:border-[#00d09c] p-6 shadow-sm hover:shadow-lg transition-all flex flex-col justify-between">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-0.5" aria-label="${r.stars} out of 5 stars">
+                ${renderStarRow(r.stars)}
+              </div>
+              ${sourceBadge}
+            </div>
+
+            <p class="text-sm text-[#0a2540] font-medium leading-relaxed whitespace-pre-line">“${esc(r.text)}”</p>
+          </div>
+
+          <div class="mt-5 pt-3.5 border-t border-[#0a2540]/10 flex items-center justify-between gap-3 text-xs">
+            <div class="min-w-0">
+              <p class="font-extrabold text-[#0a2540] truncate">${esc(authorName)}</p>
+              ${ts.fullDate ? `<time datetime="${esc(ts.iso)}" class="text-[11px] font-semibold text-[#0a2540]/60">${esc(ts.fullDate)}</time>` : ''}
+            </div>
+            <a href="${esc(r.url || FB_REVIEWS_URL)}" target="_blank" rel="noopener noreferrer" class="min-h-[44px] inline-flex items-center shrink-0 font-extrabold text-[#0a2540] underline decoration-[#00d09c] decoration-2 underline-offset-4 hover:text-[#ff1fa9] hover:decoration-[#ff1fa9] transition-colors">
+              ${esc(t('rv_view_src'))}
+            </a>
+          </div>
+        </article>
+      `;
+    }).join('');
+
+    if (moreWrap) {
+      moreWrap.classList.toggle('hidden', filtered.length <= revLimit);
+    }
+
+    if (window.lucide) window.lucide.createIcons();
+  }
+
+  function applyAllTranslations() {
+    document.documentElement.lang = lang;
+    renderHeader();
+    renderFooter();
+    document.querySelectorAll('[data-i18n]').forEach((el) => {
+      const k = el.getAttribute('data-i18n');
+      const val = t(k);
+      if (val) el.textContent = val;
+    });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+      const k = el.getAttribute('data-i18n-placeholder');
+      const val = t(k);
+      if (val) el.setAttribute('placeholder', val);
+    });
+    document.querySelectorAll('[data-i18n-title]').forEach((el) => {
+      const k = el.getAttribute('data-i18n-title');
+      const val = t(k);
+      if (val) el.setAttribute('title', val);
+    });
+    document.querySelectorAll('main a[href^="/"]').forEach((a) => {
+      const raw = a.getAttribute('data-en-href') || a.getAttribute('href') || '/';
+      const base = raw.replace(/^\/es(?=\/|$)/, '') || '/';
+      a.setAttribute('data-en-href', base);
+      a.setAttribute('href', routeHref(base));
+    });
+    if (activePage === 'showroom') {
+      renderHeroDepartments();
+      renderShowroomFeed();
+      renderShowroomGbpMedia();
+    } else if (activePage === 'reviews') {
+      renderReviewsPage();
+    } else if (activePage === 'visit') {
+      renderVisitGbpEnhancements();
+    } else if (activePage === 'how-we-do-it') {
+      renderFaqGbpQna();
+    }
+    if (window.lucide) {
+      window.lucide.createIcons();
+    }
+    window.dispatchEvent(new CustomEvent('ppo:langchange', { detail: { lang } }));
+  }
+
+  function formatIsoDateLabel(isoDateStr) {
+    if (!isoDateStr) return '';
+    const parts = String(isoDateStr).split('-');
+    if (parts.length !== 3) return isoDateStr;
+    const dt = new Date(Date.UTC(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2])));
+    if (Number.isNaN(dt.getTime())) return isoDateStr;
+    return new Intl.DateTimeFormat(lang === 'es' ? 'es-US' : 'en-US', {
+      month: 'short',
+      day: 'numeric',
+      timeZone: 'UTC'
+    }).format(dt);
+  }
+
+  function renderShowroomGbpMedia() {
+    if (!gbpSyncData) return;
+    const mediaSec = document.getElementById('gbpMediaSection');
+    const mediaGrid = document.getElementById('gbpMediaGrid');
+    const mediaLink = document.getElementById('gbpMediaMapsLink');
+    const mediaItems = gbpSyncData.media && Array.isArray(gbpSyncData.media.items) ? gbpSyncData.media.items : [];
+
+    if (mediaLink && gbpSyncData.hours && gbpSyncData.hours.mapsUri) {
+      mediaLink.href = gbpSyncData.hours.mapsUri;
+    }
+
+    if (mediaSec && mediaGrid) {
+      if (mediaItems.length > 0) {
+        const mapsHref = (gbpSyncData.hours && gbpSyncData.hours.mapsUri) || MAPS_PLACE_URL;
+        mediaGrid.innerHTML = mediaItems
+          .slice(0, 8)
+          .map((m, idx) => {
+            const altText = m.description || `Price Point Outlet Williamsburg Suite E showroom photo ${idx + 1}`;
+            return `
+              <a
+                href="${esc(mapsHref)}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="group block rounded-2xl overflow-hidden border-2 border-[#0a2540]/15 hover:border-[#00d09c] bg-[#F4F6F9] aspect-[4/3] shadow-sm transition-all"
+              >
+                <img
+                  src="${esc(m.url)}"
+                  alt="${esc(altText)}"
+                  loading="lazy"
+                  decoding="async"
+                  referrerpolicy="no-referrer"
+                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                />
+              </a>
+            `;
+          })
+          .join('');
+        mediaSec.hidden = false;
+      } else {
+        mediaSec.hidden = true;
+      }
+    }
+  }
+
+  function renderVisitGbpEnhancements() {
+    if (!gbpSyncData) return;
+
+    const specWrap = document.getElementById('gbpSpecialHoursNotice');
+    const specList = document.getElementById('gbpSpecialHoursList');
+    const upcoming = gbpSyncData.hours && Array.isArray(gbpSyncData.hours.upcomingSpecial)
+      ? gbpSyncData.hours.upcomingSpecial
+      : [];
+
+    if (specWrap && specList) {
+      if (upcoming.length > 0) {
+        specList.innerHTML = upcoming
+          .map((sp) => {
+            const startLbl = formatIsoDateLabel(sp.startDate);
+            const endLbl = sp.endDate && sp.endDate !== sp.startDate ? ` – ${formatIsoDateLabel(sp.endDate)}` : '';
+            const hrsLbl = sp.closed ? t('vs_spec_closed') : sp.hoursText || '';
+            return `<li class="flex items-center justify-between gap-2"><span>${esc(startLbl + endLbl)}</span><span>${esc(hrsLbl)}</span></li>`;
+          })
+          .join('');
+        specWrap.hidden = false;
+      } else {
+        specWrap.hidden = true;
+      }
+    }
+  }
+
+  function renderFaqGbpQna() {
+    const grid = document.getElementById('shopperFaqGrid');
+    if (!grid || !gbpSyncData || !gbpSyncData.qna || !Array.isArray(gbpSyncData.qna.items)) return;
+
+    grid.querySelectorAll('[data-gbp-qna="1"]').forEach((el) => el.remove());
+
+    gbpSyncData.qna.items.forEach((item) => {
+      if (!item || !item.question || !item.answer) return;
+      const details = document.createElement('details');
+      details.setAttribute('data-gbp-qna', '1');
+      details.className =
+        'group rounded-2xl bg-[#F8FAFC] border border-[#0a2540]/12 p-5 open:bg-white open:shadow-sm transition-all';
+      details.innerHTML = `
+        <summary class="cursor-pointer list-none flex items-center justify-between gap-3 font-extrabold text-sm sm:text-base text-[#0a2540]">
+          <span class="space-y-1">
+            <span class="inline-block px-2 py-0.5 rounded-full bg-[#00d09c]/20 text-[10px] font-extrabold uppercase tracking-wider text-[#0a2540]">${esc(t('faq_gbp_badge'))}</span>
+            <span class="block">${esc(item.question)}</span>
+          </span>
+          <span class="w-6 h-6 rounded-full bg-[#0a2540]/10 text-[#0a2540] flex items-center justify-center text-xs shrink-0 group-open:rotate-45 transition-transform" aria-hidden="true">+</span>
+        </summary>
+        <p class="mt-3 text-xs sm:text-sm text-[#0a2540]/80 leading-relaxed font-medium">${esc(item.answer)}</p>
+      `;
+      grid.appendChild(details);
+    });
+  }
+
+  document.addEventListener('click', (e) => {
+    const cycleBtn = e.target.closest('[data-cycle-card]');
+    if (cycleBtn) {
+      e.preventDefault();
+      e.stopPropagation();
+      const idx = parseInt(cycleBtn.getAttribute('data-cycle-card'), 10) || 0;
+      const dir = parseInt(cycleBtn.getAttribute('data-cycle-dir'), 10) || 1;
+      cycleCardPhoto(idx, dir);
+      return;
+    }
+    const fb = e.target.closest('[data-filter]');
+    if (fb) {
+      filter = fb.getAttribute('data-filter');
+      renderShowroomFeed();
+      return;
+    }
+    if (e.target.closest('#reviewsLoadMoreBtn')) {
+      revLimit += 12;
+      renderReviewsPage();
+    }
+  });
+
+  window.PPO_GET_REVIEWS = function () {
+    return reviewsLoaded && reviewItems.length ? reviewItems : FALLBACK_REVIEWS;
+  };
+  window.PPO_GET_LANG = function () {
+    return lang;
+  };
+  window.PPO_T = t;
+
+  document.addEventListener('DOMContentLoaded', () => {
+    applyAllTranslations();
+
+    document.querySelectorAll('main a[href^="/"]').forEach((a) => {
+      const raw = a.getAttribute('data-en-href') || a.getAttribute('href') || '/';
+      const base = raw.replace(/^\/es(?=\/|$)/, '') || '/';
+      a.setAttribute('data-en-href', base);
+      a.setAttribute('href', routeHref(base));
+    });
+    // Live Google Business Profile sync across all pages (store open/special hours pill, Visit photos, FAQ Q&A)
+    fetch('/api/gbp-sync')
+      .then((r) => r.json())
+      .then((d) => {
+        if (d && d.configured && d.ok) {
+          gbpSyncData = d;
+          renderHeader();
+          if (activePage === 'showroom') renderShowroomGbpMedia();
+          if (activePage === 'visit') renderVisitGbpEnhancements();
+          if (activePage === 'how-we-do-it') renderFaqGbpQna();
+          if (window.lucide) window.lucide.createIcons();
+        }
+      })
+      .catch(() => {});
+
+    if (activePage === 'showroom') {
+      fetch('/api/reviews')
+        .then((r) => r.json())
+        .then((d) => {
+          if (d && d.ok && d.combinedStats && d.combinedStats.totalRatings > 0) {
+            window.PPO_REVIEWS_STATS = d.combinedStats;
+            window.dispatchEvent(new CustomEvent('ppo:reviewsstats', { detail: d.combinedStats }));
+          }
+        })
+        .catch(() => {});
+
+      fetch('/api/fb-feed')
+        .then((r) => r.json())
+        .then((d) => {
+          if (d && d.configured && d.ok !== false && Array.isArray(d.data) && d.data.length) {
+            const parsed = d.data.map((e) => {
+              const msg = (e.message || '').trim();
+              const pr = extractPrice(msg);
+              return {
+                msg,
+                price: pr.text,
+                priceNum: pr.num,
+                isSold: /\bsold\b/i.test(msg),
+                images: extractImages(e),
+                url: e.permalink_url || FB_PAGE_URL,
+                time: e.created_time
+              };
+            }).filter((p) => p.msg || p.images.length);
+
+            if (parsed.length) {
+              posts = parsed;
+              feedLoaded = true;
+              renderShowroomFeed();
+              setInterval(() => {
+                if (feedLoaded) renderShowroomFeed();
+              }, 60000);
+            }
+          }
+        })
+        .catch(() => {});
+    } else if (activePage === 'reviews') {
+      fetch('/api/reviews')
+        .then((r) => r.json())
+        .then((d) => {
+          if (d && d.ok && Array.isArray(d.data) && d.data.length) {
+            // Double-guard client side: strictly >= 4 stars
+            const valid = d.data.filter((r) => (typeof r.stars === 'number' ? r.stars >= 4 : true) && r.text);
+            if (valid.length) {
+              reviewItems = valid;
+              reviewsLoaded = true;
+              window.PPO_REVIEWS_LOADED = true;
+              const fbRating = d.sources?.facebook?.overallRating;
+              const fbTotal = d.sources?.facebook?.totalCount || d.sources?.facebook?.count || 0;
+              const ggRating = d.sources?.google?.overallRating;
+              const ggTotal = d.sources?.google?.totalCount || d.sources?.google?.count || 0;
+              revSourcesMeta = { fbRating, fbTotal, ggRating, ggTotal };
+              if (d.combinedStats && typeof d.combinedStats.overallRating === 'number') {
+                revOverallScore = d.combinedStats.overallRating;
+                window.PPO_REVIEWS_STATS = d.combinedStats;
+              } else if (typeof fbRating === 'number' && typeof ggRating === 'number' && fbTotal + ggTotal > 0) {
+                revOverallScore = (fbRating * fbTotal + ggRating * ggTotal) / (fbTotal + ggTotal);
+              } else if (typeof ggRating === 'number') {
+                revOverallScore = ggRating;
+              } else if (typeof fbRating === 'number') {
+                revOverallScore = fbRating;
+              }
+              renderReviewsPage();
+              window.dispatchEvent(new CustomEvent('ppo:reviewsready', { detail: { items: reviewItems } }));
+            }
+          }
+        })
+        .catch(() => {});
+    }
+  });
+})();

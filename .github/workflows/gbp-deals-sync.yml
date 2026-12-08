@@ -1,0 +1,34 @@
+name: Mirror Facebook Hot Deals to Google Business Profile
+
+on:
+  schedule:
+    # Runs every day (Sunday through Sunday) at 16:00 UTC (11:00 AM EST / 12:00 PM EDT)
+    - cron: '0 16 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sync-fb-to-gbp:
+    name: Publish Unsynced Priced Facebook Deals to Google Maps
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Mirror recent priced Facebook deals to Google Business Profile
+        env:
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          GBP_CLIENT_ID: ${{ secrets.GBP_CLIENT_ID }}
+          GBP_CLIENT_SECRET: ${{ secrets.GBP_CLIENT_SECRET }}
+          GBP_REFRESH_TOKEN: ${{ secrets.GBP_REFRESH_TOKEN }}
+          GBP_LOCATION_NAME: ${{ secrets.GBP_LOCATION_NAME }}
+        run: node scripts/sync-fb-to-gbp-posts.mjs --publish --limit=5 --days=7

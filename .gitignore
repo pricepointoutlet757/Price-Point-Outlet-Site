@@ -1,0 +1,19 @@
+# Cloudflare & Wrangler
+.wrangler/
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+
+# Dependencies & Build
+node_modules/
+dist/
+
+# macOS & Editor
+.DS_Store
+*.swp
+*~
