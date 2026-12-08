@@ -26,10 +26,12 @@
   <meta name="twitter:title" content="Price Point Outlet | Williamsburg, VA Outlet &amp; Discount Bins" />
   <meta name="twitter:description" content="Shop name-brand overstock, small appliances, home goods &amp; $4–$1 discount bins in Williamsburg, VA—40–70% below retail every day." />
   <meta name="twitter:image" content="https://pricepointoutlet.us/assets/og-share.jpg" />
+  <meta name="twitter:image:alt" content="Price Point Outlet — Name-Brand Outlet and Treasure-Hunt Bins in Williamsburg, VA" />
   <link rel="icon" type="image/png" sizes="64x64" href="/assets/favicon.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preload" as="image" href="/assets/categories/kitchen.webp" type="image/webp" fetchpriority="high" />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=Paytone+One&display=swap" rel="stylesheet" />
 
   <script type="application/ld+json">
@@ -41,8 +43,13 @@
         "@id": "https://pricepointoutlet.us/#website",
         "url": "https://pricepointoutlet.us/",
         "name": "Price Point Outlet",
-        "publisher": { "@id": "https://pricepointoutlet.us/#org" },
-        "inLanguage": ["en-US", "es-US"]
+        "publisher": {
+          "@id": "https://pricepointoutlet.us/#org"
+        },
+        "inLanguage": [
+          "en-US",
+          "es-US"
+        ]
       },
       {
         "@type": "Organization",
@@ -69,7 +76,10 @@
         "@type": "OutletStore",
         "@id": "https://pricepointoutlet.us/#store",
         "name": "Price Point Outlet",
-        "parentOrganization": { "@id": "https://pricepointoutlet.us/#org" },
+        "legalName": "DP Productions Inc.",
+        "parentOrganization": {
+          "@id": "https://pricepointoutlet.us/#org"
+        },
         "url": "https://pricepointoutlet.us/",
         "logo": "https://pricepointoutlet.us/assets/logo.svg",
         "image": "https://pricepointoutlet.us/assets/og-share.jpg",
@@ -79,6 +89,14 @@
         "priceRange": "$",
         "currenciesAccepted": "USD",
         "paymentAccepted": "Cash, Credit Card, Debit Card",
+        "containedInPlace": {
+          "@type": "ShoppingCenter",
+          "name": "The Historic Candle Factory"
+        },
+        "sameAs": [
+          "https://www.facebook.com/profile.php?id=61581888696342",
+          "https://www.google.com/maps/place/?q=place_id:ChIJF9mG64SNsIkRT49ZwIbhjk0"
+        ],
         "address": {
           "@type": "PostalAddress",
           "streetAddress": "7521-E Richmond Rd",
@@ -94,22 +112,43 @@
         },
         "hasMap": "https://www.google.com/maps/place/?q=place_id:ChIJF9mG64SNsIkRT49ZwIbhjk0",
         "areaServed": [
-          { "@type": "City", "name": "Williamsburg" },
-          { "@type": "AdministrativeArea", "name": "James City County" },
-          { "@type": "City", "name": "Yorktown" },
-          { "@type": "City", "name": "Newport News" },
-          { "@type": "City", "name": "Toano" }
+          {
+            "@type": "City",
+            "name": "Williamsburg"
+          },
+          {
+            "@type": "AdministrativeArea",
+            "name": "James City County"
+          },
+          {
+            "@type": "City",
+            "name": "Yorktown"
+          },
+          {
+            "@type": "City",
+            "name": "Newport News"
+          },
+          {
+            "@type": "City",
+            "name": "Toano"
+          }
         ],
         "openingHoursSpecification": [
           {
             "@type": "OpeningHoursSpecification",
-            "dayOfWeek": ["Thursday", "Friday", "Saturday"],
+            "dayOfWeek": [
+              "Thursday",
+              "Friday",
+              "Saturday"
+            ],
             "opens": "10:00",
             "closes": "18:00"
           },
           {
             "@type": "OpeningHoursSpecification",
-            "dayOfWeek": ["Sunday"],
+            "dayOfWeek": [
+              "Sunday"
+            ],
             "opens": "10:00",
             "closes": "17:00"
           }
@@ -120,16 +159,21 @@
         "@id": "https://pricepointoutlet.us/#webpage",
         "url": "https://pricepointoutlet.us/",
         "name": "Price Point Outlet | Williamsburg, VA Outlet & Discount Bins",
-        "isPartOf": { "@id": "https://pricepointoutlet.us/#website" },
-        "about": { "@id": "https://pricepointoutlet.us/#store" }
+        "isPartOf": {
+          "@id": "https://pricepointoutlet.us/#website"
+        },
+        "about": {
+          "@id": "https://pricepointoutlet.us/#store"
+        },
+        "inLanguage": "en-US"
       }
     ]
   }
   </script>
 
-  <link rel="stylesheet" href="/assets/tailwind.css?v=20261208f" />
+  <link rel="stylesheet" href="/assets/tailwind.css?v=20261208g" />
+  <link rel="stylesheet" href="/assets/site.css?v=20261208g" />
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" defer></script>
-  <link rel="stylesheet" href="/assets/site.css?v=20261208f" />
 </head>
 <body data-page="showroom" class="min-h-screen flex flex-col justify-between antialiased selection:bg-[#ffde59] selection:text-[#0a2540]">
   <div>
@@ -244,7 +288,7 @@
       <p>Price Point Outlet (DP Productions Inc.) · 7521-E Richmond Rd, Williamsburg, VA 23188 · (757) 504-4436 · Thu–Sat 10a–6p, Sun 10a–5p</p>
     </footer>
   </div>
-  <script src="/assets/site.js?v=20261208f" defer></script>
-  <script src="/assets/home-landing-mocks.js?v=20261208f" defer></script>
+  <script src="/assets/site.js?v=20261208g" defer></script>
+  <script src="/assets/home-landing-mocks.js?v=20261208g" defer></script>
 </body>
 </html>

@@ -450,7 +450,7 @@
       hm_photos_sub: 'Un vistazo a nuestra tienda Suite E en The Historic Candle Factory—estantes de marcas, cocina, LEGO y juguetes, y contenedores del tesoro surtidos cada semana.',
       hm_photos_cta: 'Ver Más Fotos en Google Maps ↗',
 
-      how_h1: 'Así Trabajamos',
+      how_h1: 'Así Es Como Lo Hacemos',
       how_s1_h: 'Compramos Excedentes de Inventario',
       how_s1_p_a: 'Adquirimos ',
       how_s1_p_hl: 'grandes cantidades',

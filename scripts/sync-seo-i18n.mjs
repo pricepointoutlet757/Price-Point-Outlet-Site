@@ -1,13 +1,18 @@
 #!/usr/bin/env node
 /**
- * Synchronizes robots directives, bidirectional hreflang tags, static /es/*.html
- * Spanish pages (with byte-1 Spanish text & metadata), and bilingual sitemap.xml.
+ * Synchronizes robots directives, bidirectional hreflang tags, Open Graph & Twitter
+ * image alt tags, grouped non-interleaved CSS links, English + Spanish JSON-LD @graph
+ * structured data, static /es/*.html Spanish pages, and dynamic-lastmod sitemap.xml.
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 
 const ROOT = process.cwd();
+const ASSET_VER = process.env.PPO_ASSET_VER || '20261208g';
+
+const EN_OG_ALT = 'Price Point Outlet — Name-Brand Outlet and Treasure-Hunt Bins in Williamsburg, VA';
+const ES_OG_ALT = 'Price Point Outlet — Outlet de Grandes Marcas y Contenedores del Tesoro en Williamsburg, VA';
 
 // Extract I18N.es dictionary safely from assets/site.js
 const siteJsSrc = fs.readFileSync(path.join(ROOT, 'assets/site.js'), 'utf8');
@@ -23,6 +28,7 @@ const PAGES = [
     esPath: '/es',
     priority: '1.0',
     freq: 'daily',
+    esCrumb: 'Ofertas Destacadas',
     esTitle: 'Price Point Outlet | Outlet de Descuento en Williamsburg, VA',
     esDesc:
       'Compre excedentes de grandes marcas, electrodomésticos, artículos del hogar y bins de $4 a $1 en Williamsburg, VA—40% a 70% bajo retail todos los días.'
@@ -33,6 +39,7 @@ const PAGES = [
     esPath: '/es/how-we-do-it',
     priority: '0.9',
     freq: 'monthly',
+    esCrumb: 'Así Es Como Lo Hacemos',
     esTitle: 'Así Lo Hacemos — Outlet y Bins | Price Point Outlet VA',
     esDesc:
       'Descubra cómo Price Point Outlet en Williamsburg, VA compra excedentes, prueba artículos en tienda y ofrece contenedores de $4 a $1 entre 40% y 70% menos.'
@@ -43,6 +50,7 @@ const PAGES = [
     esPath: '/es/visit',
     priority: '0.9',
     freq: 'monthly',
+    esCrumb: 'Visítanos y Contacto',
     esTitle: 'Visítanos y Contacto — Horario y Mapa | Williamsburg, VA',
     esDesc:
       'Visite Price Point Outlet en The Historic Candle Factory, 7521-E Richmond Rd, Williamsburg, VA 23188 (Suite E y muelle Suite 9). Horarios y cómo llegar.'
@@ -53,6 +61,7 @@ const PAGES = [
     esPath: '/es/reviews',
     priority: '0.8',
     freq: 'weekly',
+    esCrumb: 'Reseñas de Clientes',
     esTitle: 'Reseñas de Clientes — Williamsburg, VA | Price Point Outlet',
     esDesc:
       'Lea reseñas verificadas de clientes de Williamsburg y la Península de Virginia sobre las ofertas y tesoros de Price Point Outlet en Suite E.'
@@ -63,6 +72,7 @@ const PAGES = [
     esPath: '/es/meet-amanda',
     priority: '0.8',
     freq: 'monthly',
+    esCrumb: 'Conoce a Amanda Fekete',
     esTitle: 'Conoce a Amanda Fekete — Fundadora | Price Point Outlet',
     esDesc:
       'Conozca a Amanda Fekete, Propietaria y Fundadora de Price Point Outlet (DP Productions Inc.), pequeña empresa de mujer en Williamsburg, Virginia.'
@@ -73,6 +83,7 @@ const PAGES = [
     esPath: '/es/community',
     priority: '0.7',
     freq: 'monthly',
+    esCrumb: 'Misión Solidaria',
     esTitle: 'Misión Solidaria — Habitat ReStore y CHKD | Williamsburg',
     esDesc:
       'Price Point Outlet dona miles de artículos del hogar y ferretería para apoyar a Habitat for Humanity PGW ReStore y las tiendas benéficas de CHKD en Virginia.'
@@ -83,6 +94,7 @@ const PAGES = [
     esPath: '/es/jobs',
     priority: '0.6',
     freq: 'monthly',
+    esCrumb: 'Oportunidades de Empleo',
     esTitle: 'Oportunidades de Empleo en Retail | Williamsburg, VA',
     esDesc:
       'Conozca los puestos de ventas en Suite E, almacén e inspección en Suite 9 y marketing digital en Price Point Outlet en Williamsburg, VA 23188.'
@@ -97,6 +109,10 @@ function escHtml(str) {
     .replace(/"/g, '&quot;');
 }
 
+function formatDateIso(dateObj) {
+  return dateObj.toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+}
+
 function buildHeadSeoDirectives(enUrl, esUrl) {
   return [
     '  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />',
@@ -106,12 +122,54 @@ function buildHeadSeoDirectives(enUrl, esUrl) {
   ].join('\n');
 }
 
+function normalizeHeadAssetsAndAlt(html, ogAltText) {
+  let out = html;
+
+  // Ensure og:image:alt right after og:image:height (idempotent)
+  out = out.replace(/^\s*<meta property="og:image:alt"[^>]*>\r?\n/gm, '');
+  out = out.replace(
+    /(<meta property="og:image:height" content="[^"]*"\s*\/>)/,
+    `$1\n  <meta property="og:image:alt" content="${escHtml(ogAltText)}" />`
+  );
+
+  // Ensure twitter:image:alt right after twitter:image (idempotent)
+  out = out.replace(/^\s*<meta name="twitter:image:alt"[^>]*>\r?\n/gm, '');
+  out = out.replace(
+    /(<meta name="twitter:image" content="[^"]*"\s*\/>)/,
+    `$1\n  <meta name="twitter:image:alt" content="${escHtml(ogAltText)}" />`
+  );
+
+  // Group local CSS before deferred Lucide script so third-party script never splits CSS discovery
+  out = out.replace(
+    /<link rel="stylesheet" href="\/assets\/tailwind\.css(?:\?v=[a-z0-9]+)?"\s*\/>\s*<script src="https:\/\/unpkg\.com\/lucide@[^"]+" defer><\/script>\s*<link rel="stylesheet" href="\/assets\/site\.css(?:\?v=[a-z0-9]+)?"\s*\/>/,
+    `<link rel="stylesheet" href="/assets/tailwind.css?v=${ASSET_VER}" />\n  <link rel="stylesheet" href="/assets/site.css?v=${ASSET_VER}" />\n  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" defer></script>`
+  );
+
+  // Synchronize asset version query string across all /assets/*.js and /assets/*.css references
+  out = out.replace(/(\/assets\/[a-z0-9-]+\.(?:js|css))(?:\?v=[a-z0-9]+)?(")/gi, `$1?v=${ASSET_VER}$2`);
+  return out;
+}
+
+function updateJsonLdBlock(html, transformFn) {
+  return html.replace(/<script type="application\/ld\+json">\s*([\s\S]*?)\s*<\/script>/, (full, rawJson) => {
+    const data = JSON.parse(rawJson);
+    transformFn(data);
+    const formatted = JSON.stringify(data, null, 2)
+      .split('\n')
+      .map((line) => `  ${line}`)
+      .join('\n');
+    return `<script type="application/ld+json">\n${formatted}\n  </script>`;
+  });
+}
+
+const PAGE_NODE_TYPES = new Set(['WebPage', 'AboutPage', 'ContactPage', 'ProfilePage']);
+
 const ES_STATIC_HEADER = `    <div id="siteHeader">
       <header class="bg-white border-b border-[#0a2540]/15 px-4 py-3">
         <nav aria-label="Primary" class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3 text-xs font-bold text-[#0a2540]">
           <a href="/es">Price Point Outlet · 7521-E Richmond Rd, Williamsburg, VA</a>
           <div class="flex flex-wrap gap-3">
-            <a href="/es">Ofertas del Día</a>
+            <a href="/es">Ofertas Destacadas</a>
             <a href="/es/how-we-do-it">Así Lo Hacemos</a>
             <a href="/es/reviews">Reseñas</a>
             <a href="/es/community">Misión Solidaria</a>
@@ -131,10 +189,19 @@ const ES_STATIC_FOOTER = `  <div id="siteFooter">
 
 fs.mkdirSync(path.join(ROOT, 'es'), { recursive: true });
 
+// Keep 404.html asset version synchronized
+const notFoundPath = path.join(ROOT, '404.html');
+if (fs.existsSync(notFoundPath)) {
+  let nf = fs.readFileSync(notFoundPath, 'utf8');
+  nf = normalizeHeadAssetsAndAlt(nf, EN_OG_ALT);
+  fs.writeFileSync(notFoundPath, nf, 'utf8');
+}
+
 for (const p of PAGES) {
   const enUrl = `https://pricepointoutlet.us${p.enPath}`;
   const esUrl = `https://pricepointoutlet.us${p.esPath}`;
   const enFilePath = path.join(ROOT, p.file);
+  const origStat = fs.statSync(enFilePath);
   let enHtml = fs.readFileSync(enFilePath, 'utf8');
 
   // Strip any existing robots/hreflang lines so script stays 100% idempotent
@@ -147,7 +214,29 @@ for (const p of PAGES) {
     /(<link rel="canonical" href="[^"]+"\s*\/>)/,
     `$1\n${buildHeadSeoDirectives(enUrl, esUrl)}`
   );
-  fs.writeFileSync(enFilePath, enHtml, 'utf8');
+
+  enHtml = normalizeHeadAssetsAndAlt(enHtml, EN_OG_ALT);
+
+  // Ensure English WebPage/AboutPage/ContactPage/ProfilePage JSON-LD carries inLanguage: "en-US"
+  enHtml = updateJsonLdBlock(enHtml, (data) => {
+    const graph = Array.isArray(data['@graph']) ? data['@graph'] : [data];
+    for (const node of graph) {
+      if (PAGE_NODE_TYPES.has(node['@type'])) {
+        node.url = enUrl;
+        node.inLanguage = 'en-US';
+      }
+    }
+  });
+
+  if (enHtml !== fs.readFileSync(enFilePath, 'utf8')) {
+    fs.writeFileSync(enFilePath, enHtml, 'utf8');
+  } else {
+    // Preserve original mtime when unchanged
+    p.lastmod = formatDateIso(origStat.mtime);
+  }
+  if (!p.lastmod) {
+    p.lastmod = formatDateIso(fs.statSync(enFilePath).mtime);
+  }
 
   // Build static Spanish HTML counterpart
   let esHtml = enHtml;
@@ -185,6 +274,59 @@ for (const p of PAGES) {
     /<meta name="twitter:description" content="[^"]*"\s*\/>/,
     `<meta name="twitter:description" content="${escHtml(p.esDesc)}" />`
   );
+  esHtml = normalizeHeadAssetsAndAlt(esHtml, ES_OG_ALT);
+
+  // Localize JSON-LD @graph canonical URLs, breadcrumbs, FAQPage, and language to Spanish
+  esHtml = updateJsonLdBlock(esHtml, (data) => {
+    const graph = Array.isArray(data['@graph']) ? data['@graph'] : [data];
+    for (const node of graph) {
+      if (PAGE_NODE_TYPES.has(node['@type'])) {
+        node['@id'] = `${esUrl}#webpage`;
+        node.url = esUrl;
+        node.name = p.esTitle;
+        node.inLanguage = 'es-US';
+        if (p.file === 'how-we-do-it.html' && node.mainEntity && node.mainEntity['@type'] === 'ItemList') {
+          node.mainEntity.name = 'Cómo Price Point Outlet Ofrece Ahorros de 40% a 70% Bajo Retail';
+          node.mainEntity.itemListElement = [
+            { '@type': 'ListItem', position: 1, name: 'Compramos Excedentes de Inventario de Grandes Tiendas' },
+            { '@type': 'ListItem', position: 2, name: 'Cada Artículo Es Inspeccionado y Probado en Tienda' },
+            { '@type': 'ListItem', position: 3, name: 'El Precio Más Bajo Es Nuestra Meta (40%–70% Bajo Retail)' },
+            { '@type': 'ListItem', position: 4, name: 'Ofertas Increíbles en Nuestros Contenedores de $4 a $1' },
+            { '@type': 'ListItem', position: 5, name: 'Bajos Costos Operativos Significan Grandes Ahorros' }
+          ];
+        }
+      } else if (node['@type'] === 'BreadcrumbList' && Array.isArray(node.itemListElement)) {
+        if (node.itemListElement[0]) {
+          node.itemListElement[0].name = 'Ofertas Destacadas';
+          node.itemListElement[0].item = 'https://pricepointoutlet.us/es';
+        }
+        if (node.itemListElement[1]) {
+          node.itemListElement[1].name = p.esCrumb;
+          node.itemListElement[1].item = esUrl;
+        }
+      } else if (node['@type'] === 'FAQPage') {
+        node['@id'] = `${esUrl}#faq`;
+        node.mainEntity = [
+          { q: ES.faq_q1, a: ES.faq_a1 },
+          { q: ES.faq_q2, a: ES.faq_a2 },
+          { q: ES.faq_q3, a: ES.faq_a3 },
+          { q: ES.faq_q4, a: ES.faq_a4 },
+          { q: ES.faq_q5, a: ES.faq_a5 },
+          { q: ES.faq_q6, a: ES.faq_a6 },
+          { q: ES.faq_q7, a: `${ES.faq_a7_a || ''}${ES.faq_a7_hl || ''}${ES.faq_a7_b || ''}` }
+        ]
+          .filter((x) => x.q && x.a)
+          .map((x) => ({
+            '@type': 'Question',
+            name: x.q,
+            acceptedAnswer: { '@type': 'Answer', text: x.a }
+          }));
+      } else if (node['@type'] === 'OutletStore' && node.description) {
+        node.description =
+          'Tienda outlet de descuento y contenedores del tesoro propiedad de mujer en Virginia (DP Productions Inc. DBA Price Point Outlet) en Williamsburg, VA (Tienda Suite E y Almacén Suite 9), con artículos inspeccionados en tienda entre 40% y 70% bajo el precio minorista todos los días.';
+      }
+    }
+  });
 
   // Replace static crawlable header & footer with Spanish navigation/NAP
   esHtml = esHtml.replace(/<div id="siteHeader">[\s\S]*?<\/header>\s*<\/div>/, ES_STATIC_HEADER);
@@ -197,7 +339,7 @@ for (const p of PAGES) {
       `<div id="homeLandingMount">
         <section class="rounded-3xl bg-white border border-[#0a2540]/12 p-6 sm:p-10">
           <h1 class="font-display text-3xl sm:text-4xl text-[#0a2540]">Grandes Marcas. Nuevos Hallazgos Cada Semana.</h1>
-          <p class="mt-3 text-sm sm:text-base text-[#0a2540]/80">Tienda outlet de descuento y contenedores del tesoro propiedad de mujer en 7521-E Richmond Rd, Williamsburg, VA—con 19 departamentos incluyendo Cocina y Electrodomésticos, Cama y Baño, Decoración, Ropa, Calzado, Salud y Belleza, Temporada, Juguetes, Herramientas, Electrónica, Limpieza, Esenciales del Hogar, Bebé, Patio y Jardín, Mascotas, Deportes, Automotriz, Oficina y Cajas Misteriosas entre 40% y 70% bajo el precio minorista todos los días.</p>
+          <p class="mt-3 text-sm sm:text-base text-[#0a2540]/80">Tienda outlet de descuento y contenedores del tesoro propiedad de mujer en 7521-E Richmond Rd, Williamsburg, VA—incluyendo Cocina y Electrodomésticos, Cama y Baño, Decoración, Ropa, Calzado, Salud y Belleza, Temporada, Juguetes, Herramientas, Electrónica, Limpieza, Esenciales del Hogar, Bebé, Patio y Jardín, Mascotas, Deportes, Automotriz, Oficina y Cajas Misteriosas entre 40% y 70% bajo el precio minorista todos los días.</p>
         </section>
       </div>`
     );
@@ -212,43 +354,6 @@ for (const p of PAGES) {
     esHtml = esHtml
       .replace('href="/" data-i18n="how_cta"', 'href="/es" data-i18n="how_cta"')
       .replace('href="/visit#send-message" data-i18n="faq_ask_cta"', 'href="/es/visit#send-message" data-i18n="faq_ask_cta"');
-
-    // Localize FAQPage JSON-LD structured data to Spanish on /es/how-we-do-it
-    const esFaqEntities = [
-      { q: ES.faq_q1, a: ES.faq_a1 },
-      { q: ES.faq_q2, a: ES.faq_a2 },
-      { q: ES.faq_q3, a: ES.faq_a3 },
-      { q: ES.faq_q4, a: ES.faq_a4 },
-      { q: ES.faq_q5, a: ES.faq_a5 },
-      { q: ES.faq_q6, a: ES.faq_a6 },
-      { q: ES.faq_q7, a: `${ES.faq_a7_a || ''}${ES.faq_a7_hl || ''}${ES.faq_a7_b || ''}` }
-    ]
-      .filter((x) => x.q && x.a)
-      .map((x) => ({
-        '@type': 'Question',
-        name: x.q,
-        acceptedAnswer: { '@type': 'Answer', text: x.a }
-      }));
-
-    if (esFaqEntities.length) {
-      const esFaqBlock = JSON.stringify(
-        {
-          '@type': 'FAQPage',
-          '@id': 'https://pricepointoutlet.us/es/how-we-do-it#faq',
-          mainEntity: esFaqEntities
-        },
-        null,
-        8
-      )
-        .split('\n')
-        .map((line, i) => (i === 0 ? line : `      ${line}`))
-        .join('\n');
-
-      esHtml = esHtml.replace(
-        /\{\s*"@type":\s*"FAQPage"[\s\S]*?\n      \}/,
-        esFaqBlock
-      );
-    }
   }
 
   // Pre-translate static leaf [data-i18n="key"] elements that contain no nested HTML tags
@@ -267,10 +372,10 @@ for (const p of PAGES) {
 
   const esFilePath = path.join(ROOT, 'es', p.file);
   fs.writeFileSync(esFilePath, esHtml, 'utf8');
-  console.log(`Synced EN + ES: ${p.enPath} <-> ${p.esPath} (esTitle=${p.esTitle.length}c, esDesc=${p.esDesc.length}c)`);
+  console.log(`Synced EN + ES: ${p.enPath} <-> ${p.esPath} (lastmod=${p.lastmod}, esTitle=${p.esTitle.length}c, esDesc=${p.esDesc.length}c)`);
 }
 
-// Generate bilingual sitemap.xml with xhtml:link hreflang alternates (14 URLs)
+// Generate bilingual sitemap.xml with xhtml:link hreflang alternates (14 URLs) and real per-file lastmod
 const sitemapEntries = [];
 for (const p of PAGES) {
   const enUrl = `https://pricepointoutlet.us${p.enPath}`;
@@ -284,7 +389,7 @@ for (const p of PAGES) {
   for (const loc of [enUrl, esUrl]) {
     sitemapEntries.push(`  <url>
     <loc>${loc}</loc>
-    <lastmod>2026-12-05</lastmod>
+    <lastmod>${p.lastmod}</lastmod>
     <changefreq>${p.freq}</changefreq>
     <priority>${p.priority}</priority>
 ${altLinks}

@@ -22,15 +22,17 @@
   <meta property="og:image" content="https://pricepointoutlet.us/assets/og-share.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="Price Point Outlet — Name-Brand Outlet and Treasure-Hunt Bins in Williamsburg, VA" />
+  <meta property="og:image:alt" content="Price Point Outlet — Outlet de Grandes Marcas y Contenedores del Tesoro en Williamsburg, VA" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Price Point Outlet | Outlet de Descuento en Williamsburg, VA" />
   <meta name="twitter:description" content="Compre excedentes de grandes marcas, electrodomésticos, artículos del hogar y bins de $4 a $1 en Williamsburg, VA—40% a 70% bajo retail todos los días." />
   <meta name="twitter:image" content="https://pricepointoutlet.us/assets/og-share.jpg" />
+  <meta name="twitter:image:alt" content="Price Point Outlet — Outlet de Grandes Marcas y Contenedores del Tesoro en Williamsburg, VA" />
   <link rel="icon" type="image/png" sizes="64x64" href="/assets/favicon.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preload" as="image" href="/assets/categories/kitchen.webp" type="image/webp" fetchpriority="high" />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=Paytone+One&display=swap" rel="stylesheet" />
 
   <script type="application/ld+json">
@@ -42,8 +44,13 @@
         "@id": "https://pricepointoutlet.us/#website",
         "url": "https://pricepointoutlet.us/",
         "name": "Price Point Outlet",
-        "publisher": { "@id": "https://pricepointoutlet.us/#org" },
-        "inLanguage": ["en-US", "es-US"]
+        "publisher": {
+          "@id": "https://pricepointoutlet.us/#org"
+        },
+        "inLanguage": [
+          "en-US",
+          "es-US"
+        ]
       },
       {
         "@type": "Organization",
@@ -70,16 +77,27 @@
         "@type": "OutletStore",
         "@id": "https://pricepointoutlet.us/#store",
         "name": "Price Point Outlet",
-        "parentOrganization": { "@id": "https://pricepointoutlet.us/#org" },
+        "legalName": "DP Productions Inc.",
+        "parentOrganization": {
+          "@id": "https://pricepointoutlet.us/#org"
+        },
         "url": "https://pricepointoutlet.us/",
         "logo": "https://pricepointoutlet.us/assets/logo.svg",
         "image": "https://pricepointoutlet.us/assets/og-share.jpg",
-        "description": "Virginia woman-owned discount outlet and treasure-hunt bin store (DP Productions Inc. DBA Price Point Outlet) in Williamsburg, VA (Suite E Storefront & Suite 9 Warehouse), with every item inspected in-house and priced 40–70% below retail every day.",
+        "description": "Tienda outlet de descuento y contenedores del tesoro propiedad de mujer en Virginia (DP Productions Inc. DBA Price Point Outlet) en Williamsburg, VA (Tienda Suite E y Almacén Suite 9), con artículos inspeccionados en tienda entre 40% y 70% bajo el precio minorista todos los días.",
         "telephone": "+1-757-504-4436",
         "email": "pricepointoutlet757@gmail.com",
         "priceRange": "$",
         "currenciesAccepted": "USD",
         "paymentAccepted": "Cash, Credit Card, Debit Card",
+        "containedInPlace": {
+          "@type": "ShoppingCenter",
+          "name": "The Historic Candle Factory"
+        },
+        "sameAs": [
+          "https://www.facebook.com/profile.php?id=61581888696342",
+          "https://www.google.com/maps/place/?q=place_id:ChIJF9mG64SNsIkRT49ZwIbhjk0"
+        ],
         "address": {
           "@type": "PostalAddress",
           "streetAddress": "7521-E Richmond Rd",
@@ -95,22 +113,43 @@
         },
         "hasMap": "https://www.google.com/maps/place/?q=place_id:ChIJF9mG64SNsIkRT49ZwIbhjk0",
         "areaServed": [
-          { "@type": "City", "name": "Williamsburg" },
-          { "@type": "AdministrativeArea", "name": "James City County" },
-          { "@type": "City", "name": "Yorktown" },
-          { "@type": "City", "name": "Newport News" },
-          { "@type": "City", "name": "Toano" }
+          {
+            "@type": "City",
+            "name": "Williamsburg"
+          },
+          {
+            "@type": "AdministrativeArea",
+            "name": "James City County"
+          },
+          {
+            "@type": "City",
+            "name": "Yorktown"
+          },
+          {
+            "@type": "City",
+            "name": "Newport News"
+          },
+          {
+            "@type": "City",
+            "name": "Toano"
+          }
         ],
         "openingHoursSpecification": [
           {
             "@type": "OpeningHoursSpecification",
-            "dayOfWeek": ["Thursday", "Friday", "Saturday"],
+            "dayOfWeek": [
+              "Thursday",
+              "Friday",
+              "Saturday"
+            ],
             "opens": "10:00",
             "closes": "18:00"
           },
           {
             "@type": "OpeningHoursSpecification",
-            "dayOfWeek": ["Sunday"],
+            "dayOfWeek": [
+              "Sunday"
+            ],
             "opens": "10:00",
             "closes": "17:00"
           }
@@ -118,19 +157,24 @@
       },
       {
         "@type": "WebPage",
-        "@id": "https://pricepointoutlet.us/#webpage",
-        "url": "https://pricepointoutlet.us/",
-        "name": "Price Point Outlet | Williamsburg, VA Outlet & Discount Bins",
-        "isPartOf": { "@id": "https://pricepointoutlet.us/#website" },
-        "about": { "@id": "https://pricepointoutlet.us/#store" }
+        "@id": "https://pricepointoutlet.us/es#webpage",
+        "url": "https://pricepointoutlet.us/es",
+        "name": "Price Point Outlet | Outlet de Descuento en Williamsburg, VA",
+        "isPartOf": {
+          "@id": "https://pricepointoutlet.us/#website"
+        },
+        "about": {
+          "@id": "https://pricepointoutlet.us/#store"
+        },
+        "inLanguage": "es-US"
       }
     ]
   }
   </script>
 
-  <link rel="stylesheet" href="/assets/tailwind.css?v=20261208f" />
+  <link rel="stylesheet" href="/assets/tailwind.css?v=20261208g" />
+  <link rel="stylesheet" href="/assets/site.css?v=20261208g" />
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" defer></script>
-  <link rel="stylesheet" href="/assets/site.css?v=20261208f" />
 </head>
 <body data-page="showroom" class="min-h-screen flex flex-col justify-between antialiased selection:bg-[#ffde59] selection:text-[#0a2540]">
   <div>
@@ -139,7 +183,7 @@
         <nav aria-label="Primary" class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3 text-xs font-bold text-[#0a2540]">
           <a href="/es">Price Point Outlet · 7521-E Richmond Rd, Williamsburg, VA</a>
           <div class="flex flex-wrap gap-3">
-            <a href="/es">Ofertas del Día</a>
+            <a href="/es">Ofertas Destacadas</a>
             <a href="/es/how-we-do-it">Así Lo Hacemos</a>
             <a href="/es/reviews">Reseñas</a>
             <a href="/es/community">Misión Solidaria</a>
@@ -156,7 +200,7 @@
       <div id="homeLandingMount">
         <section class="rounded-3xl bg-white border border-[#0a2540]/12 p-6 sm:p-10">
           <h1 class="font-display text-3xl sm:text-4xl text-[#0a2540]">Grandes Marcas. Nuevos Hallazgos Cada Semana.</h1>
-          <p class="mt-3 text-sm sm:text-base text-[#0a2540]/80">Tienda outlet de descuento y contenedores del tesoro propiedad de mujer en 7521-E Richmond Rd, Williamsburg, VA—con 19 departamentos incluyendo Cocina y Electrodomésticos, Cama y Baño, Decoración, Ropa, Calzado, Salud y Belleza, Temporada, Juguetes, Herramientas, Electrónica, Limpieza, Esenciales del Hogar, Bebé, Patio y Jardín, Mascotas, Deportes, Automotriz, Oficina y Cajas Misteriosas entre 40% y 70% bajo el precio minorista todos los días.</p>
+          <p class="mt-3 text-sm sm:text-base text-[#0a2540]/80">Tienda outlet de descuento y contenedores del tesoro propiedad de mujer en 7521-E Richmond Rd, Williamsburg, VA—incluyendo Cocina y Electrodomésticos, Cama y Baño, Decoración, Ropa, Calzado, Salud y Belleza, Temporada, Juguetes, Herramientas, Electrónica, Limpieza, Esenciales del Hogar, Bebé, Patio y Jardín, Mascotas, Deportes, Automotriz, Oficina y Cajas Misteriosas entre 40% y 70% bajo el precio minorista todos los días.</p>
         </section>
       </div>
 
@@ -235,7 +279,7 @@
       <p>Price Point Outlet (DP Productions Inc.) · 7521-E Richmond Rd, Williamsburg, VA 23188 · (757) 504-4436 · Jue–Sáb 10a–6p, Dom 10a–5p</p>
     </footer>
   </div>
-  <script src="/assets/site.js?v=20261208f" defer></script>
-  <script src="/assets/home-landing-mocks.js?v=20261208f" defer></script>
+  <script src="/assets/site.js?v=20261208g" defer></script>
+  <script src="/assets/home-landing-mocks.js?v=20261208g" defer></script>
 </body>
 </html>
