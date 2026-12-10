@@ -43,11 +43,12 @@ Run the `local-preview-qa` skill on `http://localhost:8788`. Abort release immed
    npx wrangler pages deploy . --project-name=price-point-outlet-site --branch=main
    ```
 
-## 4. Post-Deploy Live Production Audit
+## 4. Post-Deploy Live Production Audit & Multi-Engine SEO Ping
 Invoke the `browser` subagent (`Model: "flash"`) on `https://pricepointoutlet.us`:
-1. Confirm `HTTP 200` load and TLS validity on `https://pricepointoutlet.us`, `/sitemap.xml`, `/robots.txt`, and `/es`.
+1. Confirm `HTTP 200` load and TLS validity on `https://pricepointoutlet.us`, `/sitemap.xml`, `/robots.txt`, and `/es/`.
 2. Confirm `/api/fb-feed` returns `configured: true` with live Meta Graph posts (or surface `fb-token-diagnostics` immediately if `502` / token expired).
 3. Verify at least one product card links directly to a live Facebook `permalink_url` and capture a live verification screenshot.
+4. Run `node scripts/gsc-seo-engine.mjs --submit-sitemap --indexnow` to automatically resubmit `https://pricepointoutlet.us/sitemap.xml` via Google Search Console API (`errors=0`) and push all 14 `EN` + `ES` URLs via IndexNow to Bing, Yahoo, DuckDuckGo, and ChatGPT Search.
 
 ## 5. Mandatory Post-Launch Off-Site SEO & Local Discovery Reminder
 Immediately after verifying live production on `https://pricepointoutlet.us`, present this exact off-site checklist to the user so no launch step is missed:

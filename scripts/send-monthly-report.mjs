@@ -214,6 +214,7 @@ async function main() {
   const accessToken = tokenJson.access_token;
   const grantedScopes = String(tokenJson.scope || '');
   const hasGmailSendScope = grantedScopes.includes('gmail.send') || !grantedScopes;
+  const hasGscScope = grantedScopes.includes('webmasters');
 
   // 2. Fetch 4 Full Months of Daily Performance Time Series (M-4 start -> M-1 end)
   const perfUrl = new URL(
@@ -329,6 +330,53 @@ async function main() {
       curr: count,
       prev: kwPrevMap.has(term) ? kwPrevMap.get(term) : 0
     }));
+
+  // 3B. Fetch Google Search Console Organic Website Search Metrics (M-1 vs M-2 + Trailing 28d)
+  let gscConnected = false;
+  let gscCurr = { clicks: 0, impressions: 0, ctr: 0 };
+  let gscPrev = { clicks: 0, impressions: 0, ctr: 0 };
+  let gscTopQueries = [];
+
+  if (hasGscScope) {
+    const gscUrl = 'https://www.googleapis.com/webmasters/v3/sites/sc-domain%3Apricepointoutlet.us/searchAnalytics/query';
+    const gscHeaders = { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` };
+    const pad2 = (n) => (n < 10 ? '0' + n : String(n));
+    const m1Start = `${mReport.year}-${pad2(mReport.month)}-01`;
+    const m1End = `${mReport.year}-${pad2(mReport.month)}-${pad2(mReport.lastDay)}`;
+    const m2Start = `${mPrior.year}-${pad2(mPrior.month)}-01`;
+    const m2End = `${mPrior.year}-${pad2(mPrior.month)}-${pad2(mPrior.lastDay)}`;
+
+    const [gscM1PagesRes, gscM2PagesRes, gscM1QueriesRes] = await Promise.all([
+      fetch(gscUrl, { method: 'POST', headers: gscHeaders, body: JSON.stringify({ startDate: m1Start, endDate: m1End, dimensions: ['page'], rowLimit: 50 }) }),
+      fetch(gscUrl, { method: 'POST', headers: gscHeaders, body: JSON.stringify({ startDate: m2Start, endDate: m2End, dimensions: ['page'], rowLimit: 50 }) }),
+      fetch(gscUrl, { method: 'POST', headers: gscHeaders, body: JSON.stringify({ startDate: m1Start, endDate: m1End, dimensions: ['query'], rowLimit: 10 }) })
+    ]);
+
+    if (gscM1PagesRes.ok) {
+      gscConnected = true;
+      const m1P = (await gscM1PagesRes.json().catch(() => ({}))).rows || [];
+      const m2P = (await gscM2PagesRes.json().catch(() => ({}))).rows || [];
+      const m1Q = (await gscM1QueriesRes.json().catch(() => ({}))).rows || [];
+
+      const sumClicks = (rows) => rows.reduce((s, r) => s + Number(r.clicks || 0), 0);
+      const sumImps = (rows) => rows.reduce((s, r) => s + Number(r.impressions || 0), 0);
+
+      gscCurr.clicks = sumClicks(m1P);
+      gscCurr.impressions = sumImps(m1P);
+      gscCurr.ctr = gscCurr.impressions > 0 ? (gscCurr.clicks / gscCurr.impressions) * 100 : 0;
+
+      gscPrev.clicks = sumClicks(m2P);
+      gscPrev.impressions = sumImps(m2P);
+      gscPrev.ctr = gscPrev.impressions > 0 ? (gscPrev.clicks / gscPrev.impressions) * 100 : 0;
+
+      gscTopQueries = m1Q.slice(0, 10).map((r) => ({
+        query: r.keys?.[0] || '',
+        clicks: Number(r.clicks || 0),
+        impressions: Number(r.impressions || 0),
+        position: Number(r.position || 0)
+      }));
+    }
+  }
 
   // 4. Fetch Google Business Profile Reviews & Unreplied Queue + LocalPosts Count
   const [gbpRevRes, gbpPostsRes] = await Promise.all([
@@ -537,6 +585,51 @@ async function main() {
         .join('')
     : `<tr><td colspan="4" style="${tdStyle}">Google Search keyword breakdown for ${esc(mReport.label)} is still finalizing.</td></tr>`;
 
+  const gscSummaryRowsHtml = gscConnected
+    ? [
+        ['Organic Website Search Clicks', fmtNum(gscCurr.clicks), fmtNum(gscPrev.clicks), renderTrendPill(gscCurr.clicks, gscPrev.clicks)],
+        ['Organic Website Search Impressions', fmtNum(gscCurr.impressions), fmtNum(gscPrev.impressions), renderTrendPill(gscCurr.impressions, gscPrev.impressions)],
+        ['Organic Search Click-Through Rate (CTR)', `${gscCurr.ctr.toFixed(1)}%`, `${gscPrev.ctr.toFixed(1)}%`, '—']
+      ]
+        .map(
+          ([lbl, cVal, pVal, pill]) => `
+      <tr>
+        <td style="${tdStyle}font-weight:700;">${esc(lbl)}</td>
+        <td style="${tdNumStyle}">${cVal}</td>
+        <td style="${tdNumStyle}color:#64748b;font-weight:600;">${pVal}</td>
+        <td style="${tdNumStyle}">${pill}</td>
+      </tr>`
+        )
+        .join('')
+    : `<tr><td colspan="4" style="${tdStyle}">Run <code>node scripts/authorize-gmail-delivery.mjs --skip-email</code> once to enable Search Console metrics in monthly reports.</td></tr>`;
+
+  const gscQueriesHtml =
+    gscConnected && gscTopQueries.length
+      ? `<table style="width:100%;border-collapse:collapse;margin-top:10px;">
+          <thead>
+            <tr>
+              <th style="${thStyle}">Top Organic Website Query</th>
+              <th style="${thNumStyle}">Clicks</th>
+              <th style="${thNumStyle}">Impressions</th>
+              <th style="${thNumStyle}">Avg Rank</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${gscTopQueries
+              .map(
+                (q, idx) => `
+              <tr>
+                <td style="${tdStyle}font-weight:700;">${idx + 1}. <code style="background:#f1f5f9;padding:2px 6px;border-radius:6px;font-size:12.5px;">${esc(q.query)}</code></td>
+                <td style="${tdNumStyle}">${fmtNum(q.clicks)}</td>
+                <td style="${tdNumStyle}">${fmtNum(q.impressions)}</td>
+                <td style="${tdNumStyle}">#${q.position.toFixed(1)}</td>
+              </tr>`
+              )
+              .join('')}
+          </tbody>
+        </table>`
+      : '';
+
   const unrepliedHtml = unrepliedGgReviews.length
     ? `<div style="margin-top:14px;padding:14px 16px;border-radius:12px;background:#fffbeb;border:1.5px solid #f59e0b;">
         <div style="font-size:12.5px;font-weight:800;color:#92400e;text-transform:uppercase;margin-bottom:6px;">
@@ -637,7 +730,7 @@ async function main() {
       ${unrepliedHtml}
 
       <!-- Section 3: Top Local Search Keywords -->
-      <h2 style="margin:28px 0 10px;font-size:17px;color:#0a2540;">3. Top Local Google Search Keywords (${esc(mReport.label)} vs. ${esc(mPrior.label)})</h2>
+      <h2 style="margin:28px 0 10px;font-size:17px;color:#0a2540;">3A. Google Maps &amp; Local Profile Search Keywords (${esc(mReport.label)} vs. ${esc(mPrior.label)})</h2>
       <table style="width:100%;border-collapse:collapse;">
         <thead>
           <tr>
@@ -649,6 +742,21 @@ async function main() {
         </thead>
         <tbody>${keywordRows}</tbody>
       </table>
+
+      <!-- Section 3B: Website Organic Search Console Metrics -->
+      <h2 style="margin:28px 0 10px;font-size:17px;color:#0a2540;">3B. Website Organic Google Search (pricepointoutlet.us via Search Console)</h2>
+      <table style="width:100%;border-collapse:collapse;">
+        <thead>
+          <tr>
+            <th style="${thStyle}">Website Organic Metric</th>
+            <th style="${thNumStyle}">${esc(mReport.label)}</th>
+            <th style="${thNumStyle}">${esc(mPrior.label)}</th>
+            <th style="${thNumStyle}">Trend (+/- %)</th>
+          </tr>
+        </thead>
+        <tbody>${gscSummaryRowsHtml}</tbody>
+      </table>
+      ${gscQueriesHtml}
 
       <!-- Section 4: Facebook Deal Velocity -->
       <h2 style="margin:28px 0 10px;font-size:17px;color:#0a2540;">4. Showroom Deal Posting &amp; SOLD Velocity</h2>
@@ -677,6 +785,7 @@ async function main() {
       <h2 style="margin:28px 0 10px;font-size:17px;color:#0a2540;">6. API &amp; Sync Connection Health</h2>
       <div style="padding:12px 16px;border-radius:12px;background:#f8fafc;border:1px solid #cbd5e1;font-size:13px;">
         <div><strong>Google Business Profile &amp; Performance OAuth:</strong> <span style="color:#059669;font-weight:800;">● Connected &amp; Active</span></div>
+        <div style="margin-top:4px;"><strong>Google Search Console API (sc-domain:pricepointoutlet.us):</strong> <span style="color:${gscConnected ? '#059669' : '#d97706'};font-weight:800;">● ${gscConnected ? 'Connected &amp; Active' : 'Pending Scope Upgrade'}</span></div>
         <div style="margin-top:4px;"><strong>Facebook Page Graph API Token:</strong> <span style="color:${fbHealthy ? '#059669' : '#be123c'};font-weight:800;">● ${fbHealthy ? 'Connected &amp; Active' : 'Needs Check (Run fb-token-diagnostics)'}</span></div>
       </div>
     </div>

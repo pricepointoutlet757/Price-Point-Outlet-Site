@@ -9,7 +9,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 
 const ROOT = process.cwd();
-const ASSET_VER = process.env.PPO_ASSET_VER || '20261210a';
+const ASSET_VER = process.env.PPO_ASSET_VER || '20261210b';
 
 const EN_OG_ALT = 'Price Point Outlet — Name-Brand Outlet and Treasure-Hunt Bins in Williamsburg, VA';
 const ES_OG_ALT = 'Price Point Outlet — Outlet de Grandes Marcas y Contenedores del Tesoro en Williamsburg, VA';
@@ -313,7 +313,8 @@ for (const p of PAGES) {
           { q: ES.faq_q4, a: ES.faq_a4 },
           { q: ES.faq_q5, a: ES.faq_a5 },
           { q: ES.faq_q6, a: ES.faq_a6 },
-          { q: ES.faq_q7, a: `${ES.faq_a7_a || ''}${ES.faq_a7_hl || ''}${ES.faq_a7_b || ''}` }
+          { q: ES.faq_q7, a: `${ES.faq_a7_a || ''}${ES.faq_a7_hl || ''}${ES.faq_a7_b || ''}` },
+          { q: ES.faq_q8, a: ES.faq_a8 }
         ]
           .filter((x) => x.q && x.a)
           .map((x) => ({

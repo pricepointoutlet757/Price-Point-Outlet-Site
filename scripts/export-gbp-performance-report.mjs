@@ -84,6 +84,7 @@ async function main() {
     process.exit(1);
   }
   const accessToken = tokenJson.access_token;
+  const hasGscScope = String(tokenJson.scope || '').includes('webmasters');
 
   // 1. Fetch Google Business Profile review totals
   const revRes = await fetch(`https://mybusiness.googleapis.com/v4/${fullLocationPath}/reviews?pageSize=1`, {
@@ -195,6 +196,42 @@ async function main() {
     }
   }
 
+  // 4. Fetch 90-Day Google Search Console Website Organic Metrics (if webmasters scope granted)
+  let gscSectionMd = '';
+  if (hasGscScope) {
+    const gscStart = start.toISOString().slice(0, 10);
+    const gscEnd = end.toISOString().slice(0, 10);
+    const gscEndpoint =
+      'https://www.googleapis.com/webmasters/v3/sites/sc-domain%3Apricepointoutlet.us/searchAnalytics/query';
+    const gscHeaders = { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` };
+    const [gscPRes, gscQRes] = await Promise.all([
+      fetch(gscEndpoint, {
+        method: 'POST',
+        headers: gscHeaders,
+        body: JSON.stringify({ startDate: gscStart, endDate: gscEnd, dimensions: ['page'], rowLimit: 50 })
+      }),
+      fetch(gscEndpoint, {
+        method: 'POST',
+        headers: gscHeaders,
+        body: JSON.stringify({ startDate: gscStart, endDate: gscEnd, dimensions: ['query'], rowLimit: 10 })
+      })
+    ]);
+    if (gscPRes.ok) {
+      const pRows = (await gscPRes.json().catch(() => ({}))).rows || [];
+      const qRows = (await gscQRes.json().catch(() => ({}))).rows || [];
+      const webClicks = pRows.reduce((s, r) => s + Number(r.clicks || 0), 0);
+      const webImps = pRows.reduce((s, r) => s + Number(r.impressions || 0), 0);
+      const webCtr = webImps > 0 ? ((webClicks / webImps) * 100).toFixed(1) : '0.0';
+      const qLines = qRows.length
+        ? '\n\n| Website Organic Query | Clicks | Impressions | Avg Position |\n| :--- | ---: | ---: | ---: |\n' +
+          qRows
+            .map((r) => `| \`${r.keys[0]}\` | ${r.clicks} | ${r.impressions} | #${Number(r.position || 0).toFixed(1)} |`)
+            .join('\n')
+        : '';
+      gscSectionMd = `\n## 4. Verified 90-Day Website Organic Search Console Metrics (\`sc-domain:pricepointoutlet.us\`)\n\n| Metric | API-Verified Value |\n| :--- | :--- |\n| **90-Day Organic Website Search Impressions** | ${webImps.toLocaleString('en-US')} |\n| **90-Day Organic Website Search Clicks** | ${webClicks.toLocaleString('en-US')} |\n| **Organic Search Click-Through Rate (CTR)** | ${webCtr}% |${qLines}\n`;
+    }
+  }
+
   const combinedTotal = ggCount + fbCount;
   const combinedAvg =
     ggRating !== null && fbRating !== null && combinedTotal > 0
@@ -227,7 +264,7 @@ Generated: \`${generatedIso}\` via Google Business Profile API & Meta Graph API 
 | **Google Business Profile Rating** | **${ggRating !== null ? ggRating.toFixed(1) : 'N/A'} / 5.0** (${ggCount} total Google ratings) |
 | **Facebook Storefront Rating** | **${fbRating !== null ? fbRating.toFixed(1) : 'N/A'} / 5.0** (${fbCount} verified shopper recommendations) |
 ${perfRowsMd}
-${keywordsMd}`;
+${keywordsMd}${gscSectionMd}`;
 
   fs.mkdirSync(path.dirname(REPORT_PATH), { recursive: true });
   fs.writeFileSync(REPORT_PATH, md, 'utf8');

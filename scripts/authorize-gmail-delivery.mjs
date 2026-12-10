@@ -21,7 +21,8 @@ const LOOPBACK_PORT = 8919;
 const REDIRECT_URI = `http://127.0.0.1:${LOOPBACK_PORT}/oauth2callback`;
 const COMBINED_SCOPES = [
   'https://www.googleapis.com/auth/business.manage',
-  'https://www.googleapis.com/auth/gmail.send'
+  'https://www.googleapis.com/auth/gmail.send',
+  'https://www.googleapis.com/auth/webmasters'
 ].join(' ');
 
 function parseDevVars(filePath) {
@@ -71,8 +72,8 @@ function captureOAuthCode(authUrl) {
         res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
         res.end(
           '<html><body style="font-family:system-ui;padding:32px;background:#0a2540;color:#fff;">' +
-            '<h2 style="color:#00d09c;margin-top:0;">Monthly Gmail Report Delivery Authorized</h2>' +
-            '<p>Close this tab and return to your terminal—sending your first live sample report now.</p>' +
+            '<h2 style="color:#00d09c;margin-top:0;">Google GBP + Gmail + Search Console Authorized</h2>' +
+            '<p>Close this tab and return to your terminal.</p>' +
             '</body></html>'
         );
         server.close(() => resolve(code));
@@ -143,6 +144,11 @@ async function main() {
   });
   if (cf.status === 0) {
     console.log(`Updated GBP_REFRESH_TOKEN in Cloudflare Pages (${PROJECT_NAME}).`);
+  }
+
+  if (process.argv.includes('--skip-email')) {
+    console.log('Scope upgrade complete (--skip-email). Ready for unattended GBP, Gmail, and Search Console API tasks.');
+    process.exit(0);
   }
 
   console.log('\nSending your first live Monthly Traction Report email to pricepointoutlet757@gmail.com...');
