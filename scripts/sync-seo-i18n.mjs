@@ -9,7 +9,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 
 const ROOT = process.cwd();
-const ASSET_VER = process.env.PPO_ASSET_VER || '20261210d';
+const ASSET_VER = process.env.PPO_ASSET_VER || '20261210e';
 
 const EN_OG_ALT = 'Price Point Outlet — Name-Brand Outlet and Treasure-Hunt Bins in Williamsburg, VA';
 const ES_OG_ALT = 'Price Point Outlet — Outlet de Grandes Marcas y Contenedores del Tesoro en Williamsburg, VA';

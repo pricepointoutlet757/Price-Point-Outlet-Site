@@ -377,7 +377,7 @@
 
       // Wholesale Pallet Resales Page
       wp_h1: 'Wholesale Liquidation Pallets & Bulk Reseller Lots in Coastal Virginia',
-      wp_sub: 'Skip $350–$600 LTL freight bills and sight-unseen out-of-state brokers. Source big-box overstock pallets, Gaylord mystery boxes, and high-margin reseller lots straight from our covered Suite 9 loading dock at 7521-E Richmond Rd—minutes off I-64 between Richmond and Hampton Roads.',
+      wp_sub: 'Skip hundreds in LTL freight bills and sight-unseen out-of-state brokers. Source big-box overstock pallets, Gaylord mystery boxes, and high-margin reseller lots straight from our covered Suite 9 loading dock at 7521-E Richmond Rd—minutes off I-64 between Richmond and Hampton Roads.',
       wp_v1_tag: 'Online & Live Sellers',
       wp_v1_h: 'eBay, Whatnot & Marketplace Resellers',
       wp_v1_p: 'High-piece-count general merchandise, consumer electronics, tools, toys, and Amazon mystery lots curated for strong per-item resale margins.',
@@ -428,7 +428,7 @@
       wp_faq_q1: 'Can small businesses and individual resellers buy single pallets without a truckload minimum?',
       wp_faq_a1: 'Yes. You do not need to buy a full semi-truckload. We work with individual eBay, Whatnot, and Facebook Marketplace sellers, flea-market booth vendors, and independent discount stores purchasing single pallets or multi-pallet lots.',
       wp_faq_q2: 'Why buy wholesale pallets locally in Williamsburg instead of ordering online?',
-      wp_faq_a2: 'Ordering single liquidation pallets from out-of-state brokers often adds $350 to $600+ in LTL freight charges that eat up your resale profit. Picking up directly at our Suite 9 loading dock off I-64 eliminates freight shipping costs completely.',
+      wp_faq_a2: 'Ordering single liquidation pallets from out-of-state brokers often adds hundreds in LTL freight charges that eat up your resale profit. Picking up directly at our Suite 9 loading dock off I-64 eliminates freight shipping costs completely.',
       wp_faq_q3: 'How does Suite 9 loading-dock pickup work?',
       wp_faq_a3: 'Wholesale pallet pickups are scheduled by appointment at our covered Suite 9 warehouse dock (7521-E Richmond Rd, Williamsburg, VA 23188). Our team stages your pallets on the dock and assists with loading into your pickup truck, cargo van, trailer, or box truck.',
       wp_faq_q4: 'How do I check what pallets are in stock this week?',
@@ -787,7 +787,7 @@
       rv_verified_pill_lbl: 'Calificaciones Verificadas en Google y Facebook',
 
       wp_h1: 'Paletas de Liquidación al por Mayor y Lotes Para Revendedores en Virginia',
-      wp_sub: 'Evite pagar $350 a $600 en fletes LTL a intermediarios fuera del estado. Compre paletas de excedentes de grandes tiendas, cajas Gaylord y lotes de alto margen directamente en nuestro muelle techado Suite 9 en 7521-E Richmond Rd—a minutos de la I-64 entre Richmond y Hampton Roads.',
+      wp_sub: 'Evite pagar cientos de dólares en fletes LTL a intermediarios fuera del estado. Compre paletas de excedentes de grandes tiendas, cajas Gaylord y lotes de alto margen directamente en nuestro muelle techado Suite 9 en 7521-E Richmond Rd—a minutos de la I-64 entre Richmond y Hampton Roads.',
       wp_v1_tag: 'Revendedores en Línea',
       wp_v1_h: 'Vendedores de eBay, Whatnot y Marketplace',
       wp_v1_p: 'Mercancía general de alto conteo de piezas, electrónica, herramientas, juguetes y cajas misteriosas de Amazon con excelente margen unitario.',
@@ -838,7 +838,7 @@
       wp_faq_q1: '¿Pueden pequeños negocios y revendedores comprar paletas individuales sin mínimo de camión completo?',
       wp_faq_a1: 'Sí. No necesita comprar un camión completo. Atendemos a vendedores individuales de eBay, Whatnot y Facebook Marketplace, puestos de mercado y tiendas independientes que compran desde una paleta hasta lotes múltiples.',
       wp_faq_q2: '¿Por qué comprar paletas localmente en Williamsburg en lugar de pedirlas en línea?',
-      wp_faq_a2: 'Pedir paletas de liquidación fuera del estado suele agregar entre $350 y $600+ en flete LTL que reduce su ganancia. Retirar directamente en nuestro muelle Suite 9 junto a la I-64 elimina por completo el costo de envío.',
+      wp_faq_a2: 'Pedir paletas de liquidación fuera del estado suele agregar cientos de dólares en flete LTL que reducen su ganancia. Retirar directamente en nuestro muelle Suite 9 junto a la I-64 elimina por completo el costo de envío.',
       wp_faq_q3: '¿Cómo funciona el retiro en el muelle de carga Suite 9?',
       wp_faq_a3: 'Los retiros mayoristas se programan con cita previa en nuestro muelle techado Suite 9 (7521-E Richmond Rd, Williamsburg, VA 23188). Preparamos sus paletas en el muelle y apoyamos en la carga a su pickup, van, remolque o camión.',
       wp_faq_q4: '¿Cómo consulto qué paletas hay disponibles esta semana?',
