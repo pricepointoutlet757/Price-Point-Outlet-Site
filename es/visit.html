@@ -129,8 +129,8 @@
     ]
   }
   </script>
-  <link rel="stylesheet" href="/assets/tailwind.css?v=20261210l" />
-  <link rel="stylesheet" href="/assets/site.css?v=20261210l" />
+  <link rel="stylesheet" href="/assets/tailwind.css?v=20261210y" />
+  <link rel="stylesheet" href="/assets/site.css?v=20261210y" />
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" defer></script>
 </head>
 <body data-page="visit" class="min-h-screen flex flex-col justify-between antialiased selection:bg-[#ffde59] selection:text-[#0a2540]">
@@ -155,14 +155,13 @@
 
     <main class="page-animate max-w-6xl mx-auto px-4 sm:px-6 pt-8 space-y-10">
       <!-- Row 1: Full-Width Horizontal Campus Header & Local Highway Landmark Box -->
-      <section id="directions" class="rounded-[2rem] bg-white border-2 border-[#0a2540] p-6 sm:p-9 shadow-md space-y-5">
-        <div class="space-y-3">
-          <span data-i18n="vs_kicker" class="inline-block px-3.5 py-1 rounded-full bg-[#ffde59] text-[#0a2540] text-xs font-extrabold uppercase tracking-wider">Visítanos y Contacto</span>
+      <section id="directions" class="rounded-[2rem] bg-white border-2 border-[#0a2540] p-6 sm:p-8 shadow-md space-y-5">
+        <div class="space-y-2.5">
           <h1 data-i18n="vs_h1" class="font-display text-3xl sm:text-4xl text-[#0a2540] leading-tight">The Historic Candle Factory · Williamsburg, VA</h1>
-          <p class="text-sm sm:text-base text-[#0a2540]/85 leading-relaxed">
-            <span data-i18n="vs_sub">Visite nuestra tienda al público en Suite E en 7521-E Richmond Rd, Williamsburg, VA 23188 (Condado de James City), con amplio estacionamiento gratuito frente al local.</span>
-            <button type="button" id="copyStoreAddressBtn" class="vs-copy-inline-btn min-h-[36px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 border border-[#0a2540]/15 text-[#0a2540] text-xs font-extrabold transition-colors">
-              <i data-lucide="copy" class="w-3.5 h-3.5 text-[#0a2540]" aria-hidden="true"></i>
+          <p class="vs-sub-line text-xs sm:text-sm text-[#0a2540]/85 leading-relaxed">
+            <span data-i18n="vs_sub_a">Visite nuestra tienda al público en Suite E en </span><strong data-i18n="vs_sub_addr" class="font-extrabold text-[#0a2540]">7521-E Richmond Rd, Williamsburg, VA 23188</strong><span data-i18n="vs_sub_b"> (Condado de James City), con estacionamiento gratuito al frente.</span>
+            <button type="button" id="copyStoreAddressBtn" class="vs-copy-inline-btn inline-flex items-center rounded-full bg-slate-100 hover:bg-slate-200 border border-[#0a2540]/15 text-[#0a2540] font-extrabold transition-colors">
+              <i data-lucide="copy" class="text-[#0a2540]" aria-hidden="true"></i>
               <span id="copyStoreAddressLabel" data-i18n="vs_copy_addr">Copiar Dirección</span>
             </button>
           </p>
@@ -175,7 +174,7 @@
           </span>
           <div class="space-y-1">
             <p data-i18n="vs_camp_tip_h" class="text-xs font-extrabold uppercase tracking-wider text-[#0a2540]">Referencia Vial Local</p>
-            <p data-i18n="vs_camp_tip_p" class="text-xs sm:text-sm text-[#0a2540]/85 leading-relaxed">Ubicados sobre US-60 (Richmond Rd) en Norge, a pocos minutos de I-64 Salida 231A (Norge / Croaker) y Salida 234 (Lightfoot). Desde la Ruta 199 (Humelsine Pkwy), tome la salida US-60 Oeste / Lightfoot y siga 3.5 millas al oeste por Richmond Rd.</p>
+            <p data-i18n="vs_camp_tip_p" class="text-xs sm:text-sm text-[#0a2540]/85 leading-relaxed">Ubicados sobre US-60 (Richmond Rd) en Norge, a pocos minutos de I-64 Salida 231A (Norge / Croaker) y Salida 234 (Lightfoot). Desde la Ruta 199 (Humelsine Pkwy), tome la salida US-60 Oeste / Lightfoot y gire al oeste (a la izquierda) por Richmond Rd durante 3.5 millas.</p>
           </div>
         </div>
       </section>
@@ -184,12 +183,31 @@
       <section id="suites" aria-label="Suite E Public Storefront and Suite 9 Warehouse Facility" class="vs-suites-grid">
         <!-- Left Vertical Box: Suite E · Public Storefront -->
         <div class="vs-suite-card vs-suite-card--e rounded-[2rem] border-2 border-[#0a2540] p-6 sm:p-8 shadow-md">
-          <div class="vs-suite-card-body space-y-3">
-            <div>
-              <h2 data-i18n="vs_se_tag" class="inline-flex items-center px-3 py-1 rounded-full bg-[#00d09c]/25 border border-[#00d09c] text-xs font-extrabold uppercase tracking-wider text-[#0a2540]">Suite E · Tienda al Público</h2>
-              <div id="suiteEHoursLines" class="mt-3 space-y-0.5">
-                <p data-i18n="vs_se_h1" class="font-extrabold text-base sm:text-lg text-[#0a2540]">Jue – Sáb: 10:00 AM – 6:00 PM</p>
-                <p data-i18n="vs_se_h2" class="font-extrabold text-base sm:text-lg text-[#0a2540]">Dom: 10:00 AM – 5:00 PM</p>
+          <div class="vs-suite-card-body space-y-4">
+            <div class="vs-suite-hdr">
+              <span class="vs-suite-icon vs-suite-icon--e" aria-hidden="true">
+                <i data-lucide="store" class="w-5 h-5"></i>
+              </span>
+              <div class="min-w-0">
+                <p data-i18n="vs_se_eyebrow" class="vs-suite-eyebrow vs-suite-eyebrow--e">Tienda al Público · 7521-E Richmond Rd</p>
+                <h2 data-i18n="vs_se_tag" class="font-display text-xl sm:text-2xl text-[#0a2540] leading-tight">Suite E · Tienda al Público</h2>
+              </div>
+            </div>
+
+            <div id="suiteEHoursLines" class="vs-hours-board vs-hours-board--e">
+              <div class="vs-hours-row">
+                <span class="vs-hours-day">
+                  <span class="vs-hours-dot vs-hours-dot--open" aria-hidden="true"></span>
+                  <span data-i18n="vs_se_d1">Jue – Sáb</span>
+                </span>
+                <span data-i18n="vs_se_t1" class="vs-hours-pill vs-hours-pill--open">10:00 AM – 6:00 PM</span>
+              </div>
+              <div class="vs-hours-row">
+                <span class="vs-hours-day">
+                  <span class="vs-hours-dot vs-hours-dot--open" aria-hidden="true"></span>
+                  <span data-i18n="vs_se_d2">Dom</span>
+                </span>
+                <span data-i18n="vs_se_t2" class="vs-hours-pill vs-hours-pill--open">10:00 AM – 5:00 PM</span>
               </div>
             </div>
 
@@ -234,10 +252,28 @@
 
         <!-- Right Vertical Box: Suite 9 · Warehouse Facility -->
         <div class="vs-suite-card vs-suite-card--9 rounded-[2rem] border-2 border-[#0a2540] p-6 sm:p-8 shadow-md">
-          <div class="vs-suite-card-body">
-            <h2 data-i18n="vs_s9_tag" class="inline-flex items-center px-3 py-1 rounded-full bg-white border border-[#0a2540]/20 text-xs font-extrabold uppercase tracking-wider text-[#0a2540]/80">Suite 9 · Almacén Comercial</h2>
-            <p data-i18n="vs_s9_h1" class="font-extrabold text-base sm:text-lg text-[#0a2540] mt-3">Lun – Mié: Cerrado al Público</p>
-            <p data-i18n="vs_s9_note" class="text-xs sm:text-sm text-[#0a2540]/75 mt-1">7521 Richmond Rd, Suite 9 · Recepción comercial programada y retiro de paletas</p>
+          <div class="vs-suite-card-body space-y-4">
+            <div class="vs-suite-hdr">
+              <span class="vs-suite-icon vs-suite-icon--9" aria-hidden="true">
+                <i data-lucide="truck" class="w-5 h-5"></i>
+              </span>
+              <div class="min-w-0">
+                <p data-i18n="vs_s9_eyebrow" class="vs-suite-eyebrow vs-suite-eyebrow--9">Entregas y Logística · 7521 Richmond Rd, Suite 9</p>
+                <h2 data-i18n="vs_s9_tag" class="font-display text-xl sm:text-2xl text-[#0a2540] leading-tight">Suite 9 · Almacén Comercial</h2>
+              </div>
+            </div>
+
+            <div class="vs-hours-board vs-hours-board--9">
+              <div id="suite9HoursRow" class="vs-hours-row">
+                <span class="vs-hours-day">
+                  <span class="vs-hours-dot vs-hours-dot--appt" aria-hidden="true"></span>
+                  <span data-i18n="vs_s9_appt">Solo con Cita Previa</span>
+                </span>
+              </div>
+              <p class="vs-hours-subnote">
+                <span data-i18n="vs_s9_note_a">Carga comercial programada, </span><a href="/es/wholesale-pallets" data-i18n="vs_s9_note_pallet" class="vs-subnote-link">reventa mayorista de paletas</a><span data-i18n="vs_s9_note_mid"> y </span><a href="/es/community" data-i18n="vs_s9_note_don" class="vs-subnote-link">retiro de donaciones</a><span data-i18n="vs_s9_note_end">.</span>
+              </p>
+            </div>
           </div>
 
           <!-- Suite 9 Live Moving Google Street View Loading Dock Thumbnail -->
@@ -253,7 +289,7 @@
             <div class="vs-sv-stage">
               <div class="vs-sv-camera">
                 <img
-                  src="/assets/suite-9-streetview-bg.webp?v=20261209l"
+                  src="/assets/suite-9-streetview-bg.webp?v=20261210s"
                   data-i18n-alt="vs_s9_sv_alt"
                   alt="Almacén comercial y muelle de carga techado Suite 9 de Price Point Outlet en 7521 Richmond Rd, Williamsburg, VA"
                   width="960"
@@ -273,7 +309,132 @@
         </div>
       </section>
 
-      <!-- Row 3: Live Traffic Drive-Time & Route Finder (Google Routes v2 + Places Autocomplete) -->
+      <!-- Row 3: Full-Width Horizontal Contact Bar (Questions? Reach Out Anytime) -->
+      <section id="contact" class="rounded-[2rem] bg-white border-2 border-[#0a2540] p-6 sm:p-8 shadow-md space-y-5">
+        <div class="space-y-2">
+          <h2 data-i18n="vs_contact_h2" class="font-display text-2xl sm:text-3xl text-[#0a2540]">¿Preguntas? Contáctenos</h2>
+          <p data-i18n="vs_contact_p" class="text-xs sm:text-sm text-[#0a2540]/85 leading-relaxed">¿Tiene preguntas sobre horarios, algún artículo publicado en Ofertas del Día o su primera visita? Llame a nuestra tienda Suite E en horario de atención, escríbanos por Facebook o haga clic en Envíenos un Mensaje abajo.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-3.5">
+          <!-- Action 1: Call Storefront -->
+          <a
+            href="tel:+17575044436"
+            class="min-h-[56px] p-4 rounded-2xl bg-[#F4F6F9] hover:bg-[#00d09c]/15 border border-[#0a2540]/15 hover:border-[#00d09c] flex items-center justify-between gap-3 transition-all"
+          >
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-10 h-10 rounded-xl bg-[#0a2540] text-[#00d09c] flex items-center justify-center shrink-0" aria-hidden="true">
+                <i data-lucide="phone-call" class="w-4 h-4"></i>
+              </span>
+              <div class="min-w-0">
+                <p data-i18n="vs_contact_phone_lbl" class="text-[11px] font-extrabold uppercase tracking-wider text-[#0a2540]/65">Teléfono de Tienda (Jue–Dom)</p>
+                <p data-i18n="vs_call_cta" class="text-sm sm:text-base font-extrabold text-[#0a2540]">Llamar al (757) 504-4436</p>
+              </div>
+            </div>
+            <span class="text-xs font-extrabold text-[#0a2540]" aria-hidden="true">↗</span>
+          </a>
+
+          <!-- Action 2: Message on Facebook -->
+          <a
+            href="https://www.facebook.com/profile.php?id=61581888696342"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="min-h-[56px] p-4 rounded-2xl bg-[#F4F6F9] hover:bg-[#ff1fa9]/20 border border-[#0a2540]/15 hover:border-[#ff1fa9] flex items-center justify-between gap-3 transition-all"
+          >
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-10 h-10 rounded-xl bg-[#0a2540] text-[#ff1fa9] flex items-center justify-center shrink-0" aria-hidden="true">
+                <i data-lucide="message-circle" class="w-4 h-4"></i>
+              </span>
+              <div class="min-w-0">
+                <p data-i18n="vs_contact_fb_lbl" class="text-[11px] font-extrabold uppercase tracking-wider text-[#0a2540]/65">Consultas Rápidas por Messenger</p>
+                <p data-i18n="vs_msg_fb" class="text-sm sm:text-base font-extrabold text-[#0a2540]">Escribir por Facebook</p>
+              </div>
+            </div>
+            <span class="text-xs font-extrabold text-[#0a2540]" aria-hidden="true">↗</span>
+          </a>
+
+          <!-- Action 3: Expandable Direct Message Form -> Gmail -->
+          <button
+            type="button"
+            id="toggleShopperMsgBtn"
+            aria-expanded="false"
+            aria-controls="shopperMsgPanel"
+            class="w-full min-h-[56px] p-4 rounded-2xl bg-[#0a2540] hover:bg-[#13365c] border border-[#0a2540] text-left flex items-center justify-between gap-3 shadow-sm transition-colors"
+          >
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-10 h-10 rounded-xl bg-[#ffde59] text-[#0a2540] flex items-center justify-center shrink-0" aria-hidden="true">
+                <i data-lucide="send" class="w-4 h-4"></i>
+              </span>
+              <div class="min-w-0">
+                <p data-i18n="vs_msg_open_kicker" class="text-[11px] font-extrabold uppercase tracking-wider text-[#00d09c]">Correo Directo a Nuestro Equipo</p>
+                <p data-i18n="vs_msg_open_btn" class="text-sm sm:text-base font-extrabold text-[#ffde59]">Envíenos un Mensaje</p>
+              </div>
+            </div>
+            <i id="shopperMsgChevron" data-lucide="chevron-down" class="w-5 h-5 text-[#ffde59] shrink-0 transition-transform" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        <div id="shopperMsgPanel" hidden class="rounded-2xl bg-[#F4F6F9] border border-[#0a2540]/15 p-5 space-y-3">
+          <form id="shopperContactForm" class="space-y-3">
+            <input type="text" name="_honey" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true" />
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label for="shopperMsgName" data-i18n="vs_msg_name_lbl" class="block text-xs font-extrabold text-[#0a2540] mb-1">Su Nombre</label>
+                <input
+                  type="text"
+                  id="shopperMsgName"
+                  name="name"
+                  required
+                  autocomplete="name"
+                  data-i18n-placeholder="vs_msg_name_ph"
+                  placeholder="Nombre y apellido"
+                  class="vs-msg-input w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-white text-[#0a2540] placeholder:text-[#0a2540]/45 text-sm font-semibold border border-[#0a2540]/20 focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label for="shopperMsgEmail" data-i18n="vs_msg_email_lbl" class="block text-xs font-extrabold text-[#0a2540] mb-1">Su Correo Electrónico</label>
+                <input
+                  type="email"
+                  id="shopperMsgEmail"
+                  name="email"
+                  required
+                  autocomplete="email"
+                  data-i18n-placeholder="vs_msg_email_ph"
+                  placeholder="usted@ejemplo.com"
+                  class="vs-msg-input w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-white text-[#0a2540] placeholder:text-[#0a2540]/45 text-sm font-semibold border border-[#0a2540]/20 focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label for="shopperMsgBody" data-i18n="vs_msg_body_lbl" class="block text-xs font-extrabold text-[#0a2540] mb-1">Su Mensaje</label>
+              <textarea
+                id="shopperMsgBody"
+                name="message"
+                rows="3"
+                required
+                data-i18n-placeholder="vs_msg_body_ph"
+                placeholder="Escriba su pregunta o mensaje aquí..."
+                class="vs-msg-textarea vs-msg-input w-full px-3.5 py-2.5 rounded-xl bg-white text-[#0a2540] placeholder:text-[#0a2540]/45 text-sm font-semibold border border-[#0a2540]/20 focus:outline-none"
+              ></textarea>
+            </div>
+
+            <button
+              type="submit"
+              id="shopperMsgSubmitBtn"
+              class="w-full min-h-[48px] px-5 py-3 rounded-full bg-[#00d09c] hover:brightness-105 text-[#0a2540] text-xs sm:text-sm font-extrabold inline-flex items-center justify-center gap-2 shadow-sm transition-all"
+            >
+              <span id="shopperMsgSubmitText" data-i18n="vs_msg_send_btn">Enviar Mensaje</span>
+            </button>
+
+            <p id="shopperMsgStatus" hidden aria-live="polite" class="text-xs font-bold rounded-xl px-3.5 py-2.5"></p>
+          </form>
+        </div>
+      </section>
+
+      <!-- Row 4: Live Traffic Drive-Time & Route Finder (Google Routes v2 + Places Autocomplete) -->
       <section id="route-finder" class="rounded-[2rem] bg-[#0a2540] text-white p-6 sm:p-9 shadow-xl grid grid-cols-1 lg:grid-cols-12 gap-7 items-center">
           <div class="lg:col-span-6 space-y-4">
             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15">
@@ -281,7 +442,7 @@
               <span data-i18n="vs_rt_kicker" class="text-[11px] font-extrabold uppercase tracking-wider text-[#ffde59]">Tráfico en Vivo de Google · Ruta</span>
             </div>
 
-            <h2 id="driveFinderHeading" data-i18n="vs_rt_h2" class="font-display text-2xl sm:text-3xl text-white leading-tight">Vea Cuánto Dura Su Viaje</h2>
+            <h2 id="driveFinderHeading" data-i18n="vs_rt_h2" class="font-display text-2xl sm:text-3xl text-white leading-tight">Planifique Su Viaje a Price Point Outlet</h2>
 
             <search>
               <form id="driveRouteForm" aria-labelledby="driveFinderHeading" action="https://www.google.com/maps/dir/" method="GET" target="_blank" class="space-y-3">
@@ -291,7 +452,7 @@
 
                 <div>
                   <label for="driveOriginInput" data-i18n="vs_rt_label" class="block text-sm font-extrabold text-[#ffde59] mb-1">Paso 1: Escriba Desde Dónde Sale</label>
-                  <p id="driveOriginHint" data-i18n="vs_rt_hint" class="text-xs sm:text-sm text-white/85 leading-relaxed mb-2">Escriba su dirección, ciudad o código postal abajo (o haga clic en Usar Mi Ubicación para GPS) y luego toque Ver Tiempo.</p>
+                  <p id="driveOriginHint" data-i18n="vs_rt_hint" class="text-xs sm:text-sm text-white/85 leading-relaxed mb-2">Escriba su dirección, ciudad o código postal abajo (o haga clic en Usar Mi Ubicación para GPS) y luego toque Ver Tiempo para ver minutos en vivo, millas y el tráfico actual.</p>
 
                   <div class="relative space-y-3">
                     <div class="relative">
@@ -346,11 +507,9 @@
             </search>
           </div>
 
-          <!-- Live Route Result Readout + 1-Tap Turn-by-Turn App Launchers -->
-          <div id="driveResultCard" aria-live="polite" class="lg:col-span-6 rounded-2xl bg-white text-[#0a2540] p-4 sm:p-5 border-2 border-[#ffde59] shadow-lg space-y-3">
-            <p id="drivePromptLine" data-i18n="vs_rt_prompt" class="text-xs sm:text-sm font-bold text-[#0a2540]/80 leading-relaxed">Escriba su punto de salida arriba y haga clic en Ver Tiempo para ver minutos en vivo, millas y el tráfico actual.</p>
-
-            <div id="driveActiveReadout" hidden class="space-y-2.5">
+          <!-- Live Route Result Readout + Brand-Specific 1-Tap Map App Launchers -->
+          <div id="driveResultCard" aria-live="polite" class="lg:col-span-6 rounded-2xl bg-white text-[#0a2540] p-5 sm:p-6 border-2 border-[#ffde59] shadow-lg space-y-4">
+            <div id="driveActiveReadout" hidden class="space-y-2.5 pb-3 border-b border-[#0a2540]/12">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <p id="driveResultOriginLine" class="text-xs font-extrabold text-[#0a2540]/75 truncate">
                   <span data-i18n="vs_rt_from_prefix">Saliendo desde</span>: <strong id="driveResultOriginName" class="text-[#0a2540]"></strong>
@@ -374,41 +533,90 @@
 
             <p id="driveErrorMsg" hidden class="text-xs font-bold text-[#b91c1c] bg-red-50 border border-red-200 rounded-xl px-3 py-2"></p>
 
-            <div class="pt-3 border-t border-[#0a2540]/10 space-y-1.5">
+            <div class="space-y-2.5">
               <p class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-extrabold text-[#0a2540]">
                 <i data-lucide="corner-up-right" class="w-4 h-4 text-[#00d09c]" aria-hidden="true"></i>
                 <span data-i18n="vs_rt_get_dir">Paso 2: Abrir Indicaciones Paso a Paso</span>
               </p>
               <p data-i18n="vs_rt_nav_hint" class="text-xs text-[#0a2540]/75 leading-relaxed">Elija su aplicación de mapas favorita abajo para iniciar indicaciones GPS hasta nuestro estacionamiento:</p>
-              <div class="flex flex-wrap items-center gap-2 pt-1">
+              <div class="vs-map-app-grid pt-1">
+                <!-- Google Maps Brand Button -->
                 <a
                   id="navGoogleMapsLink"
                   href="https://www.google.com/maps/dir/?api=1&amp;destination=Price+Point+Outlet,+7521-E+Richmond+Rd,+Williamsburg,+VA+23188&amp;destination_place_id=ChIJF9mG64SNsIkRT49ZwIbhjk0&amp;travelmode=driving"
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="min-h-[44px] flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0a2540] hover:bg-[#0a2540]/90 text-[#ffde59] text-xs font-extrabold transition-colors whitespace-nowrap"
+                  class="vs-map-app-btn vs-map-app-btn--google"
                 >
-                  <i data-lucide="navigation" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                  <span class="vs-map-app-tile vs-map-app-tile--white" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" class="vs-map-app-svg" focusable="false">
+                      <defs>
+                        <clipPath id="ppoGmapsPinClip">
+                          <path d="M12 2C7.86 2 4.5 5.36 4.5 9.5C4.5 14.88 10.92 21.14 11.45 21.65C11.76 21.95 12.24 21.95 12.55 21.65C13.08 21.14 19.5 14.88 19.5 9.5C19.5 5.36 16.14 2 12 2Z" />
+                        </clipPath>
+                      </defs>
+                      <g clip-path="url(#ppoGmapsPinClip)">
+                        <polygon points="2,0 13.2,0 8.5,10.2 2,10.2" fill="#EA4335" />
+                        <polygon points="13.2,0 22,0 22,10.5 10.8,12.2 8.5,10.2" fill="#4285F4" />
+                        <polygon points="2,10.2 10.8,11.2 8.8,17.2 2,17.2" fill="#FBBC04" />
+                        <polygon points="10.8,11.2 22,9.8 22,24 6.5,24" fill="#34A853" />
+                      </g>
+                      <circle cx="12" cy="9.3" r="3.05" fill="#ffffff" />
+                    </svg>
+                  </span>
                   <span data-i18n="vs_rt_nav_gmaps">Google Maps ↗</span>
                 </a>
+
+                <!-- Apple Maps Brand Button -->
                 <a
                   id="navAppleMapsLink"
                   href="https://maps.apple.com/?daddr=37.371719,-76.776226&amp;q=Price+Point+Outlet&amp;dirflg=d"
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="min-h-[44px] flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F4F6F9] hover:bg-slate-200 text-[#0a2540] border border-[#0a2540]/15 text-xs font-extrabold transition-colors whitespace-nowrap"
+                  class="vs-map-app-btn vs-map-app-btn--apple"
                 >
-                  <i data-lucide="map" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                  <span class="vs-map-app-tile vs-map-app-tile--apple" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" class="vs-map-app-svg" focusable="false">
+                      <defs>
+                        <clipPath id="ppoAppleMapsClip">
+                          <rect x="0" y="0" width="24" height="24" rx="5.5" />
+                        </clipPath>
+                      </defs>
+                      <g clip-path="url(#ppoAppleMapsClip)">
+                        <rect width="24" height="24" fill="#F2EFE9" />
+                        <polygon points="0,0 12.5,0 12.5,11.5 0,14" fill="#34C759" />
+                        <polygon points="13.5,13 24,10.5 24,24 11,24" fill="#5AC8FA" />
+                        <path d="M0,13.5 L24,9.5" stroke="#FF2D55" stroke-width="3.2" />
+                        <path d="M0,18 L13,12.5" stroke="#FFCC00" stroke-width="2.6" />
+                        <rect x="10.4" y="0" width="4.4" height="24" fill="#ffffff" />
+                        <circle cx="12.8" cy="12.5" r="5.6" fill="#007AFF" stroke="#ffffff" stroke-width="1.35" />
+                        <polygon points="12.8,8.8 15.5,15.3 12.8,13.9 10.1,15.3" fill="#ffffff" transform="rotate(24 12.8 12.5)" />
+                      </g>
+                    </svg>
+                  </span>
                   <span data-i18n="vs_rt_nav_apple">Apple Maps ↗</span>
                 </a>
+
+                <!-- Waze Brand Button -->
                 <a
                   id="navWazeLink"
                   href="https://waze.com/ul?ll=37.371719,-76.776226&amp;navigate=yes"
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="min-h-[44px] flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F4F6F9] hover:bg-slate-200 text-[#0a2540] border border-[#0a2540]/15 text-xs font-extrabold transition-colors whitespace-nowrap"
+                  class="vs-map-app-btn vs-map-app-btn--waze"
                 >
-                  <i data-lucide="compass" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                  <span class="vs-map-app-tile vs-map-app-tile--waze" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" class="vs-map-app-svg" focusable="false">
+                      <path d="M13.1 3.8C8.6 3.8 5.4 6.7 5.4 10.6C5.4 11.9 4.8 13.0 3.6 13.6C3.0 13.9 3.1 14.8 3.8 15.1C5.1 15.8 6.9 16.3 9.0 16.4H15.3C18.7 16.4 20.9 13.9 20.9 10.4C20.9 6.5 17.6 3.8 13.1 3.8Z" fill="#ffffff" stroke="#0a2540" stroke-width="1.75" stroke-linejoin="round" />
+                      <circle cx="8.7" cy="17.2" r="2.2" fill="#0a2540" />
+                      <circle cx="8.7" cy="17.2" r="0.75" fill="#33CCFF" />
+                      <circle cx="15.8" cy="17.2" r="2.2" fill="#0a2540" />
+                      <circle cx="15.8" cy="17.2" r="0.75" fill="#33CCFF" />
+                      <circle cx="11.5" cy="9.1" r="1.05" fill="#0a2540" />
+                      <circle cx="15.3" cy="9.1" r="1.05" fill="#0a2540" />
+                      <path d="M11.2 11.7C12.0 12.9 14.6 12.9 15.5 11.7" fill="none" stroke="#0a2540" stroke-width="1.5" stroke-linecap="round" />
+                    </svg>
+                  </span>
                   <span data-i18n="vs_rt_nav_waze">Waze ↗</span>
                 </a>
               </div>
@@ -416,256 +624,41 @@
           </div>
       </section>
 
-      <!-- Section 2: Feature #2 — Interactive Google Map + Historic Candle Factory Campus Guide (Suite E vs. Suite 9) -->
-      <section id="campus-map" class="rounded-[2.25rem] bg-white border-2 border-[#0a2540] p-6 sm:p-9 shadow-md space-y-6">
-        <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
-          <div class="space-y-2 max-w-2xl">
-            <span data-i18n="vs_map_kicker" class="inline-block px-3 py-1 rounded-full bg-[#00d09c]/20 text-[#0a2540] text-xs font-extrabold uppercase tracking-wider">Guía del Complejo Historic Candle Factory</span>
-            <h2 data-i18n="vs_map_h2" class="font-display text-2xl sm:text-3xl text-[#0a2540]">Mapa Interactivo y Guía de Entradas</h2>
-          </div>
+      <!-- Row 5: Full-Width Satellite Interactive Google Map -->
+      <section id="campus-map" class="rounded-[2.25rem] bg-white border-2 border-[#0a2540] p-6 sm:p-8 shadow-md space-y-5">
+        <h2 data-i18n="vs_map_h2" class="font-display text-2xl sm:text-3xl text-[#0a2540]">Mapa Interactivo</h2>
 
-          <!-- Map / Satellite Toggle (Satellite Active by Default) -->
-          <div class="inline-flex items-center p-1.5 rounded-full bg-[#F4F6F9] border border-[#0a2540]/15 self-start md:self-auto">
-            <button
-              type="button"
-              id="mapModeRoadBtn"
-              data-map-mode="m"
-              aria-pressed="false"
-              class="min-h-[40px] inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-extrabold text-[#0a2540]/80 hover:text-[#0a2540] transition-all"
-            >
-              <i data-lucide="map-pin" class="w-3.5 h-3.5" aria-hidden="true"></i>
-              <span data-i18n="vs_map_btn_road">Vista de Mapa</span>
-            </button>
-            <button
-              type="button"
-              id="mapModeSatBtn"
-              data-map-mode="k"
-              aria-pressed="true"
-              class="min-h-[40px] inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-extrabold bg-[#0a2540] text-[#ffde59] shadow-sm transition-all"
-            >
-              <i data-lucide="satellite" class="w-3.5 h-3.5" aria-hidden="true"></i>
-              <span data-i18n="vs_map_btn_sat">Vista Satelital</span>
-            </button>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-          <!-- Responsive Google Map Embed (Satellite Default) -->
-          <div class="lg:col-span-7 xl:col-span-8 rounded-3xl border-2 border-[#0a2540] bg-[#F4F6F9] shadow-inner min-h-[340px] sm:min-h-[430px] flex">
-            <iframe
-              id="campusGoogleMapFrame"
-              data-i18n-title="vs_map_iframe_title"
-              title="Mapa interactivo de Google para Price Point Outlet en 7521-E Richmond Rd, Williamsburg, VA 23188"
-              src="https://maps.google.com/maps?q=Price+Point+Outlet,+7521-E+Richmond+Rd,+Williamsburg,+VA+23188&amp;ll=37.371719,-76.776226&amp;z=18&amp;t=k&amp;hl=en&amp;output=embed"
-              loading="lazy"
-              referrerpolicy="no-referrer-when-downgrade"
-              allowfullscreen
-              class="w-full min-h-[340px] sm:min-h-[430px] rounded-[1.35rem] border-0"
-            ></iframe>
-          </div>
-
-          <!-- Suite E vs. Suite 9 Campus Entrance Cards -->
-          <div class="lg:col-span-5 xl:col-span-4 flex flex-col gap-4">
-            <!-- Suite E Shopper Card -->
-            <button
-              type="button"
-              id="focusSuiteEBtn"
-              aria-pressed="true"
-              class="w-full text-left p-5 rounded-2xl border-2 border-[#0a2540] bg-[#00d09c]/15 hover:bg-[#00d09c]/22 transition-all space-y-2 shadow-sm"
-            >
-              <div class="flex items-center justify-between gap-2">
-                <span data-i18n="vs_camp_e_badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#0a2540] text-[#00d09c] text-[11px] font-extrabold uppercase tracking-wider">Clientes · Entrada Principal</span>
-                <i data-lucide="shopping-bag" class="w-4 h-4 text-[#0a2540] shrink-0" aria-hidden="true"></i>
-              </div>
-              <h3 data-i18n="vs_camp_e_h3" class="font-display text-lg text-[#0a2540]">Suite E · Tienda y Estacionamiento Gratuito</h3>
-              <p data-i18n="vs_camp_e_p" class="text-xs text-[#0a2540]/80 leading-relaxed">Ingrese directamente a The Historic Candle Factory desde US-60 (Richmond Rd). Estacionamiento gratuito frente a Suite E con acceso a nivel de acera.</p>
-              <span class="inline-flex items-center gap-1 text-xs font-extrabold text-[#0a2540] underline decoration-[#00d09c] decoration-2 underline-offset-4 pt-1">
-                <span data-i18n="vs_camp_e_cta">Enfocar Tienda Suite E en el Mapa</span>
-                <span aria-hidden="true">→</span>
-              </span>
-            </button>
-
-            <!-- Suite 9 Warehouse & Exact Loading Dock Card -->
-            <div id="suite9CardWrap" class="rounded-2xl border-2 border-[#0a2540]/20 hover:border-[#0a2540] bg-slate-50 transition-all overflow-hidden">
-              <button
-                type="button"
-                id="focusSuite9Btn"
-                aria-pressed="false"
-                class="w-full text-left p-5 hover:bg-[#ffde59]/20 transition-colors space-y-2"
-              >
-                <div class="flex items-center justify-between gap-2">
-                  <span data-i18n="vs_camp_9_badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#0a2540]/10 text-[#0a2540] text-[11px] font-extrabold uppercase tracking-wider">Transportistas y Proveedores · Con Cita</span>
-                  <i data-lucide="truck" class="w-4 h-4 text-[#0a2540] shrink-0" aria-hidden="true"></i>
-                </div>
-                <h3 data-i18n="vs_camp_9_h3" class="font-display text-lg text-[#0a2540]">Suite 9 · Recepción y Muelle de Carga</h3>
-                <p data-i18n="vs_camp_9_p" class="text-xs text-[#0a2540]/80 leading-relaxed">7521 Richmond Rd, Suite 9 — Las entregas programadas de tarimas y camiones descargan en el pin exacto del muelle Suite 9 (37°22'17.4&quot;N 76°46'36.4&quot;W). Haga clic para ver el muelle en vista satelital.</p>
-                <span class="inline-flex items-center gap-1 text-xs font-extrabold text-[#0a2540] underline decoration-[#ff1fa9] decoration-2 underline-offset-4 pt-1">
-                  <span data-i18n="vs_camp_9_cta">Marcar Muelle Suite 9 (Satélite)</span>
-                  <span aria-hidden="true">→</span>
-                </span>
-              </button>
-              <div class="px-5 py-2.5 border-t border-[#0a2540]/12 bg-white/75 flex flex-wrap items-center justify-between gap-2">
-                <span class="text-[11px] font-mono font-bold text-[#0a2540]/70">37°22'17.4&quot;N 76°46'36.4&quot;W</span>
-                <a
-                  href="https://www.google.com/maps/place/37%C2%B022'17.4%22N+76%C2%B046'36.4%22W/@37.3714941,-76.7774277,307m/data=!3m2!1e3!4b1!4m13!1m8!3m7!1s0x89b08da62c121819:0x68dbafc0c2f89caf!2s7521+Richmond+Rd,+Williamsburg,+VA+23188!3b1!8m2!3d37.3709472!4d-76.7767625!16s%2Fg%2F11b8v5qx40!3m3!8m2!3d37.371493!4d-76.776784!5m1!1e4?entry=ttu"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="min-h-[36px] inline-flex items-center gap-1 text-xs font-extrabold text-[#0a2540] hover:text-[#ff1fa9] underline decoration-[#00d09c] decoration-2 underline-offset-4 transition-colors"
-                >
-                  <span data-i18n="vs_camp_9_dock_link">Abrir Pin del Muelle en Google Maps ↗</span>
-                </a>
-              </div>
-            </div>
-          </div>
+        <div class="w-full rounded-3xl border-2 border-[#0a2540] bg-[#F4F6F9] shadow-inner min-h-[340px] sm:min-h-[430px] flex overflow-hidden">
+          <iframe
+            id="campusGoogleMapFrame"
+            data-i18n-title="vs_map_iframe_title"
+            title="Mapa interactivo de Google para Price Point Outlet en 7521-E Richmond Rd, Williamsburg, VA 23188"
+            src="https://maps.google.com/maps?q=Price+Point+Outlet,+7521-E+Richmond+Rd,+Williamsburg,+VA+23188&amp;ll=37.371719,-76.776226&amp;z=18&amp;t=k&amp;hl=en&amp;output=embed"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+            allowfullscreen
+            class="w-full min-h-[340px] sm:min-h-[430px] border-0"
+          ></iframe>
         </div>
       </section>
 
-      <!-- Section 3: Contact Us & Commercial / Supplier Profile -->
-      <section id="contact" class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-stretch">
-        <!-- Shopper & General Contact Card -->
-        <div class="lg:col-span-6 rounded-[2rem] bg-white border-2 border-[#0a2540] p-7 sm:p-9 shadow-md flex flex-col gap-6">
-          <div class="space-y-3">
-            <span data-i18n="vs_contact_kicker" class="inline-block px-3 py-1 rounded-full bg-[#ff1fa9]/15 text-[#0a2540] text-xs font-extrabold uppercase tracking-wider">Atención al Cliente y Contacto General</span>
-            <h2 data-i18n="vs_contact_h2" class="font-display text-2xl sm:text-3xl text-[#0a2540]">¿Preguntas? Contáctenos</h2>
-            <p data-i18n="vs_contact_p" class="text-sm text-[#0a2540]/85 leading-relaxed">¿Tiene preguntas sobre horarios, algún artículo publicado en Ofertas del Día o su primera visita? Llame a nuestra tienda Suite E en horario de atención, escríbanos por Facebook o haga clic en Envíenos un Mensaje abajo.</p>
-          </div>
-
-          <div class="space-y-3">
-            <!-- Action 1: Call Storefront -->
-            <a
-              href="tel:+17575044436"
-              class="min-h-[56px] p-4 rounded-2xl bg-[#F4F6F9] hover:bg-[#00d09c]/15 border border-[#0a2540]/15 hover:border-[#00d09c] flex items-center justify-between gap-3 transition-all"
-            >
-              <div class="flex items-center gap-3 min-w-0">
-                <span class="w-10 h-10 rounded-xl bg-[#0a2540] text-[#00d09c] flex items-center justify-center shrink-0" aria-hidden="true">
-                  <i data-lucide="phone-call" class="w-4 h-4"></i>
-                </span>
-                <div class="min-w-0">
-                  <p data-i18n="vs_contact_phone_lbl" class="text-[11px] font-extrabold uppercase tracking-wider text-[#0a2540]/65">Teléfono de Tienda (Jue–Dom)</p>
-                  <p data-i18n="vs_call_cta" class="text-sm sm:text-base font-extrabold text-[#0a2540]">Llamar al (757) 504-4436</p>
-                </div>
-              </div>
-              <span class="text-xs font-extrabold text-[#0a2540]" aria-hidden="true">↗</span>
-            </a>
-
-            <!-- Action 2: Message on Facebook -->
-            <a
-              href="https://www.facebook.com/profile.php?id=61581888696342"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="min-h-[56px] p-4 rounded-2xl bg-[#F4F6F9] hover:bg-[#ff1fa9]/20 border border-[#0a2540]/15 hover:border-[#ff1fa9] flex items-center justify-between gap-3 transition-all"
-            >
-              <div class="flex items-center gap-3 min-w-0">
-                <span class="w-10 h-10 rounded-xl bg-[#0a2540] text-[#ff1fa9] flex items-center justify-center shrink-0" aria-hidden="true">
-                  <i data-lucide="message-circle" class="w-4 h-4"></i>
-                </span>
-                <div class="min-w-0">
-                  <p data-i18n="vs_contact_fb_lbl" class="text-[11px] font-extrabold uppercase tracking-wider text-[#0a2540]/65">Consultas Rápidas por Messenger</p>
-                  <p data-i18n="vs_msg_fb" class="text-sm sm:text-base font-extrabold text-[#0a2540]">Escribir por Facebook</p>
-                </div>
-              </div>
-              <span class="text-xs font-extrabold text-[#0a2540]" aria-hidden="true">↗</span>
-            </a>
-
-            <!-- Action 3: Expandable Direct Message Form -> Gmail -->
-            <button
-              type="button"
-              id="toggleShopperMsgBtn"
-              aria-expanded="false"
-              aria-controls="shopperMsgPanel"
-              class="w-full min-h-[56px] p-4 rounded-2xl bg-[#0a2540] hover:bg-[#13365c] border border-[#0a2540] text-left flex items-center justify-between gap-3 shadow-sm transition-colors"
-            >
-              <div class="flex items-center gap-3 min-w-0">
-                <span class="w-10 h-10 rounded-xl bg-[#ffde59] text-[#0a2540] flex items-center justify-center shrink-0" aria-hidden="true">
-                  <i data-lucide="send" class="w-4 h-4"></i>
-                </span>
-                <div class="min-w-0">
-                  <p data-i18n="vs_msg_open_kicker" class="text-[11px] font-extrabold uppercase tracking-wider text-[#00d09c]">Correo Directo a Nuestro Equipo</p>
-                  <p data-i18n="vs_msg_open_btn" class="text-sm sm:text-base font-extrabold text-[#ffde59]">Envíenos un Mensaje</p>
-                </div>
-              </div>
-              <i id="shopperMsgChevron" data-lucide="chevron-down" class="w-5 h-5 text-[#ffde59] shrink-0 transition-transform" aria-hidden="true"></i>
-            </button>
-
-            <div id="shopperMsgPanel" hidden class="rounded-2xl bg-[#F4F6F9] border border-[#0a2540]/15 p-5 space-y-3">
-              <form id="shopperContactForm" class="space-y-3">
-                <input type="text" name="_honey" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true" />
-
-                <div>
-                  <label for="shopperMsgName" data-i18n="vs_msg_name_lbl" class="block text-xs font-extrabold text-[#0a2540] mb-1">Su Nombre</label>
-                  <input
-                    type="text"
-                    id="shopperMsgName"
-                    name="name"
-                    required
-                    autocomplete="name"
-                    data-i18n-placeholder="vs_msg_name_ph"
-                    placeholder="Nombre y apellido"
-                    class="vs-msg-input w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-white text-[#0a2540] placeholder:text-[#0a2540]/45 text-sm font-semibold border border-[#0a2540]/20 focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label for="shopperMsgEmail" data-i18n="vs_msg_email_lbl" class="block text-xs font-extrabold text-[#0a2540] mb-1">Su Correo Electrónico</label>
-                  <input
-                    type="email"
-                    id="shopperMsgEmail"
-                    name="email"
-                    required
-                    autocomplete="email"
-                    data-i18n-placeholder="vs_msg_email_ph"
-                    placeholder="usted@ejemplo.com"
-                    class="vs-msg-input w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-white text-[#0a2540] placeholder:text-[#0a2540]/45 text-sm font-semibold border border-[#0a2540]/20 focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label for="shopperMsgBody" data-i18n="vs_msg_body_lbl" class="block text-xs font-extrabold text-[#0a2540] mb-1">Su Mensaje</label>
-                  <textarea
-                    id="shopperMsgBody"
-                    name="message"
-                    rows="4"
-                    required
-                    data-i18n-placeholder="vs_msg_body_ph"
-                    placeholder="Escriba su pregunta o mensaje aquí..."
-                    class="vs-msg-textarea vs-msg-input w-full px-3.5 py-2.5 rounded-xl bg-white text-[#0a2540] placeholder:text-[#0a2540]/45 text-sm font-semibold border border-[#0a2540]/20 focus:outline-none"
-                  ></textarea>
-                </div>
-
-                <button
-                  type="submit"
-                  id="shopperMsgSubmitBtn"
-                  class="w-full min-h-[48px] px-5 py-3 rounded-full bg-[#00d09c] hover:brightness-105 text-[#0a2540] text-xs sm:text-sm font-extrabold inline-flex items-center justify-center gap-2 shadow-sm transition-all"
-                >
-                  <span id="shopperMsgSubmitText" data-i18n="vs_msg_send_btn">Enviar Mensaje</span>
-                </button>
-
-                <p id="shopperMsgStatus" hidden aria-live="polite" class="text-xs font-bold rounded-xl px-3.5 py-2.5"></p>
-              </form>
-            </div>
-          </div>
+      <!-- Row 6: Commercial, Supplier & Organization Profile -->
+      <section id="supplier-profile" class="rounded-[2rem] bg-[#0a2540] text-white p-7 sm:p-9 shadow-md grid grid-cols-1 lg:grid-cols-12 gap-7 items-center">
+        <div class="lg:col-span-5 space-y-3">
+          <h2 data-i18n="vs_b2b_h" class="font-display text-2xl sm:text-3xl text-white">Perfil Corporativo y Proveedores</h2>
+          <p data-i18n="vs_b2b_p" class="text-xs sm:text-sm text-white/85 leading-relaxed">Para comprar paletas de liquidación al por mayor para su negocio, venta mayorista de camiones, programación en muelle Suite 9, donaciones o verificación empresarial:</p>
         </div>
 
-        <!-- Discreet Commercial, Supplier & Organization Desk -->
-        <div class="lg:col-span-6 rounded-[2rem] bg-[#0a2540] text-white p-7 sm:p-9 shadow-md flex flex-col justify-between">
-          <div class="space-y-4">
-            <span data-i18n="vs_b2b_kicker" class="text-xs font-extrabold uppercase tracking-widest text-[#ffde59]">Mesa Comercial, Carga y Aliados</span>
-            <h2 data-i18n="vs_b2b_h" class="font-display text-2xl sm:text-3xl text-white">Perfil Corporativo y Proveedores</h2>
-            <p data-i18n="vs_b2b_p" class="text-xs sm:text-sm text-white/85 leading-relaxed">Para comprar paletas de liquidación al por mayor para su negocio, venta mayorista de camiones, programación en muelle Suite 9, donaciones o verificación empresarial:</p>
-            <dl class="divide-y divide-white/12 text-xs pt-2">
-              <div class="py-2.5 flex justify-between gap-3"><dt data-i18n="vs_dt_ent" class="text-white/70">Entidad Legal</dt><dd data-i18n="vs_dd_ent" class="font-bold text-right">DP Productions Inc.</dd></div>
-              <div class="py-2.5 flex justify-between gap-3"><dt data-i18n="vs_dt_dba" class="text-white/70">Nombre Comercial (DBA)</dt><dd data-i18n="vs_dd_dba" class="font-bold text-right">Price Point Outlet</dd></div>
-              <div class="py-2.5 flex justify-between gap-3"><dt data-i18n="vs_dt_own" class="text-white/70">Propietaria y Fundadora</dt><dd data-i18n="vs_dd_own" class="font-bold text-right">Amanda Fekete</dd></div>
-              <div class="py-2.5 flex justify-between gap-3"><dt data-i18n="vs_dt_cls" class="text-white/70">Clasificación</dt><dd data-i18n="vs_dd_cls" class="font-bold text-right">Pequeña Empresa Propiedad de Mujer en VA</dd></div>
-              <div class="py-2.5 flex justify-between gap-3"><dt data-i18n="vs_dt_jur" class="text-white/70">Jurisdicción</dt><dd data-i18n="vs_dd_jur" class="font-bold text-right">Condado de James City, VA</dd></div>
-              <div class="py-2.5 flex justify-between gap-3"><dt data-i18n="vs_dt_fac" class="text-white/70">Instalaciones</dt><dd data-i18n="vs_dd_fac" class="font-bold text-right">7521-E (Tienda) · 7521 Suite 9 (Almacén)</dd></div>
-              <div class="py-2.5 flex justify-between gap-3"><dt data-i18n="vs_dt_naics" class="text-white/70">Códigos NAICS</dt><dd data-i18n="vs_dd_naics" class="font-bold text-[#00d09c] text-right">459999 · 423990</dd></div>
-            </dl>
-          </div>
-          <div class="mt-6 space-y-2.5">
-            <a href="/wholesale-pallets" data-i18n="vs_wholesale_cta" class="w-full min-h-[48px] py-3 rounded-full bg-[#00d09c] text-[#0a2540] text-xs sm:text-sm font-extrabold text-center inline-flex items-center justify-center hover:brightness-105 transition-all">Ver Venta de Paletas al por Mayor →</a>
-            <a href="mailto:pricepointoutlet757@gmail.com?subject=Commercial%20%2F%20Partner%20Inquiry%20%E2%80%94%20Price%20Point%20Outlet" data-i18n="vs_email_cta" class="w-full min-h-[48px] py-3 rounded-full bg-[#ffde59] text-[#0a2540] text-xs sm:text-sm font-extrabold text-center inline-flex items-center justify-center hover:brightness-105 transition-all">Escribir a pricepointoutlet757@gmail.com</a>
-          </div>
+        <div class="lg:col-span-7 rounded-2xl bg-white/10 border border-white/15 px-5 py-3">
+          <dl class="divide-y divide-white/12 text-xs">
+            <div class="py-2.5 flex justify-between gap-3"><dt data-i18n="vs_dt_ent" class="text-white/70">Entidad Legal</dt><dd data-i18n="vs_dd_ent" class="font-bold text-right">DP Productions Inc.</dd></div>
+            <div class="py-2.5 flex justify-between gap-3"><dt data-i18n="vs_dt_dba" class="text-white/70">Nombre Comercial (DBA)</dt><dd data-i18n="vs_dd_dba" class="font-bold text-right">Price Point Outlet</dd></div>
+            <div class="py-2.5 flex justify-between gap-3"><dt data-i18n="vs_dt_own" class="text-white/70">Propietaria y Fundadora</dt><dd data-i18n="vs_dd_own" class="font-bold text-right">Amanda Fekete</dd></div>
+            <div class="py-2.5 flex justify-between gap-3"><dt data-i18n="vs_dt_cls" class="text-white/70">Clasificación</dt><dd data-i18n="vs_dd_cls" class="font-bold text-right">Pequeña Empresa Propiedad de Mujer en VA</dd></div>
+            <div class="py-2.5 flex justify-between gap-3"><dt data-i18n="vs_dt_jur" class="text-white/70">Jurisdicción</dt><dd data-i18n="vs_dd_jur" class="font-bold text-right">Condado de James City, VA</dd></div>
+            <div class="py-2.5 flex justify-between gap-3"><dt data-i18n="vs_dt_fac" class="text-white/70">Instalaciones</dt><dd data-i18n="vs_dd_fac" class="font-bold text-right">7521-E (Tienda) · 7521 Suite 9 (Almacén)</dd></div>
+            <div class="py-2.5 flex justify-between gap-3"><dt data-i18n="vs_dt_naics" class="text-white/70">Códigos NAICS</dt><dd data-i18n="vs_dd_naics" class="font-bold text-[#00d09c] text-right">459999 · 423990</dd></div>
+          </dl>
         </div>
       </section>
     </main>
@@ -676,7 +669,7 @@
       <p>Price Point Outlet (DP Productions Inc.) · 7521-E Richmond Rd, Williamsburg, VA 23188 · (757) 504-4436 · Jue–Sáb 10a–6p, Dom 10a–5p</p>
     </footer>
   </div>
-  <script src="/assets/site.js?v=20261210l" defer></script>
-  <script src="/assets/visit-map-tools.js?v=20261210l" defer></script>
+  <script src="/assets/site.js?v=20261210y" defer></script>
+  <script src="/assets/visit-map-tools.js?v=20261210y" defer></script>
 </body>
 </html>

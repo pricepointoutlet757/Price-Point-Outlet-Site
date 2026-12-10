@@ -204,18 +204,27 @@
       cm_chkd_foot: 'Supporting Pediatric Care Through Retail Giving',
 
       // Visit & Contact Us Page
-      vs_kicker: 'Visit & Contact Us',
       vs_h1: 'The Historic Candle Factory · Williamsburg, VA',
-      vs_sub: 'Visit our public retail storefront in Suite E at 7521-E Richmond Rd, Williamsburg, VA 23188 (James City County), with plenty of free on-site parking right out front.',
+      vs_sub_a: 'Visit our public retail storefront in Suite E at ',
+      vs_sub_addr: '7521-E Richmond Rd, Williamsburg, VA 23188',
+      vs_sub_b: ' (James City County), with plenty of free on-site parking right out front.',
+      vs_se_eyebrow: 'Walk-In Retail · 7521-E Richmond Rd',
       vs_se_tag: 'Suite E · Public Storefront',
-      vs_se_h1: 'Thu – Sat: 10:00 AM – 6:00 PM',
-      vs_se_h2: 'Sun: 10:00 AM – 5:00 PM',
+      vs_se_d1: 'Thu – Sat',
+      vs_se_t1: '10:00 AM – 6:00 PM',
+      vs_se_d2: 'Sun',
+      vs_se_t2: '10:00 AM – 5:00 PM',
       vs_sv_cta: 'Street View ↗',
       vs_se_sv_title: 'Open Suite E Storefront in Google Street View',
       vs_se_sv_alt: 'The Historic Candle Factory plaza showing Price Point Outlet Suite E storefront on Richmond Rd in Williamsburg, VA',
+      vs_s9_eyebrow: 'Deliveries & Logistics · 7521 Richmond Rd, Suite 9',
       vs_s9_tag: 'Suite 9 · Warehouse Facility',
-      vs_s9_h1: 'Mon – Wed: Closed to Public',
-      vs_s9_note: '7521 Richmond Rd, Suite 9 · Scheduled commercial freight, pallet pickups & receiving',
+      vs_s9_appt: 'By Appointment Only',
+      vs_s9_note_a: 'Scheduled commercial freight, ',
+      vs_s9_note_pallet: 'wholesale pallet resales',
+      vs_s9_note_mid: ', ',
+      vs_s9_note_don: 'donation pickup',
+      vs_s9_note_end: '.',
       vs_s9_sv_title: 'Open Suite 9 Warehouse & Loading Dock in Google Street View',
       vs_s9_sv_alt: 'Price Point Outlet Suite 9 warehouse facility and covered loading dock at 7521 Richmond Rd in Williamsburg, VA',
       vs_s9_behind: 'Behind',
@@ -228,14 +237,13 @@
       vs_maps: 'Open in Google Maps',
       vs_fb: 'Follow Us on Facebook',
       vs_rt_kicker: 'Google Live Traffic · Route Finder',
-      vs_rt_h2: 'See How Long Your Drive Takes',
+      vs_rt_h2: 'Plan Your Drive to Price Point Outlet',
       vs_rt_label: 'Step 1: Enter Where You Are Starting From',
-      vs_rt_hint: 'Type your street address, town, or ZIP code in the box below (or click Use My Location for GPS), then click Check Time.',
+      vs_rt_hint: 'Type your street address, town, or ZIP code in the box below (or click Use My Location for GPS), then click Check Time to see your live drive time, miles, and current traffic.',
       vs_rt_placeholder: 'Example: 401 W Duke of Gloucester St or 23185',
       vs_rt_gps: 'Use My Location',
       vs_rt_gps_locating: 'Locating…',
       vs_rt_calc: 'Check Time',
-      vs_rt_prompt: 'Enter your starting location above and click Check Time to see your live drive time, miles, and current traffic.',
       vs_rt_from_prefix: 'Driving from',
       vs_rt_loading: 'Checking live Google traffic…',
       vs_rt_traffic_clear: 'Clear Traffic',
@@ -254,23 +262,11 @@
       vs_rt_err_gps: 'Could not read your GPS location. Type your street address, town, or ZIP code instead.',
       vs_rt_err_route: 'Could not calculate driving time from that spot. Try a nearby town name or ZIP code.',
       vs_rt_my_gps_label: 'Your Current Location',
-      vs_map_kicker: 'Historic Candle Factory Campus Guide',
-      vs_map_h2: 'Interactive Map & Entrance Guide',
-      vs_map_btn_road: 'Map View',
-      vs_map_btn_sat: 'Satellite View',
+      vs_map_h2: 'Interactive Map',
       vs_map_iframe_title: 'Interactive Google Map for Price Point Outlet at 7521-E Richmond Rd, Williamsburg, VA 23188',
-      vs_camp_e_badge: 'Shoppers · Walk-In Entrance',
-      vs_camp_e_h3: 'Suite E · Retail Storefront & Free Front Lot',
-      vs_camp_e_p: 'Pull directly into The Historic Candle Factory off US-60 (Richmond Rd). Free customer parking is right outside Suite E with ground-level cart and stroller access.',
-      vs_camp_e_cta: 'Focus Suite E Storefront Map',
-      vs_camp_9_badge: 'Carriers & Suppliers · By Appointment',
-      vs_camp_9_h3: 'Suite 9 · Receiving & Loading Dock',
-      vs_camp_9_p: '7521 Richmond Rd, Suite 9 — Scheduled pallet, LTL, and truckload deliveries unload at the exact Suite 9 dock pin (37°22\'17.4"N 76°46\'36.4"W). Click to drop an aerial satellite pin on the dock.',
-      vs_camp_9_cta: 'Pin Suite 9 Loading Dock (Satellite)',
       vs_camp_9_dock_link: 'Open Dock Pin in Google Maps ↗',
       vs_camp_tip_h: 'Local Highway Landmark',
-      vs_camp_tip_p: 'Located on US-60 (Richmond Rd) in Norge, minutes from I-64 Exit 231A (Norge / Croaker) and Exit 234 (Lightfoot). From Route 199 (Humelsine Pkwy), take the US-60 West / Lightfoot exit and head west on Richmond Rd for 3.5 miles.',
-      vs_contact_kicker: 'Shopper & General Contact',
+      vs_camp_tip_p: 'Located on US-60 (Richmond Rd) in Norge, minutes from I-64 Exit 231A (Norge / Croaker) and Exit 234 (Lightfoot). From Route 199 (Humelsine Pkwy), take the US-60 West / Lightfoot exit and head west (left) on Richmond Rd for 3.5 miles.',
       vs_contact_h2: 'Questions? Reach Out Anytime',
       vs_contact_p: 'Have a question about store hours, an item you spotted on our Hot Deals feed, or planning your first visit? Call our Suite E storefront during open hours, message us on Facebook, or click Send Us a Message below.',
       vs_contact_phone_lbl: 'Storefront Phone (Thu–Sun)',
@@ -289,10 +285,8 @@
       vs_msg_activate_note: 'One-time inbox setup sent to store Gmail—click Activate Form in Gmail to enable live messages.',
       vs_msg_err_fields: 'Please fill in your name, email address, and message.',
       vs_msg_err_send: 'Could not send your message right now. Please try again in a moment.',
-      vs_b2b_kicker: 'Commercial, Freight & Partner Desk',
       vs_b2b_h: 'Company & Supplier Profile',
       vs_b2b_p: 'For buying wholesale liquidation pallets for your business, commercial truckload/pallet supply, Suite 9 carrier scheduling, charitable donations, or business verification:',
-      vs_wholesale_cta: 'Explore Wholesale Pallet Resales →',
       vs_dt_ent: 'Legal Entity',
       vs_dd_ent: 'DP Productions Inc.',
       vs_dt_dba: 'Trade Name (DBA)',
@@ -307,7 +301,6 @@
       vs_dd_fac: '7521-E (Storefront) · 7521 Suite 9 (Warehouse)',
       vs_dt_naics: 'NAICS Codes',
       vs_dd_naics: '459999 · 423990',
-      vs_email_cta: 'Email pricepointoutlet757@gmail.com',
 
       // Job Opportunities Page
       jb_kicker: 'Careers & Team Roles · Williamsburg, VA',
@@ -616,18 +609,27 @@
       cm_chkd_p: 'También hemos donado lotes de mercancía para apoyar las tiendas benéficas de CHKD en Norfolk—ayudando a financiar atención y servicios pediátricos para niños y familias de Virginia.',
       cm_chkd_foot: 'Apoyando la Salud Pediátrica Mediante Donaciones',
 
-      vs_kicker: 'Visítanos y Contacto',
       vs_h1: 'The Historic Candle Factory · Williamsburg, VA',
-      vs_sub: 'Visite nuestra tienda al público en Suite E en 7521-E Richmond Rd, Williamsburg, VA 23188 (Condado de James City), con amplio estacionamiento gratuito frente al local.',
+      vs_sub_a: 'Visite nuestra tienda al público en Suite E en ',
+      vs_sub_addr: '7521-E Richmond Rd, Williamsburg, VA 23188',
+      vs_sub_b: ' (Condado de James City), con estacionamiento gratuito al frente.',
+      vs_se_eyebrow: 'Tienda al Público · 7521-E Richmond Rd',
       vs_se_tag: 'Suite E · Tienda al Público',
-      vs_se_h1: 'Jue – Sáb: 10:00 AM – 6:00 PM',
-      vs_se_h2: 'Dom: 10:00 AM – 5:00 PM',
+      vs_se_d1: 'Jue – Sáb',
+      vs_se_t1: '10:00 AM – 6:00 PM',
+      vs_se_d2: 'Dom',
+      vs_se_t2: '10:00 AM – 5:00 PM',
       vs_sv_cta: 'Vista de Calle ↗',
       vs_se_sv_title: 'Abrir tienda Suite E en Google Street View',
       vs_se_sv_alt: 'Plaza The Historic Candle Factory mostrando la tienda Price Point Outlet Suite E sobre Richmond Rd en Williamsburg, VA',
+      vs_s9_eyebrow: 'Entregas y Logística · 7521 Richmond Rd, Suite 9',
       vs_s9_tag: 'Suite 9 · Almacén Comercial',
-      vs_s9_h1: 'Lun – Mié: Cerrado al Público',
-      vs_s9_note: '7521 Richmond Rd, Suite 9 · Recepción comercial programada y retiro de paletas',
+      vs_s9_appt: 'Solo con Cita Previa',
+      vs_s9_note_a: 'Carga comercial programada, ',
+      vs_s9_note_pallet: 'reventa mayorista de paletas',
+      vs_s9_note_mid: ' y ',
+      vs_s9_note_don: 'retiro de donaciones',
+      vs_s9_note_end: '.',
       vs_s9_sv_title: 'Abrir almacén y muelle de carga Suite 9 en Google Street View',
       vs_s9_sv_alt: 'Almacén comercial y muelle de carga techado Suite 9 de Price Point Outlet en 7521 Richmond Rd, Williamsburg, VA',
       vs_s9_behind: 'Detrás de',
@@ -640,14 +642,13 @@
       vs_maps: 'Abrir en Google Maps',
       vs_fb: 'Síguenos en Facebook',
       vs_rt_kicker: 'Tráfico en Vivo de Google · Ruta',
-      vs_rt_h2: 'Vea Cuánto Dura Su Viaje',
+      vs_rt_h2: 'Planifique Su Viaje a Price Point Outlet',
       vs_rt_label: 'Paso 1: Escriba Desde Dónde Sale',
-      vs_rt_hint: 'Escriba su dirección, ciudad o código postal abajo (o haga clic en Usar Mi Ubicación para GPS) y luego toque Ver Tiempo.',
+      vs_rt_hint: 'Escriba su dirección, ciudad o código postal abajo (o haga clic en Usar Mi Ubicación para GPS) y luego toque Ver Tiempo para ver minutos en vivo, millas y el tráfico actual.',
       vs_rt_placeholder: 'Ejemplo: 401 W Duke of Gloucester St o 23185',
       vs_rt_gps: 'Usar Mi Ubicación',
       vs_rt_gps_locating: 'Ubicando…',
       vs_rt_calc: 'Ver Tiempo',
-      vs_rt_prompt: 'Escriba su punto de salida arriba y haga clic en Ver Tiempo para ver minutos en vivo, millas y el tráfico actual.',
       vs_rt_from_prefix: 'Saliendo desde',
       vs_rt_loading: 'Consultando tráfico en vivo de Google…',
       vs_rt_traffic_clear: 'Tráfico Fluido',
@@ -666,23 +667,11 @@
       vs_rt_err_gps: 'No se pudo leer su ubicación GPS. Escriba su dirección, ciudad o código postal.',
       vs_rt_err_route: 'No se pudo calcular la ruta desde ese punto. Pruebe con una ciudad o código postal cercano.',
       vs_rt_my_gps_label: 'Su Ubicación Actual',
-      vs_map_kicker: 'Guía del Complejo Historic Candle Factory',
-      vs_map_h2: 'Mapa Interactivo y Guía de Entradas',
-      vs_map_btn_road: 'Vista de Mapa',
-      vs_map_btn_sat: 'Vista Satelital',
+      vs_map_h2: 'Mapa Interactivo',
       vs_map_iframe_title: 'Mapa interactivo de Google para Price Point Outlet en 7521-E Richmond Rd, Williamsburg, VA 23188',
-      vs_camp_e_badge: 'Clientes · Entrada Principal',
-      vs_camp_e_h3: 'Suite E · Tienda y Estacionamiento Gratuito',
-      vs_camp_e_p: 'Ingrese directamente a The Historic Candle Factory desde US-60 (Richmond Rd). Estacionamiento gratuito frente a Suite E con acceso a nivel de acera.',
-      vs_camp_e_cta: 'Enfocar Tienda Suite E en el Mapa',
-      vs_camp_9_badge: 'Transportistas y Proveedores · Con Cita',
-      vs_camp_9_h3: 'Suite 9 · Recepción y Muelle de Carga',
-      vs_camp_9_p: '7521 Richmond Rd, Suite 9 — Las entregas programadas de tarimas y camiones descargan en el pin exacto del muelle Suite 9 (37°22\'17.4"N 76°46\'36.4"W). Haga clic para ver el muelle en vista satelital.',
-      vs_camp_9_cta: 'Marcar Muelle Suite 9 (Satélite)',
       vs_camp_9_dock_link: 'Abrir Pin del Muelle en Google Maps ↗',
       vs_camp_tip_h: 'Referencia Vial Local',
-      vs_camp_tip_p: 'Ubicados sobre US-60 (Richmond Rd) en Norge, a pocos minutos de I-64 Salida 231A (Norge / Croaker) y Salida 234 (Lightfoot). Desde la Ruta 199 (Humelsine Pkwy), tome la salida US-60 Oeste / Lightfoot y siga 3.5 millas al oeste por Richmond Rd.',
-      vs_contact_kicker: 'Atención al Cliente y Contacto General',
+      vs_camp_tip_p: 'Ubicados sobre US-60 (Richmond Rd) en Norge, a pocos minutos de I-64 Salida 231A (Norge / Croaker) y Salida 234 (Lightfoot). Desde la Ruta 199 (Humelsine Pkwy), tome la salida US-60 Oeste / Lightfoot y gire al oeste (a la izquierda) por Richmond Rd durante 3.5 millas.',
       vs_contact_h2: '¿Preguntas? Contáctenos',
       vs_contact_p: '¿Tiene preguntas sobre horarios, algún artículo publicado en Ofertas del Día o su primera visita? Llame a nuestra tienda Suite E en horario de atención, escríbanos por Facebook o haga clic en Envíenos un Mensaje abajo.',
       vs_contact_phone_lbl: 'Teléfono de Tienda (Jue–Dom)',
@@ -701,10 +690,8 @@
       vs_msg_activate_note: 'Se envió un correo único de activación al Gmail de la tienda—haga clic en Activate Form en Gmail para activar.',
       vs_msg_err_fields: 'Por favor complete su nombre, correo electrónico y mensaje.',
       vs_msg_err_send: 'No se pudo enviar su mensaje en este momento. Inténtelo de nuevo en unos instantes.',
-      vs_b2b_kicker: 'Mesa Comercial, Carga y Aliados',
       vs_b2b_h: 'Perfil Corporativo y Proveedores',
       vs_b2b_p: 'Para comprar paletas de liquidación al por mayor para su negocio, venta mayorista de camiones, programación en muelle Suite 9, donaciones o verificación empresarial:',
-      vs_wholesale_cta: 'Ver Venta de Paletas al por Mayor →',
       vs_dt_ent: 'Entidad Legal',
       vs_dd_ent: 'DP Productions Inc.',
       vs_dt_dba: 'Nombre Comercial (DBA)',
@@ -719,7 +706,6 @@
       vs_dd_fac: '7521-E (Tienda) · 7521 Suite 9 (Almacén)',
       vs_dt_naics: 'Códigos NAICS',
       vs_dd_naics: '459999 · 423990',
-      vs_email_cta: 'Escribir a pricepointoutlet757@gmail.com',
 
       jb_kicker: 'Empleo y Equipo · Williamsburg, VA',
       jb_h1: 'Oportunidades de Empleo',
@@ -1632,6 +1618,36 @@
     window.dispatchEvent(new CustomEvent('ppo:langchange', { detail: { lang } }));
   }
 
+  function buildHoursBoardRow(lineStr, isClosed) {
+    const raw = String(lineStr || '').trim();
+    const sepIdx = raw.indexOf(':');
+    const dayLabel = sepIdx > -1 ? raw.slice(0, sepIdx).trim() : raw;
+    const timeLabel = sepIdx > -1 ? raw.slice(sepIdx + 1).trim() : '';
+
+    const row = document.createElement('div');
+    row.className = 'vs-hours-row';
+
+    const dayWrap = document.createElement('span');
+    dayWrap.className = 'vs-hours-day';
+
+    const dot = document.createElement('span');
+    dot.className = isClosed ? 'vs-hours-dot vs-hours-dot--closed' : 'vs-hours-dot vs-hours-dot--open';
+    dot.setAttribute('aria-hidden', 'true');
+
+    const dayText = document.createElement('span');
+    dayText.textContent = dayLabel;
+    dayWrap.append(dot, dayText);
+    row.appendChild(dayWrap);
+
+    if (timeLabel) {
+      const pill = document.createElement('span');
+      pill.className = isClosed ? 'vs-hours-pill vs-hours-pill--closed' : 'vs-hours-pill vs-hours-pill--open';
+      pill.textContent = timeLabel;
+      row.appendChild(pill);
+    }
+    return row;
+  }
+
   function applyGbpLiveSchedule() {
     const h = gbpSyncData && gbpSyncData.hours && gbpSyncData.hours.ok ? gbpSyncData.hours : null;
     const fullSched = h && h.schedule ? h.schedule : null;
@@ -1640,17 +1656,11 @@
 
     const seWrap = document.getElementById('suiteEHoursLines');
     if (seWrap && Array.isArray(sched.suiteELines) && sched.suiteELines.length) {
-      const lineNodes = sched.suiteELines.map((line) => {
-        const p = document.createElement('p');
-        p.className = 'font-extrabold text-base sm:text-lg text-[#0a2540]';
-        p.textContent = line;
-        return p;
-      });
+      const lineNodes = sched.suiteELines.map((line) => buildHoursBoardRow(line, false));
       seWrap.replaceChildren(...lineNodes);
     }
 
     const liveTextMap = {
-      vs_s9_h1: sched.suite9Line,
       vs_contact_phone_lbl: sched.phoneLabel,
       faq_q4: sched.faqQ4,
       faq_a4: sched.faqA4,

@@ -755,8 +755,7 @@
         </g>
 
         <!-- Live 60fps Animated Price Point Mascot in the Sky Pointing Down at Suite E -->
-        <g transform="translate(456, 154) scale(0.47) translate(-118, -235)" filter="url(#svHeroGlow)">
-          <ellipse data-sv-shadow cx="118" cy="247" rx="42" ry="8" fill="#0a2540" opacity="0.28" />
+        <g transform="translate(456, 212) scale(0.47) translate(-118, -235)" filter="url(#svHeroGlow)">
           <g data-sv-jump>
             <g data-sv-point></g>
             <g data-sv-wave></g>
@@ -794,7 +793,6 @@
     `;
 
     const jumpGroup = mount.querySelector('[data-sv-jump]');
-    const shadowEl = mount.querySelector('[data-sv-shadow]');
     const waveArmEl = mount.querySelector('[data-sv-wave]');
     const pointArmEl = mount.querySelector('[data-sv-point]');
     const heroChevronEl = mount.querySelector('[data-sv-hero-chevron]');
@@ -859,7 +857,7 @@
         if (phase < 0.72) {
           const u = phase / 0.72;
           const arc = 4 * u * (1 - u);
-          hopY = -36 * arc;
+          hopY = -22 * arc;
           sx = 1 - 0.04 * arc;
           sy = 1 + 0.05 * arc;
           tilt = -3.8 * Math.sin(u * Math.PI);
@@ -871,11 +869,6 @@
           sy = 1 - 0.07 * sq;
           tilt = 1.4 * sq;
         }
-
-        const airRatio = Math.max(0, -hopY / 36);
-        shadowEl.setAttribute('rx', (42 * (1 - 0.35 * airRatio)).toFixed(1));
-        shadowEl.setAttribute('ry', (8 * (1 - 0.30 * airRatio)).toFixed(1));
-        shadowEl.setAttribute('opacity', (0.30 * (1 - 0.45 * airRatio)).toFixed(2));
 
         jumpGroup.setAttribute(
           'transform',
@@ -945,14 +938,14 @@
 
         <!-- ==============================================================
              Left Wayfinding Bearing (Frosted High-Contrast Panel):
-             Larger "Behind", HoneyButter's Logo Beneath It, Pizza Hut Beneath That
+             Larger Underlined "Behind", HoneyButter's Logo Beneath It, Pizza Hut Beneath That
              ============================================================== -->
         <g data-s9-wayfind="behind-restaurants" filter="url(#s9WayfindShadow)">
-          <rect x="18" y="112" width="198" height="144" rx="15" fill="#f8fbff" fill-opacity="0.90" stroke="#0a2540" stroke-width="2.4" />
+          <rect x="18" y="112" width="198" height="146" rx="15" fill="#f8fbff" fill-opacity="0.90" stroke="#0a2540" stroke-width="2.4" />
           <text
             data-s9-behind-label
             x="117"
-            y="143"
+            y="142"
             text-anchor="middle"
             fill="#0a2540"
             font-family="'Paytone One', 'Bricolage Grotesque', system-ui, sans-serif"
@@ -960,10 +953,11 @@
             font-weight="900"
             letter-spacing="0.4"
           >${tr('vs_s9_behind', 'Behind')}</text>
+          <line data-s9-behind-underline x1="69" y1="147.2" x2="165" y2="147.2" stroke="#0a2540" stroke-width="2.6" stroke-linecap="round" />
           <image
             href="/assets/plaza/honeybutters-nobg.webp?v=${V}"
             x="28"
-            y="153"
+            y="155"
             width="178"
             height="31"
             preserveAspectRatio="xMidYMid meet"
@@ -971,7 +965,7 @@
           <image
             href="/assets/plaza/pizza-hut.svg?v=${V}"
             x="89"
-            y="191"
+            y="193"
             width="56"
             height="54"
             preserveAspectRatio="xMidYMid meet"
@@ -990,12 +984,12 @@
         </g>
 
         <!-- ==============================================================
-             5 O'Clock Wayfinding Bearing: Arrow Pointing to Official CVS Logo
+             5 O'Clock Wayfinding Bearing: Arrow Next To (Left Of) Official CVS Logo
              ============================================================== -->
         <g data-s9-wayfind="cvs" filter="url(#s9WayfindShadow)">
-          <line x1="668" y1="415" x2="712" y2="449" stroke="#0a2540" stroke-width="9.5" stroke-linecap="round" />
-          <line x1="668" y1="415" x2="712" y2="449" stroke="#ffffff" stroke-width="4.8" stroke-linecap="round" />
-          <polygon points="726.5,460 701.5,455.5 715.8,437.2" fill="#ffffff" stroke="#0a2540" stroke-width="2.6" stroke-linejoin="round" />
+          <line x1="658" y1="457" x2="703" y2="481" stroke="#0a2540" stroke-width="9.5" stroke-linecap="round" />
+          <line x1="658" y1="457" x2="703" y2="481" stroke="#ffffff" stroke-width="4.8" stroke-linecap="round" />
+          <polygon points="718,489 695.6,490.1 706.4,469.9" fill="#ffffff" stroke="#0a2540" stroke-width="2.6" stroke-linejoin="round" />
           <rect x="729" y="466" width="98" height="46" rx="11" fill="#ffffff" stroke="#cc0000" stroke-width="2.6" />
           <image href="/assets/plaza/cvs.svg?v=${V}" x="741" y="476" width="74" height="26" preserveAspectRatio="xMidYMid meet" />
         </g>
@@ -1066,12 +1060,19 @@
     const waveArmEl = mount.querySelector('[data-s9-wave-arm]');
     const eyesGroup = mount.querySelector('[data-s9-eyes]');
     const behindLabelEl = mount.querySelector('[data-s9-behind-label]');
+    const behindUnderlineEl = mount.querySelector('[data-s9-behind-underline]');
 
-    window.addEventListener('ppo:langchange', () => {
-      if (behindLabelEl) {
-        behindLabelEl.textContent = tr('vs_s9_behind', 'Behind');
-      }
-    });
+    function syncBehindUnderline() {
+      if (!behindLabelEl || !behindUnderlineEl) return;
+      const lbl = tr('vs_s9_behind', 'Behind');
+      behindLabelEl.textContent = lbl;
+      const halfW = Math.min(82, Math.max(46, lbl.length * 7.8));
+      behindUnderlineEl.setAttribute('x1', (117 - halfW).toFixed(1));
+      behindUnderlineEl.setAttribute('x2', (117 + halfW).toFixed(1));
+    }
+    syncBehindUnderline();
+
+    window.addEventListener('ppo:langchange', syncBehindUnderline);
 
     function renderDockWaveArm(waveAngleDeg) {
       const rad = (waveAngleDeg * Math.PI) / 180;
