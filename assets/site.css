@@ -372,6 +372,37 @@ body::before {
   background-color: #ffde59;
 }
 
+.hdr-nav-grid {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.375rem;
+  min-width: max-content;
+  padding-top: 0.25rem;
+}
+
+@media (min-width: 1180px) {
+  .hdr-nav-grid {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 0.32rem;
+    min-width: 0;
+  }
+
+  .hdr-nav-grid .nav-2line-link {
+    padding-left: 0.25rem;
+    padding-right: 0.25rem;
+  }
+
+  .hdr-nav-grid .hdr-tab-l1 {
+    font-size: 9.5px;
+    letter-spacing: 0.03em;
+  }
+
+  .hdr-nav-grid .hdr-tab-l2 {
+    font-size: 11.75px;
+  }
+}
+
 /* ==========================================================================
    Editorial 19-Department Realistic Vignette Showcase (Clean, Calm, Upscale)
    ========================================================================== */

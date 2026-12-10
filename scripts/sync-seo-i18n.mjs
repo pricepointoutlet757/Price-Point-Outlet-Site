@@ -9,7 +9,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 
 const ROOT = process.cwd();
-const ASSET_VER = process.env.PPO_ASSET_VER || '20261210b';
+const ASSET_VER = process.env.PPO_ASSET_VER || '20261210c';
 
 const EN_OG_ALT = 'Price Point Outlet — Name-Brand Outlet and Treasure-Hunt Bins in Williamsburg, VA';
 const ES_OG_ALT = 'Price Point Outlet — Outlet de Grandes Marcas y Contenedores del Tesoro en Williamsburg, VA';
@@ -43,6 +43,17 @@ const PAGES = [
     esTitle: 'Así Lo Hacemos — Outlet y Bins | Price Point Outlet VA',
     esDesc:
       'Descubra cómo Price Point Outlet en Williamsburg, VA compra excedentes, prueba artículos en tienda y ofrece contenedores de $4 a $1 entre 40% y 70% menos.'
+  },
+  {
+    file: 'wholesale-pallets.html',
+    enPath: '/wholesale-pallets',
+    esPath: '/es/wholesale-pallets',
+    priority: '0.9',
+    freq: 'weekly',
+    esCrumb: 'Paletas al por Mayor',
+    esTitle: 'Paletas de Liquidación al por Mayor en VA | Williamsburg VA',
+    esDesc:
+      'Compre paletas de liquidación al por mayor, excedentes y lotes para revendedores en Williamsburg, VA (muelle Suite 9). Retiro local sin costo de flete LTL.'
   },
   {
     file: 'visit.html',
@@ -171,6 +182,7 @@ const ES_STATIC_HEADER = `    <div id="siteHeader">
           <div class="flex flex-wrap gap-3">
             <a href="/es/">Ofertas Destacadas</a>
             <a href="/es/how-we-do-it">Así Lo Hacemos</a>
+            <a href="/es/wholesale-pallets">Paletas al por Mayor</a>
             <a href="/es/reviews">Reseñas</a>
             <a href="/es/community">Misión Solidaria</a>
             <a href="/es/jobs">Empleo</a>
@@ -306,25 +318,39 @@ for (const p of PAGES) {
         }
       } else if (node['@type'] === 'FAQPage') {
         node['@id'] = `${esUrl}#faq`;
-        node.mainEntity = [
-          { q: ES.faq_q1, a: ES.faq_a1 },
-          { q: ES.faq_q2, a: ES.faq_a2 },
-          { q: ES.faq_q3, a: ES.faq_a3 },
-          { q: ES.faq_q4, a: ES.faq_a4 },
-          { q: ES.faq_q5, a: ES.faq_a5 },
-          { q: ES.faq_q6, a: ES.faq_a6 },
-          { q: ES.faq_q7, a: `${ES.faq_a7_a || ''}${ES.faq_a7_hl || ''}${ES.faq_a7_b || ''}` },
-          { q: ES.faq_q8, a: ES.faq_a8 }
-        ]
+        const faqPairs =
+          p.file === 'wholesale-pallets.html'
+            ? [
+                { q: ES.wp_faq_q1, a: ES.wp_faq_a1 },
+                { q: ES.wp_faq_q2, a: ES.wp_faq_a2 },
+                { q: ES.wp_faq_q3, a: ES.wp_faq_a3 },
+                { q: ES.wp_faq_q4, a: ES.wp_faq_a4 }
+              ]
+            : [
+                { q: ES.faq_q1, a: ES.faq_a1 },
+                { q: ES.faq_q2, a: ES.faq_a2 },
+                { q: ES.faq_q3, a: ES.faq_a3 },
+                { q: ES.faq_q4, a: ES.faq_a4 },
+                { q: ES.faq_q5, a: ES.faq_a5 },
+                { q: ES.faq_q6, a: ES.faq_a6 },
+                { q: ES.faq_q7, a: `${ES.faq_a7_a || ''}${ES.faq_a7_hl || ''}${ES.faq_a7_b || ''}` },
+                { q: ES.faq_q8, a: ES.faq_a8 },
+                { q: ES.faq_q9, a: ES.faq_a9 },
+                { q: ES.faq_q10, a: ES.faq_a10 }
+              ];
+        node.mainEntity = faqPairs
           .filter((x) => x.q && x.a)
           .map((x) => ({
             '@type': 'Question',
             name: x.q,
             acceptedAnswer: { '@type': 'Answer', text: x.a }
           }));
+      } else if (node['@type'] === 'Service' && p.file === 'wholesale-pallets.html') {
+        node['@id'] = `${esUrl}#service`;
+        node.name = 'Venta de Paletas de Liquidación al por Mayor y Lotes de Excedentes';
       } else if (node['@type'] === 'OutletStore' && node.description) {
         node.description =
-          'Tienda outlet de descuento y contenedores del tesoro propiedad de mujer en Virginia (DP Productions Inc. DBA Price Point Outlet) en Williamsburg, VA (Tienda Suite E y Almacén Suite 9), con artículos inspeccionados en tienda entre 40% y 70% bajo el precio minorista todos los días.';
+          'Tienda outlet de descuento, contenedores del tesoro y venta mayorista de paletas de liquidación propiedad de mujer en Virginia (DP Productions Inc. DBA Price Point Outlet) en Williamsburg, VA (Tienda Suite E y Almacén Suite 9), ofreciendo precios de tienda de segunda (40% a 70% bajo retail todos los días) en mercancía nueva de grandes marcas.';
       }
     }
   });
@@ -349,6 +375,10 @@ for (const p of PAGES) {
       .replace('href="/how-we-do-it"', 'href="/es/how-we-do-it"')
       .replace('href="/meet-amanda"', 'href="/es/meet-amanda"')
       .replace('href="/community"', 'href="/es/community"');
+  }
+
+  if (p.file === 'wholesale-pallets.html') {
+    esHtml = esHtml.replace('href="/visit"', 'href="/es/visit"');
   }
 
   if (p.file === 'how-we-do-it.html') {
@@ -410,4 +440,4 @@ ${sitemapEntries.join('\n')}
 </urlset>
 `;
 fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), sitemapXml, 'utf8');
-console.log('Updated sitemap.xml with 14 bilingual EN + ES URLs.');
+console.log(`Updated sitemap.xml with ${PAGES.length * 2} bilingual EN + ES URLs.`);

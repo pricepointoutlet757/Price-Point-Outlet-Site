@@ -67,6 +67,7 @@ function collectLocalCorpusText() {
   const htmlFiles = [
     'index.html',
     'how-we-do-it.html',
+    'wholesale-pallets.html',
     'visit.html',
     'reviews.html',
     'community.html',

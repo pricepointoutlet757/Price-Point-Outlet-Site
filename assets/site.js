@@ -6,7 +6,8 @@
   const PAGES = [
     { id: 'showroom', href: '/', key: 'nav_showroom', l1: 'nav_showroom_1', l2: 'nav_showroom_2', accent: '#ff1fa9' },
     { id: 'how-we-do-it', href: '/how-we-do-it', key: 'nav_how', l1: 'nav_how_1', l2: 'nav_how_2', accent: '#00d09c' },
-    { id: 'reviews', href: '/reviews', key: 'nav_reviews', l1: 'nav_reviews_1', l2: 'nav_reviews_2', accent: '#ffde59' },
+    { id: 'wholesale', href: '/wholesale-pallets', key: 'nav_wholesale', l1: 'nav_wholesale_1', l2: 'nav_wholesale_2', accent: '#ffde59' },
+    { id: 'reviews', href: '/reviews', key: 'nav_reviews', l1: 'nav_reviews_1', l2: 'nav_reviews_2', accent: '#00d09c' },
     { id: 'community', href: '/community', key: 'nav_community', l1: 'nav_community_1', l2: 'nav_community_2', accent: '#ff1fa9' },
     { id: 'jobs', href: '/jobs', key: 'nav_jobs', l1: 'nav_jobs_1', l2: 'nav_jobs_2', accent: '#00d09c' },
     { id: 'amanda', href: '/meet-amanda', key: 'nav_amanda', l1: 'nav_amanda_1', l2: 'nav_amanda_2', accent: '#ffde59' },
@@ -21,6 +22,9 @@
       nav_how: 'This Is How We Do It!',
       nav_how_1: 'THIS IS HOW',
       nav_how_2: 'WE DO IT!',
+      nav_wholesale: 'Wholesale Pallet Resales',
+      nav_wholesale_1: 'WHOLESALE',
+      nav_wholesale_2: 'PALLETS',
       nav_amanda: 'Meet the Owner: Amanda Fekete',
       nav_amanda_1: 'MEET THE OWNER',
       nav_amanda_2: 'AMANDA FEKETE',
@@ -166,6 +170,10 @@
       faq_a7_b: '. All other sales are final, including items purchased from our bins.',
       faq_q8: 'Do you carry Amazon mystery boxes and big-box liquidation deals near Norge, Toano, and Hampton Roads?',
       faq_a8: 'Yes! Shoppers visit our Suite E showroom at 7521-E Richmond Rd in Norge / Williamsburg from Toano, Lightfoot, New Kent, Yorktown, and Newport News for sealed Amazon mystery boxes, $4–$1 treasure bins, and plug-in tested name-brand appliances, tools, LEGO sets, and home goods at 40–70% off retail.',
+      faq_q9: 'How does Price Point Outlet compare to thrift stores in Williamsburg, VA?',
+      faq_a9: 'If you love hunting for bargains at local thrift stores near Williamsburg, Norge, or Yorktown, you will feel right at home here—except instead of worn secondhand items, you get thrift-store prices (40–70% off retail plus $4, $3, $2, and $1 treasure bins) on unused big-box name-brand overstock, while we also donate thousands of items to local Habitat ReStore and CHKD thrift stores.',
+      faq_q10: 'Do you sell wholesale liquidation pallets to resellers and other businesses?',
+      faq_a10: 'Yes! Out of our Suite 9 warehouse and loading dock at 7521-E Richmond Rd, we offer cash-and-carry wholesale liquidation pallets, Gaylord overstock boxes, and bulk reseller lots for small businesses, eBay/Whatnot sellers, and booth vendors across Hampton Roads and Richmond—with zero costly LTL shipping fees.',
       faq_gbp_badge: 'Google Maps Q&A',
       faq_ask_p: 'Have another question about our inventory or store hours?',
       faq_ask_cta: 'Send Us a Message →',
@@ -283,7 +291,8 @@
       vs_msg_err_send: 'Could not send your message right now. Please try again in a moment.',
       vs_b2b_kicker: 'Commercial, Freight & Partner Desk',
       vs_b2b_h: 'Company & Supplier Profile',
-      vs_b2b_p: 'For wholesale truckload/pallet liquidation sourcing, Suite 9 freight carrier scheduling, charitable donation inquiries, or business verification:',
+      vs_b2b_p: 'For buying wholesale liquidation pallets for your business, commercial truckload/pallet supply, Suite 9 carrier scheduling, charitable donations, or business verification:',
+      vs_wholesale_cta: 'Explore Wholesale Pallet Resales →',
       vs_dt_ent: 'Legal Entity',
       vs_dd_ent: 'DP Productions Inc.',
       vs_dt_dba: 'Trade Name (DBA)',
@@ -364,7 +373,69 @@
       rv_stage_sr: 'Animated Price Point Outlet mascot slipping on black reading glasses to read customer reviews, sharing owner replies, and blowing thank-you hearts',
       rv_stage_reply_from: 'Amanda Fekete · Owner Response',
       rv_owner_reply_lbl: 'Response from Amanda Fekete, Owner',
-      rv_verified_pill_lbl: 'Verified Google & Facebook Ratings'
+      rv_verified_pill_lbl: 'Verified Google & Facebook Ratings',
+
+      // Wholesale Pallet Resales Page
+      wp_kicker: 'Suite 9 Warehouse · Williamsburg, VA · NAICS 423990',
+      wp_h1: 'Wholesale Liquidation Pallets & Bulk Reseller Lots in Coastal Virginia',
+      wp_sub: 'Skip $350–$600 LTL freight bills and sight-unseen out-of-state brokers. Source big-box overstock pallets, Gaylord mystery boxes, and high-margin reseller lots straight from our covered Suite 9 loading dock at 7521-E Richmond Rd—minutes off I-64 between Richmond and Hampton Roads.',
+      wp_cta_inquire: 'Check Current Pallet Availability ↓',
+      wp_cta_call: 'Call (757) 504-4436',
+      wp_v1_tag: 'Online & Live Sellers',
+      wp_v1_h: 'eBay, Whatnot & Marketplace Resellers',
+      wp_v1_p: 'High-piece-count general merchandise, consumer electronics, tools, toys, and Amazon mystery lots curated for strong per-item resale margins.',
+      wp_v2_tag: 'Brick-and-Mortar & Booths',
+      wp_v2_h: 'Bin Stores, Flea Markets & Small Retailers',
+      wp_v2_p: 'Fast-turning household essentials, kitchenware, small appliances, bedding, and seasonal goods available by single pallet or multi-pallet lot—no full-truckload requirement.',
+      wp_v3_tag: 'Zero LTL Shipping Fees',
+      wp_v3_h: 'Covered Suite 9 Dock Pickup Off I-64',
+      wp_v3_p: 'Schedule convenient cash-and-carry loading at our covered Suite 9 dock in Norge / Williamsburg—accessible for pickup trucks, cargo vans, utility trailers, and box trucks.',
+      wp_cat_kicker: 'Rotating Big-Box Overstock Categories',
+      wp_cat_h2: 'What Types of Wholesale Pallets We Stock',
+      wp_cat_sub: 'Pallet assortments rotate weekly as new commercial truckloads arrive at our Suite 9 warehouse:',
+      wp_c1_h: 'General Merchandise & Mixed Gaylords',
+      wp_c1_p: 'High-unit-count retail overstock & shelf-pull Gaylord boxes ideal for bin stores, yard-sale flippers, and Whatnot auctions.',
+      wp_c2_h: 'Kitchen & Small Home Appliances',
+      wp_c2_p: 'Name-brand countertop appliances, cookware, vacuums, and floor-care pallets.',
+      wp_c3_h: 'Tools, Hardware & Home Improvement',
+      wp_c3_p: 'Power tools, hand tools, lighting fixtures, plumbing/electrical hardware, and garage storage.',
+      wp_c4_h: 'Toys, LEGO, Baby & Seasonal Goods',
+      wp_c4_p: 'Family giftables, branded toys, baby gear, patio/garden, and holiday decor lots.',
+      wp_c5_h: 'Home Decor, Bedding, Bath & Essentials',
+      wp_c5_p: 'Textiles, accent furniture, organization, personal care, and everyday household consumables.',
+      wp_c6_h: 'Amazon Mystery Box & Electronics Lots',
+      wp_c6_p: 'Unsearched mystery boxes, tech accessories, and consumer electronics reseller assortments.',
+      wp_form_kicker: 'Direct Suite 9 Wholesale Desk',
+      wp_form_h2: 'Request Current Pallet Inventory & Schedule Pickup',
+      wp_form_p: 'Tell us what categories or pallet count you are looking for. Amanda and our Suite 9 warehouse team will reply with current pallet availability, pricing tiers, and dock pickup times.',
+      wp_f_name_lbl: 'Your Name',
+      wp_f_name_ph: 'First and last name',
+      wp_f_biz_lbl: 'Business, Storefront, or Reseller Channel (Optional)',
+      wp_f_biz_ph: 'Example: RVA Flea Booth, Whatnot Seller, Local Discount Shop',
+      wp_f_email_lbl: 'Email Address',
+      wp_f_email_ph: 'you@business.com',
+      wp_f_phone_lbl: 'Phone Number',
+      wp_f_phone_ph: '(757) 555-0199',
+      wp_f_msg_lbl: 'Pallet Categories & Approximate Quantity',
+      wp_f_msg_ph: 'Example: Looking for 1–3 general merchandise or tool/appliance pallets for pickup this week...',
+      wp_f_btn: 'Send Wholesale Pallet Inquiry',
+      wp_f_ok: 'Wholesale inquiry sent! Our Suite 9 team will follow up with current pallet availability soon.',
+      wp_dock_kicker: 'Suite 9 Warehouse & Covered Loading Dock',
+      wp_dock_h2: 'Local Pickup Between Hampton Roads & Richmond',
+      wp_dock_p: 'Located at The Historic Candle Factory, 7521-E Richmond Rd, Suite 9, Williamsburg, VA 23188—minutes from I-64 Exit 231A (Norge / Croaker), Exit 234 (Lightfoot), and Route 199.',
+      wp_dock_b1: 'By Appointment: Scheduled dock loading for pickups, vans, trailers & box trucks.',
+      wp_dock_b2: 'Exact Dock Pin: 37°22\'17.4"N 76°46\'36.4"W (behind HoneyButter\'s & Pizza Hut).',
+      wp_dock_b3: 'Corporate Merchant Wholesaler: DP Productions Inc. DBA Price Point Outlet (NAICS 423990).',
+      wp_faq_kicker: 'Virginia Reseller & Wholesale Buyer Guide',
+      wp_faq_h2: 'Wholesale Pallet Resales FAQ',
+      wp_faq_q1: 'Can small businesses and individual resellers buy single pallets without a truckload minimum?',
+      wp_faq_a1: 'Yes. You do not need to buy a full semi-truckload. We work with individual eBay, Whatnot, and Facebook Marketplace sellers, flea-market booth vendors, and independent discount stores purchasing single pallets or multi-pallet lots.',
+      wp_faq_q2: 'Why buy wholesale pallets locally in Williamsburg instead of ordering online?',
+      wp_faq_a2: 'Ordering single liquidation pallets from out-of-state brokers often adds $350 to $600+ in LTL freight charges that eat up your resale profit. Picking up directly at our Suite 9 loading dock off I-64 eliminates freight shipping costs completely.',
+      wp_faq_q3: 'How does Suite 9 loading-dock pickup work?',
+      wp_faq_a3: 'Wholesale pallet pickups are scheduled by appointment at our covered Suite 9 warehouse dock (7521-E Richmond Rd, Williamsburg, VA 23188). Our team stages your pallets on the dock and assists with loading into your pickup truck, cargo van, trailer, or box truck.',
+      wp_faq_q4: 'How do I check what pallets are in stock this week?',
+      wp_faq_a4: 'Because wholesale pallet inventory changes with every incoming truckload, submit the Wholesale Pallet Inquiry form on this page or call (757) 504-4436 so we can share this week\'s available pallet categories and pricing.'
     },
     es: {
       nav_showroom: 'Ofertas del Día',
@@ -373,6 +444,9 @@
       nav_how: '¡Así Es Como Lo Hacemos!',
       nav_how_1: '¡ASÍ ES COMO',
       nav_how_2: 'LO HACEMOS!',
+      nav_wholesale: 'Paletas al por Mayor',
+      nav_wholesale_1: 'PALETAS AL',
+      nav_wholesale_2: 'POR MAYOR',
       nav_amanda: 'Conoce a la Dueña: Amanda Fekete',
       nav_amanda_1: 'CONOCE A LA DUEÑA',
       nav_amanda_2: 'AMANDA FEKETE',
@@ -515,6 +589,10 @@
       faq_a7_b: '. Todas las demás ventas son finales, incluidos los artículos comprados en nuestros contenedores.',
       faq_q8: '¿Tienen cajas misteriosas de Amazon y ofertas de liquidación cerca de Norge, Toano y Hampton Roads?',
       faq_a8: '¡Sí! Clientes de Williamsburg, Norge, Toano, Lightfoot, New Kent, Yorktown y Newport News visitan nuestra tienda Suite E en 7521-E Richmond Rd por cajas misteriosas selladas de Amazon, contenedores de $4 a $1 y electrodomésticos, herramientas, sets LEGO y artículos del hogar probados en tienda entre 40% y 70% bajo retail.',
+      faq_q9: '¿Cómo se compara Price Point Outlet con las tiendas de segunda mano (thrift stores) en Williamsburg, VA?',
+      faq_a9: 'Si le encanta buscar gangas en tiendas de segunda mano cerca de Williamsburg, Norge o Yorktown, aquí encontrará precios de tienda de segunda (40% a 70% bajo retail y contenedores de $4, $3, $2 y $1) pero en mercancía nueva de excedentes de grandes marcas, además de nuestras donaciones a Habitat ReStore y CHKD.',
+      faq_q10: '¿Venden paletas de liquidación al por mayor para revendedores y otros negocios?',
+      faq_a10: '¡Sí! Desde nuestro almacén y muelle de carga Suite 9 en 7521-E Richmond Rd vendemos paletas de liquidación al por mayor, cajas Gaylord y lotes para pequeños negocios, vendedores de eBay/Whatnot/Marketplace y puestos de mercado en Hampton Roads y Richmond sin costosos cargos de envío LTL.',
       faq_gbp_badge: 'Preguntas en Google Maps',
       faq_ask_p: '¿Tiene otra pregunta sobre nuestro inventario u horarios?',
       faq_ask_cta: 'Envíenos un Mensaje →',
@@ -629,7 +707,8 @@
       vs_msg_err_send: 'No se pudo enviar su mensaje en este momento. Inténtelo de nuevo en unos instantes.',
       vs_b2b_kicker: 'Mesa Comercial, Carga y Aliados',
       vs_b2b_h: 'Perfil Corporativo y Proveedores',
-      vs_b2b_p: 'Para compra mayorista de camiones/tarimas, programación de carga en Suite 9, alianzas comunitarias o verificación empresarial:',
+      vs_b2b_p: 'Para comprar paletas de liquidación al por mayor para su negocio, venta mayorista de camiones, programación en muelle Suite 9, donaciones o verificación empresarial:',
+      vs_wholesale_cta: 'Ver Venta de Paletas al por Mayor →',
       vs_dt_ent: 'Entidad Legal',
       vs_dd_ent: 'DP Productions Inc.',
       vs_dt_dba: 'Nombre Comercial (DBA)',
@@ -708,7 +787,68 @@
       rv_stage_sr: 'Mascota animada de Price Point Outlet poniéndose gafas de lectura para leer reseñas reales, compartiendo respuestas de la propietaria y enviando corazones de agradecimiento',
       rv_stage_reply_from: 'Amanda Fekete · Respuesta de la Propietaria',
       rv_owner_reply_lbl: 'Respuesta de Amanda Fekete, Propietaria',
-      rv_verified_pill_lbl: 'Calificaciones Verificadas en Google y Facebook'
+      rv_verified_pill_lbl: 'Calificaciones Verificadas en Google y Facebook',
+
+      wp_kicker: 'Almacén Suite 9 · Williamsburg, VA · NAICS 423990',
+      wp_h1: 'Paletas de Liquidación al por Mayor y Lotes Para Revendedores en Virginia',
+      wp_sub: 'Evite pagar $350 a $600 en fletes LTL a intermediarios fuera del estado. Compre paletas de excedentes de grandes tiendas, cajas Gaylord y lotes de alto margen directamente en nuestro muelle techado Suite 9 en 7521-E Richmond Rd—a minutos de la I-64 entre Richmond y Hampton Roads.',
+      wp_cta_inquire: 'Consultar Disponibilidad de Paletas ↓',
+      wp_cta_call: 'Llamar al (757) 504-4436',
+      wp_v1_tag: 'Revendedores en Línea',
+      wp_v1_h: 'Vendedores de eBay, Whatnot y Marketplace',
+      wp_v1_p: 'Mercancía general de alto conteo de piezas, electrónica, herramientas, juguetes y cajas misteriosas de Amazon con excelente margen unitario.',
+      wp_v2_tag: 'Tiendas y Mercados',
+      wp_v2_h: 'Tiendas de Descuento, Puestos y Pulgas',
+      wp_v2_p: 'Artículos del hogar, cocina, pequeños electrodomésticos, ropa de cama y temporada disponibles por paleta individual o por lote—sin mínimo de camión completo.',
+      wp_v3_tag: 'Cero Costo de Flete LTL',
+      wp_v3_h: 'Retiro en Muelle Techado Suite 9 Junto a I-64',
+      wp_v3_p: 'Programe su retiro local en nuestro muelle techado Suite 9 en Norge / Williamsburg—accesible para camionetas pickup, vans de carga, remolques y camiones.',
+      wp_cat_kicker: 'Categorías Rotativas de Excedentes',
+      wp_cat_h2: 'Tipos de Paletas al por Mayor Que Manejamos',
+      wp_cat_sub: 'Los lotes rotan cada semana conforme llegan nuevos camiones comerciales a nuestro almacén Suite 9:',
+      wp_c1_h: 'Mercancía General y Cajas Gaylord Mixtas',
+      wp_c1_p: 'Cajas Gaylord de excedentes minoristas con alto número de artículos, ideales para tiendas de bins, subastas en vivo y reventa.',
+      wp_c2_h: 'Cocina y Pequeños Electrodomésticos',
+      wp_c2_p: 'Paletas de electrodomésticos de cocina, utensilios, aspiradoras y cuidado del piso de marcas reconocidas.',
+      wp_c3_h: 'Herramientas, Ferretería y Mejora del Hogar',
+      wp_c3_p: 'Herramientas eléctricas y manuales, iluminación, accesorios de plomería/electricidad y organización.',
+      wp_c4_h: 'Juguetes, LEGO, Bebé y Temporada',
+      wp_c4_p: 'Juguetes de marca, artículos para bebé, patio y jardín, y decoración de temporada.',
+      wp_c5_h: 'Decoración, Cama, Baño y Esenciales',
+      wp_c5_p: 'Ropa de cama, decoración del hogar, cuidado personal y artículos esenciales de alta rotación.',
+      wp_c6_h: 'Lotes de Cajas Misteriosas de Amazon y Electrónica',
+      wp_c6_p: 'Cajas misteriosas selladas, accesorios tecnológicos y electrónica de consumo para revendedores.',
+      wp_form_kicker: 'Mesa Mayorista Directa · Suite 9',
+      wp_form_h2: 'Consultar Inventario Actual de Paletas y Agendar Retiro',
+      wp_form_p: 'Indíquenos qué categorías o cantidad de paletas busca. Amanda y nuestro equipo de almacén Suite 9 le responderán con disponibilidad actual, precios y horarios de carga.',
+      wp_f_name_lbl: 'Su Nombre',
+      wp_f_name_ph: 'Nombre y apellido',
+      wp_f_biz_lbl: 'Negocio, Tienda o Canal de Reventa (Opcional)',
+      wp_f_biz_ph: 'Ejemplo: Tienda Local, Vendedor en Whatnot/Marketplace, Puesto de Mercado',
+      wp_f_email_lbl: 'Correo Electrónico',
+      wp_f_email_ph: 'usted@negocio.com',
+      wp_f_phone_lbl: 'Número de Teléfono',
+      wp_f_phone_ph: '(757) 555-0199',
+      wp_f_msg_lbl: 'Categorías de Paletas y Cantidad Aproximada',
+      wp_f_msg_ph: 'Ejemplo: Busco 1 a 3 paletas de mercancía general o herramientas/electrodomésticos para retirar esta semana...',
+      wp_f_btn: 'Enviar Consulta Mayorista de Paletas',
+      wp_f_ok: '¡Consulta enviada! Nuestro equipo de Suite 9 le responderá pronto con las paletas disponibles.',
+      wp_dock_kicker: 'Almacén Suite 9 y Muelle de Carga Techado',
+      wp_dock_h2: 'Retiro Local Entre Hampton Roads y Richmond',
+      wp_dock_p: 'Ubicados en The Historic Candle Factory, 7521-E Richmond Rd, Suite 9, Williamsburg, VA 23188—a pocos minutos de I-64 Salida 231A (Norge / Croaker), Salida 234 (Lightfoot) y la Ruta 199.',
+      wp_dock_b1: 'Con Cita Previa: Carga programada en muelle para pickups, vans, remolques y camiones.',
+      wp_dock_b2: 'Pin Exacto del Muelle: 37°22\'17.4"N 76°46\'36.4"W (detrás de HoneyButter\'s y Pizza Hut).',
+      wp_dock_b3: 'Mayorista Corporativo: DP Productions Inc. DBA Price Point Outlet (NAICS 423990).',
+      wp_faq_kicker: 'Guía Para Revendedores y Compradores en Virginia',
+      wp_faq_h2: 'Preguntas Frecuentes — Paletas al por Mayor',
+      wp_faq_q1: '¿Pueden pequeños negocios y revendedores comprar paletas individuales sin mínimo de camión completo?',
+      wp_faq_a1: 'Sí. No necesita comprar un camión completo. Atendemos a vendedores individuales de eBay, Whatnot y Facebook Marketplace, puestos de mercado y tiendas independientes que compran desde una paleta hasta lotes múltiples.',
+      wp_faq_q2: '¿Por qué comprar paletas localmente en Williamsburg en lugar de pedirlas en línea?',
+      wp_faq_a2: 'Pedir paletas de liquidación fuera del estado suele agregar entre $350 y $600+ en flete LTL que reduce su ganancia. Retirar directamente en nuestro muelle Suite 9 junto a la I-64 elimina por completo el costo de envío.',
+      wp_faq_q3: '¿Cómo funciona el retiro en el muelle de carga Suite 9?',
+      wp_faq_a3: 'Los retiros mayoristas se programan con cita previa en nuestro muelle techado Suite 9 (7521-E Richmond Rd, Williamsburg, VA 23188). Preparamos sus paletas en el muelle y apoyamos en la carga a su pickup, van, remolque o camión.',
+      wp_faq_q4: '¿Cómo consulto qué paletas hay disponibles esta semana?',
+      wp_faq_a4: 'Como el inventario mayorista cambia con cada camión recibido, complete el formulario en esta página o llame al (757) 504-4436 para conocer las categorías y precios disponibles esta semana.'
     }
   };
 
@@ -1056,13 +1196,13 @@
           </div>
 
           <nav aria-label="Primary" class="w-full overflow-x-auto no-scrollbar">
-            <div class="flex lg:grid lg:grid-cols-7 items-end gap-1.5 min-w-max lg:min-w-0 pt-1">
+            <div class="hdr-nav-grid">
               ${PAGES.map((p) => {
                 const on = activePage === p.id;
-                return `<a href="${routeHref(p.href)}" style="--tab-accent:${p.accent}" ${on ? 'aria-current="page"' : ''} class="nav-2line-link hdr-awning-tab px-3.5 lg:px-2 pt-3 pb-2.5">
-                  <span class="text-[10px] xl:text-[10.5px] font-extrabold uppercase tracking-wider ${
+                return `<a href="${routeHref(p.href)}" style="--tab-accent:${p.accent}" ${on ? 'aria-current="page"' : ''} class="nav-2line-link hdr-awning-tab px-3.5 pt-3 pb-2.5">
+                  <span class="hdr-tab-l1 text-[10px] font-extrabold uppercase tracking-wider ${
                     on ? 'text-[#00d09c]' : 'text-[#0a2540]/65'
-                  }">${esc(t(p.l1))}</span> <span class="text-xs xl:text-[13px] font-black uppercase tracking-tight ${
+                  }">${esc(t(p.l1))}</span> <span class="hdr-tab-l2 text-xs font-black uppercase tracking-tight ${
                     on ? 'text-[#ffde59]' : 'text-[#0a2540]'
                   }">${esc(t(p.l2))}</span>
                 </a>`;
@@ -1796,6 +1936,63 @@
           }
         })
         .catch(() => {});
+    } else if (activePage === 'wholesale') {
+      const wpForm = document.getElementById('wholesaleInquiryForm');
+      const wpBtn = document.getElementById('wpSubmitBtn');
+      const wpBtnText = document.getElementById('wpSubmitText');
+      const wpStatus = document.getElementById('wpFormStatus');
+      if (wpForm && wpBtn && wpBtnText && wpStatus) {
+        wpForm.addEventListener('submit', async (ev) => {
+          ev.preventDefault();
+          const fd = new FormData(wpForm);
+          const name = String(fd.get('name') || '').trim();
+          const biz = String(fd.get('business') || '').trim();
+          const email = String(fd.get('email') || '').trim();
+          const phone = String(fd.get('phone') || '').trim();
+          const details = String(fd.get('message') || '').trim();
+          const _honey = String(fd.get('_honey') || '').trim();
+
+          if (!name || !email || !details) {
+            wpStatus.className = 'text-xs font-bold rounded-xl px-3.5 py-2.5 text-[#b91c1c] bg-red-50 border border-red-200';
+            wpStatus.textContent = t('vs_msg_err_fields');
+            wpStatus.hidden = false;
+            return;
+          }
+
+          wpBtn.disabled = true;
+          wpBtn.classList.add('opacity-50');
+          wpBtnText.textContent = t('vs_msg_sending');
+          wpStatus.hidden = true;
+
+          const composedMessage = `[WHOLESALE PALLET INQUIRY — SUITE 9]\n${biz ? `Business / Channel: ${biz}\n` : ''}${details}`;
+          try {
+            const res = await fetch('/api/contact', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ name, email, phone, message: composedMessage, _honey })
+            });
+            const data = await res.json().catch(() => ({}));
+            if (res.ok && data.ok) {
+              wpForm.reset();
+              wpStatus.className = 'text-xs font-bold rounded-xl px-3.5 py-2.5 text-[#0a2540] bg-[#00d09c]/20 border border-[#00d09c]';
+              wpStatus.textContent = t('wp_f_ok');
+              wpStatus.hidden = false;
+            } else {
+              wpStatus.className = 'text-xs font-bold rounded-xl px-3.5 py-2.5 text-[#b91c1c] bg-red-50 border border-red-200';
+              wpStatus.textContent = t('vs_msg_err_send');
+              wpStatus.hidden = false;
+            }
+          } catch (_) {
+            wpStatus.className = 'text-xs font-bold rounded-xl px-3.5 py-2.5 text-[#b91c1c] bg-red-50 border border-red-200';
+            wpStatus.textContent = t('vs_msg_err_send');
+            wpStatus.hidden = false;
+          } finally {
+            wpBtn.disabled = false;
+            wpBtn.classList.remove('opacity-50');
+            wpBtnText.textContent = t('wp_f_btn');
+          }
+        });
+      }
     }
   });
 })();
