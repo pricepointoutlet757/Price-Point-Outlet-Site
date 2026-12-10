@@ -200,9 +200,15 @@
       vs_se_tag: 'Suite E · Public Storefront',
       vs_se_h1: 'Thu – Sat: 10:00 AM – 6:00 PM',
       vs_se_h2: 'Sun: 10:00 AM – 5:00 PM',
+      vs_sv_cta: 'Street View ↗',
+      vs_se_sv_title: 'Open Suite E Storefront in Google Street View',
+      vs_se_sv_alt: 'The Historic Candle Factory plaza showing Price Point Outlet Suite E storefront on Richmond Rd in Williamsburg, VA',
       vs_s9_tag: 'Suite 9 · Warehouse Facility',
       vs_s9_h1: 'Mon – Wed: Closed to Public',
       vs_s9_note: 'Scheduled commercial freight, pallet receiving & testing',
+      vs_s9_sv_title: 'Open Suite 9 Warehouse & Loading Dock in Google Street View',
+      vs_s9_sv_alt: 'Price Point Outlet Suite 9 warehouse facility and covered loading dock at 7521 Richmond Rd in Williamsburg, VA',
+      vs_s9_behind: 'Behind',
       vs_spec_kicker: 'Live Google Schedule Update · Holiday & Special Hours',
       vs_spec_closed: 'Closed',
       vs_call_cta: 'Call (757) 504-4436',
@@ -253,7 +259,7 @@
       vs_camp_9_cta: 'Pin Suite 9 Loading Dock (Satellite)',
       vs_camp_9_dock_link: 'Open Dock Pin in Google Maps ↗',
       vs_camp_tip_h: 'Local Highway Landmark',
-      vs_camp_tip_p: 'Located on US-60 (Richmond Rd) in Norge, minutes from I-64 Exit 231A (Norge / Croaker) and Exit 234 (Lightfoot).',
+      vs_camp_tip_p: 'Located on US-60 (Richmond Rd) in Norge, minutes from I-64 Exit 231A (Norge / Croaker) and Exit 234 (Lightfoot). From Route 199 (Humelsine Pkwy), take the US-60 West / Lightfoot exit and head west on Richmond Rd for 3.5 miles.',
       vs_contact_kicker: 'Shopper & General Contact',
       vs_contact_h2: 'Questions? Reach Out Anytime',
       vs_contact_p: 'Have a question about store hours, an item you spotted on our Hot Deals feed, or planning your first visit? Call our Suite E storefront during open hours, message us on Facebook, or click Send Us a Message below.',
@@ -538,9 +544,15 @@
       vs_se_tag: 'Suite E · Tienda al Público',
       vs_se_h1: 'Jue – Sáb: 10:00 AM – 6:00 PM',
       vs_se_h2: 'Dom: 10:00 AM – 5:00 PM',
+      vs_sv_cta: 'Vista de Calle ↗',
+      vs_se_sv_title: 'Abrir tienda Suite E en Google Street View',
+      vs_se_sv_alt: 'Plaza The Historic Candle Factory mostrando la tienda Price Point Outlet Suite E sobre Richmond Rd en Williamsburg, VA',
       vs_s9_tag: 'Suite 9 · Almacén Comercial',
       vs_s9_h1: 'Lun – Mié: Cerrado al Público',
       vs_s9_note: 'Recepción programada de carga, tarimas y pruebas',
+      vs_s9_sv_title: 'Abrir almacén y muelle de carga Suite 9 en Google Street View',
+      vs_s9_sv_alt: 'Almacén comercial y muelle de carga techado Suite 9 de Price Point Outlet en 7521 Richmond Rd, Williamsburg, VA',
+      vs_s9_behind: 'Detrás de',
       vs_spec_kicker: 'Actualización en Vivo de Google · Horarios Especiales',
       vs_spec_closed: 'Cerrado',
       vs_call_cta: 'Llamar al (757) 504-4436',
@@ -591,7 +603,7 @@
       vs_camp_9_cta: 'Marcar Muelle Suite 9 (Satélite)',
       vs_camp_9_dock_link: 'Abrir Pin del Muelle en Google Maps ↗',
       vs_camp_tip_h: 'Referencia Vial Local',
-      vs_camp_tip_p: 'Ubicados sobre US-60 (Richmond Rd) en Norge, a pocos minutos de I-64 Salida 231A (Norge / Croaker) y Salida 234 (Lightfoot).',
+      vs_camp_tip_p: 'Ubicados sobre US-60 (Richmond Rd) en Norge, a pocos minutos de I-64 Salida 231A (Norge / Croaker) y Salida 234 (Lightfoot). Desde la Ruta 199 (Humelsine Pkwy), tome la salida US-60 Oeste / Lightfoot y siga 3.5 millas al oeste por Richmond Rd.',
       vs_contact_kicker: 'Atención al Cliente y Contacto General',
       vs_contact_h2: '¿Preguntas? Contáctenos',
       vs_contact_p: '¿Tiene preguntas sobre horarios, algún artículo publicado en Ofertas del Día o su primera visita? Llame a nuestra tienda Suite E en horario de atención, escríbanos por Facebook o haga clic en Envíenos un Mensaje abajo.',
@@ -712,9 +724,10 @@
   function routeHref(cleanEnPath) {
     if (!cleanEnPath || !cleanEnPath.startsWith('/')) return cleanEnPath;
     if (lang !== 'es') return cleanEnPath;
-    if (cleanEnPath === '/') return '/es';
-    if (cleanEnPath.startsWith('/#')) return `/es${cleanEnPath.slice(1)}`;
-    if (cleanEnPath.startsWith('/es')) return cleanEnPath;
+    if (cleanEnPath === '/') return '/es/';
+    if (cleanEnPath.startsWith('/#')) return `/es/${cleanEnPath.slice(1)}`;
+    if (cleanEnPath === '/es') return '/es/';
+    if (cleanEnPath.startsWith('/es/')) return cleanEnPath;
     return `/es${cleanEnPath}`;
   }
 
@@ -725,7 +738,7 @@
       const search = window.location.search || '';
       const stripped = rawPath.replace(/^\/es(?=\/|$)/, '') || '/';
       const cleanBase = stripped === '/index.html' ? '/' : stripped.replace(/\.html$/, '');
-      const nextPath = lang === 'es' ? (cleanBase === '/' ? '/es' : `/es${cleanBase}`) : cleanBase;
+      const nextPath = lang === 'es' ? (cleanBase === '/' ? '/es/' : `/es${cleanBase}`) : cleanBase;
       if (nextPath !== rawPath) {
         window.history.replaceState(null, '', `${nextPath}${search}${hash}`);
       }
@@ -778,7 +791,20 @@
   let revLimit = 12;
   let revOverallScore = 4.95;
   let revSourcesMeta = { fbRating: null, fbTotal: 0, ggRating: null, ggTotal: 0 };
+  const GBP_CACHE_KEY = 'ppo_gbp_sync_v2';
+  const GBP_CACHE_TTL_MS = 300000;
   let gbpSyncData = null;
+  let gbpSyncFresh = false;
+  try {
+    const cachedGbp = sessionStorage.getItem(GBP_CACHE_KEY);
+    if (cachedGbp) {
+      const parsedGbp = JSON.parse(cachedGbp);
+      if (parsedGbp && parsedGbp.data && parsedGbp.data.configured && parsedGbp.data.ok) {
+        gbpSyncData = parsedGbp.data;
+        gbpSyncFresh = typeof parsedGbp.ts === 'number' && Date.now() - parsedGbp.ts < GBP_CACHE_TTL_MS;
+      }
+    }
+  } catch (_) {}
 
   const DEPARTMENTS = [
     { key: 'dept_1_h', dot: 'bg-[#00d09c]' },
@@ -854,51 +880,112 @@
     return p.msg || '';
   }
 
-  function getStoreStatus() {
-    const h = gbpSyncData && gbpSyncData.hours && gbpSyncData.hours.ok ? gbpSyncData.hours : null;
-    if (h) {
-      if (h.isTemporarilyClosed) {
-        return { open: false, special: true, badge: t('hdr_temp_closed'), subline: t('hdr_hours_full') };
-      }
-      if (h.isSpecialHoursToday) {
-        if (h.isHolidayClosedToday) {
-          return { open: false, special: true, badge: t('hdr_holiday_closed'), subline: t('hdr_hours_full') };
-        }
-        const sub = h.todayHoursText ? `${t('hdr_today_prefix')}: ${h.todayHoursText}` : t('hdr_hours_full');
+  function getClientEasternClock() {
+    try {
+      if (typeof Temporal !== 'undefined' && Temporal.Now && typeof Temporal.Now.zonedDateTimeISO === 'function') {
+        const zdt = Temporal.Now.zonedDateTimeISO('America/New_York');
+        const isoDays = ['', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY'];
+        const pad = (n) => String(n).padStart(2, '0');
         return {
-          open: Boolean(h.isOpenNow),
-          special: true,
-          badge: h.isOpenNow ? t('hdr_special_open') : t('hdr_special_hours'),
-          subline: sub
+          weekday: isoDays[zdt.dayOfWeek] || '',
+          minutesOfDay: zdt.hour * 60 + zdt.minute,
+          dateStr: `${zdt.year}-${pad(zdt.month)}-${pad(zdt.day)}`
         };
       }
-      if (h.isOpenNow) {
-        return { open: true, special: false, badge: t('hdr_open_now'), subline: t('hdr_hours_full') };
-      }
-      if (['MONDAY', 'TUESDAY', 'WEDNESDAY'].includes(h.easternWeekday)) {
-        return { open: false, special: false, badge: t('hdr_intake'), subline: t('hdr_hours_full') };
-      }
-      return { open: false, special: false, badge: t('hdr_hours_kicker'), subline: t('hdr_hours_full') };
-    }
-
+    } catch (_) {}
     try {
       const parts = new Intl.DateTimeFormat('en-US', {
         timeZone: 'America/New_York',
-        weekday: 'short',
-        hour: 'numeric',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        weekday: 'long',
+        hour: '2-digit',
+        minute: '2-digit',
         hour12: false
       }).formatToParts(new Date());
-      const wk = parts.find((p) => p.type === 'weekday')?.value || '';
-      const hr = parseInt(parts.find((p) => p.type === 'hour')?.value || '12', 10);
-      if (['Thu', 'Fri', 'Sat'].includes(wk) && hr >= 10 && hr < 18)
-        return { open: true, special: false, badge: t('hdr_open_now'), subline: t('hdr_hours_full') };
-      if (wk === 'Sun' && hr >= 10 && hr < 17)
-        return { open: true, special: false, badge: t('hdr_open_now'), subline: t('hdr_hours_full') };
-      if (['Mon', 'Tue', 'Wed'].includes(wk))
-        return { open: false, special: false, badge: t('hdr_intake'), subline: t('hdr_hours_full') };
-      return { open: false, special: false, badge: t('hdr_hours_kicker'), subline: t('hdr_hours_full') };
+      const get = (type) => parts.find((p) => p.type === type)?.value || '';
+      const rawHr = parseInt(get('hour') || '0', 10);
+      const hr = rawHr === 24 ? 0 : rawHr;
+      const min = parseInt(get('minute') || '0', 10);
+      return {
+        weekday: get('weekday').toUpperCase(),
+        minutesOfDay: hr * 60 + min,
+        dateStr: `${get('year')}-${get('month')}-${get('day')}`
+      };
     } catch (_) {
-      return { open: false, special: false, badge: t('hdr_hours_kicker'), subline: t('hdr_hours_full') };
+      return { weekday: '', minutesOfDay: null, dateStr: '' };
+    }
+  }
+
+  function getGbpLangSchedule() {
+    const h = gbpSyncData && gbpSyncData.hours && gbpSyncData.hours.ok ? gbpSyncData.hours : null;
+    return h && h.schedule && h.schedule[lang] ? h.schedule[lang] : null;
+  }
+
+  function getStoreStatus() {
+    const h = gbpSyncData && gbpSyncData.hours && gbpSyncData.hours.ok ? gbpSyncData.hours : null;
+    const sched = getGbpLangSchedule();
+    const baseSubline = (sched && sched.headerLine) || t('hdr_hours_full');
+
+    if (h) {
+      if (h.isTemporarilyClosed) {
+        return { open: false, special: true, badge: t('hdr_temp_closed'), subline: baseSubline };
+      }
+      const clk = getClientEasternClock();
+      const sameEasternDate = !clk.dateStr || !h.easternDate || clk.dateStr === h.easternDate;
+
+      if (h.isSpecialHoursToday && sameEasternDate) {
+        if (h.isHolidayClosedToday) {
+          return { open: false, special: true, badge: t('hdr_holiday_closed'), subline: baseSubline };
+        }
+        const openSpecialNow =
+          Array.isArray(h.todaySpecialPeriods) && h.todaySpecialPeriods.length && clk.minutesOfDay !== null
+            ? h.todaySpecialPeriods.some((p) => !p.closed && clk.minutesOfDay >= p.openMin && clk.minutesOfDay < p.closeMin)
+            : Boolean(h.isOpenNow);
+        const sub = h.todayHoursText ? `${t('hdr_today_prefix')}: ${h.todayHoursText}` : baseSubline;
+        return {
+          open: openSpecialNow,
+          special: true,
+          badge: openSpecialNow ? t('hdr_special_open') : t('hdr_special_hours'),
+          subline: sub
+        };
+      }
+
+      let isOpenRegular = Boolean(h.isOpenNow);
+      let activeWeekday = h.easternWeekday || '';
+      if (h.schedule && Array.isArray(h.schedule.periods) && clk.weekday && clk.minutesOfDay !== null) {
+        activeWeekday = clk.weekday;
+        isOpenRegular = h.schedule.periods.some(
+          (p) => p.day === clk.weekday && clk.minutesOfDay >= p.openMin && clk.minutesOfDay < p.closeMin
+        );
+      }
+
+      if (isOpenRegular) {
+        return { open: true, special: false, badge: t('hdr_open_now'), subline: baseSubline };
+      }
+
+      const openWeekdays =
+        h.schedule && Array.isArray(h.schedule.openWeekdays)
+          ? h.schedule.openWeekdays
+          : ['THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY'];
+      if (activeWeekday && !openWeekdays.includes(activeWeekday)) {
+        return { open: false, special: false, badge: (sched && sched.intakeBadge) || t('hdr_intake'), subline: baseSubline };
+      }
+      return { open: false, special: false, badge: t('hdr_hours_kicker'), subline: baseSubline };
+    }
+
+    try {
+      const clk = getClientEasternClock();
+      if (['THURSDAY', 'FRIDAY', 'SATURDAY'].includes(clk.weekday) && clk.minutesOfDay >= 600 && clk.minutesOfDay < 1080)
+        return { open: true, special: false, badge: t('hdr_open_now'), subline: baseSubline };
+      if (clk.weekday === 'SUNDAY' && clk.minutesOfDay >= 600 && clk.minutesOfDay < 1020)
+        return { open: true, special: false, badge: t('hdr_open_now'), subline: baseSubline };
+      if (['MONDAY', 'TUESDAY', 'WEDNESDAY'].includes(clk.weekday))
+        return { open: false, special: false, badge: t('hdr_intake'), subline: baseSubline };
+      return { open: false, special: false, badge: t('hdr_hours_kicker'), subline: baseSubline };
+    } catch (_) {
+      return { open: false, special: false, badge: t('hdr_hours_kicker'), subline: baseSubline };
     }
   }
 
@@ -996,6 +1083,9 @@
   function renderFooter() {
     const mount = document.getElementById('siteFooter');
     if (!mount) return;
+    const sched = getGbpLangSchedule();
+    const footerHoursLine = (sched && sched.footerHours) || t('ftr_hours');
+    const footerClosedLine = (sched && sched.footerClosed) || t('ftr_intake');
     mount.innerHTML = `
       <footer class="bg-[#0a2540] text-white/85 py-12 px-4 sm:px-8 border-t-4 border-[#ff1fa9] mt-16">
         <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-8 pb-8 border-b border-white/15">
@@ -1013,8 +1103,8 @@
             <span class="font-display text-sm text-[#ffde59] block mb-2">${esc(t('ftr_storefront'))}</span>
             <p><a href="${MAPS_PLACE_URL}" target="_blank" rel="noopener noreferrer" class="font-bold text-white hover:text-[#00d09c] underline decoration-white/35 underline-offset-4">7521-E Richmond Rd, Williamsburg, VA 23188 ↗</a></p>
             <p><a href="tel:+17575044436" class="font-bold text-white hover:text-[#00d09c]">(757) 504-4436</a></p>
-            <p>${esc(t('ftr_hours'))}</p>
-            <p class="text-white/70">${esc(t('ftr_intake'))}</p>
+            <p>${esc(footerHoursLine)}</p>
+            <p class="text-white/70">${esc(footerClosedLine)}</p>
             <p class="pt-1">
               <a href="mailto:pricepointoutlet757@gmail.com" class="inline-flex items-center min-h-[44px] text-[#00d09c] font-bold hover:underline">pricepointoutlet757@gmail.com</a>
             </p>
@@ -1377,6 +1467,11 @@
       const val = t(k);
       if (val) el.setAttribute('title', val);
     });
+    document.querySelectorAll('[data-i18n-alt]').forEach((el) => {
+      const k = el.getAttribute('data-i18n-alt');
+      const val = t(k);
+      if (val) el.setAttribute('alt', val);
+    });
     document.querySelectorAll('main a[href^="/"]').forEach((a) => {
       const raw = a.getAttribute('data-en-href') || a.getAttribute('href') || '/';
       const base = raw.replace(/^\/es(?=\/|$)/, '') || '/';
@@ -1394,10 +1489,68 @@
     } else if (activePage === 'how-we-do-it') {
       renderFaqGbpQna();
     }
+    applyGbpLiveSchedule();
     if (window.lucide) {
       window.lucide.createIcons();
     }
     window.dispatchEvent(new CustomEvent('ppo:langchange', { detail: { lang } }));
+  }
+
+  function applyGbpLiveSchedule() {
+    const h = gbpSyncData && gbpSyncData.hours && gbpSyncData.hours.ok ? gbpSyncData.hours : null;
+    const fullSched = h && h.schedule ? h.schedule : null;
+    const sched = fullSched && fullSched[lang] ? fullSched[lang] : null;
+    if (!sched) return;
+
+    const seWrap = document.getElementById('suiteEHoursLines');
+    if (seWrap && Array.isArray(sched.suiteELines) && sched.suiteELines.length) {
+      const lineNodes = sched.suiteELines.map((line) => {
+        const p = document.createElement('p');
+        p.className = 'font-extrabold text-base sm:text-lg text-[#0a2540]';
+        p.textContent = line;
+        return p;
+      });
+      seWrap.replaceChildren(...lineNodes);
+    }
+
+    const liveTextMap = {
+      vs_s9_h1: sched.suite9Line,
+      vs_contact_phone_lbl: sched.phoneLabel,
+      faq_q4: sched.faqQ4,
+      faq_a4: sched.faqA4,
+      jb_r1_dept: sched.jobsR1Dept,
+      jb_r2_dept: sched.jobsR2Dept
+    };
+    Object.entries(liveTextMap).forEach(([key, val]) => {
+      if (!val) return;
+      document.querySelectorAll(`[data-i18n="${key}"]`).forEach((el) => {
+        el.textContent = val;
+      });
+    });
+
+    if (Array.isArray(fullSched.schemaSpecs) && fullSched.schemaSpecs.length) {
+      document.querySelectorAll('script[type="application/ld+json"]').forEach((scriptEl) => {
+        try {
+          const parsed = JSON.parse(scriptEl.textContent || '');
+          const graph = Array.isArray(parsed['@graph']) ? parsed['@graph'] : [parsed];
+          let changed = false;
+          graph.forEach((node) => {
+            if (!node || typeof node !== 'object') return;
+            if (node['@type'] === 'OutletStore') {
+              node.openingHoursSpecification = fullSched.schemaSpecs;
+              changed = true;
+            } else if (node['@type'] === 'FAQPage' && Array.isArray(node.mainEntity) && node.mainEntity[3] && sched.faqQ4 && sched.faqA4) {
+              node.mainEntity[3].name = sched.faqQ4;
+              node.mainEntity[3].acceptedAnswer = { '@type': 'Answer', text: sched.faqA4 };
+              changed = true;
+            }
+          });
+          if (changed) {
+            scriptEl.textContent = JSON.stringify(parsed);
+          }
+        } catch (_) {}
+      });
+    }
   }
 
   function formatIsoDateLabel(isoDateStr) {
@@ -1548,20 +1701,34 @@
       a.setAttribute('data-en-href', base);
       a.setAttribute('href', routeHref(base));
     });
-    // Live Google Business Profile sync across all pages (store open/special hours pill, Visit photos, FAQ Q&A)
-    fetch('/api/gbp-sync')
-      .then((r) => r.json())
-      .then((d) => {
-        if (d && d.configured && d.ok) {
-          gbpSyncData = d;
-          renderHeader();
-          if (activePage === 'showroom') renderShowroomGbpMedia();
-          if (activePage === 'visit') renderVisitGbpEnhancements();
-          if (activePage === 'how-we-do-it') renderFaqGbpQna();
-          if (window.lucide) window.lucide.createIcons();
-        }
-      })
-      .catch(() => {});
+    // Live Google Business Profile sync across all pages (store hours, open/special status pill, Visit photos, FAQ Q&A)
+    const navEntry =
+      window.performance && typeof window.performance.getEntriesByType === 'function'
+        ? window.performance.getEntriesByType('navigation')[0]
+        : null;
+    const isReload = Boolean(navEntry && navEntry.type === 'reload');
+
+    if (!gbpSyncFresh || isReload) {
+      fetch('/api/gbp-sync')
+        .then((r) => r.json())
+        .then((d) => {
+          if (d && d.configured && d.ok) {
+            gbpSyncData = d;
+            gbpSyncFresh = true;
+            try {
+              sessionStorage.setItem(GBP_CACHE_KEY, JSON.stringify({ ts: Date.now(), data: d }));
+            } catch (_) {}
+            renderHeader();
+            renderFooter();
+            applyGbpLiveSchedule();
+            if (activePage === 'showroom') renderShowroomGbpMedia();
+            if (activePage === 'visit') renderVisitGbpEnhancements();
+            if (activePage === 'how-we-do-it') renderFaqGbpQna();
+            if (window.lucide) window.lucide.createIcons();
+          }
+        })
+        .catch(() => {});
+    }
 
     if (activePage === 'showroom') {
       fetch('/api/fb-feed')

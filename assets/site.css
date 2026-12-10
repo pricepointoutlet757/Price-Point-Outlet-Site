@@ -753,3 +753,158 @@ body #reviewsGrid > article:hover {
     transform: translateY(-50%) rotate(45deg);
   }
 }
+
+/* ==========================================================================
+   Visit & Contact Us — Live Moving Google Street View Suite Thumbnails
+   ========================================================================== */
+.vs-sv-thumb-link {
+  display: block;
+  width: 100%;
+  border-radius: 1rem;
+  border: 2px solid #0a2540;
+  overflow: hidden;
+  background-color: #0a2540;
+  box-shadow: 0 6px 16px rgba(10, 37, 64, 0.14);
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+
+.vs-sv-thumb-link:hover,
+.vs-sv-thumb-link:focus-visible {
+  transform: translateY(-1px);
+  box-shadow: 0 12px 24px rgba(10, 37, 64, 0.24);
+}
+
+.vs-sv-thumb-link:focus-visible {
+  outline: 3px solid #ff1fa9;
+  outline-offset: 2px;
+}
+
+.vs-sv-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background-color: #0a2540;
+}
+
+.vs-sv-camera {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.vs-sv-bg-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  user-select: none;
+}
+
+.vs-sv-sky-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.vs-sv-sky-overlay svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.vs-sv-badge {
+  position: absolute;
+  right: 0.6rem;
+  bottom: 0.6rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  padding: 0.32rem 0.72rem;
+  border-radius: 9999px;
+  background-color: rgba(10, 37, 64, 0.94);
+  color: #ffde59;
+  border: 1.5px solid rgba(255, 222, 89, 0.55);
+  font-size: 0.72rem;
+  font-weight: 800;
+  line-height: 1.1;
+  box-shadow: 0 4px 12px rgba(2, 8, 18, 0.38);
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.vs-sv-thumb-link:hover .vs-sv-badge,
+.vs-sv-thumb-link:focus-visible .vs-sv-badge {
+  background-color: #0a2540;
+  border-color: #00d09c;
+  color: #ffffff;
+}
+
+.vs-sv-badge--left {
+  right: auto;
+  left: 0.6rem;
+}
+
+.vs-sv-live-dot {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 9999px;
+  background-color: #00d09c;
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   Visit & Contact Us — Side-by-Side Suite E & Suite 9 Vertical Cards (Subgrid)
+   ========================================================================== */
+.vs-suites-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.75rem;
+}
+
+.vs-suite-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.25rem;
+  background-color: #ffffff;
+}
+
+.vs-suite-card--e {
+  background-color: #ffffff;
+  background-image: linear-gradient(180deg, #e1fbf2 0%, #ffffff 48%);
+}
+
+.vs-suite-card--9 {
+  background-color: #ffffff;
+  background-image: linear-gradient(180deg, #f4f7fb 0%, #ffffff 48%);
+}
+
+@media (min-width: 768px) {
+  .vs-suites-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto auto;
+  }
+
+  .vs-suite-card {
+    grid-row: span 2;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    grid-template-rows: subgrid;
+    row-gap: 1.25rem;
+  }
+
+  .vs-suite-card-body {
+    width: 100%;
+    align-self: start;
+  }
+
+  .vs-suite-card .vs-sv-thumb-link {
+    width: 100%;
+    align-self: end;
+  }
+}
+

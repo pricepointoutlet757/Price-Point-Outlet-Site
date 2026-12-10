@@ -128,8 +128,8 @@
     ]
   }
   </script>
-  <link rel="stylesheet" href="/assets/tailwind.css?v=20261208g" />
-  <link rel="stylesheet" href="/assets/site.css?v=20261208g" />
+  <link rel="stylesheet" href="/assets/tailwind.css?v=20261210a" />
+  <link rel="stylesheet" href="/assets/site.css?v=20261210a" />
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" defer></script>
 </head>
 <body data-page="visit" class="min-h-screen flex flex-col justify-between antialiased selection:bg-[#ffde59] selection:text-[#0a2540]">
@@ -152,35 +152,52 @@
     </div>
 
     <main class="page-animate max-w-6xl mx-auto px-4 sm:px-6 pt-8 space-y-10">
-      <!-- Top Row: Walk-In Hours / Quick Contact (Left) + Live Google Traffic Drive-Time Finder (Right) -->
-      <section id="directions" class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-stretch">
-        <!-- Left: Storefront Hours, Address & Instant Contact Actions -->
-        <div class="lg:col-span-6 rounded-[2rem] bg-white border-2 border-[#0a2540] p-6 sm:p-9 flex flex-col justify-between gap-6 shadow-md">
-          <div class="space-y-5">
-            <span data-i18n="vs_kicker" class="inline-block px-3.5 py-1 rounded-full bg-[#ffde59] text-[#0a2540] text-xs font-extrabold uppercase tracking-wider">
-              Visit &amp; Contact Us
-            </span>
-            <h1 data-i18n="vs_h1" class="font-display text-3xl sm:text-4xl text-[#0a2540] leading-tight">
-              The Historic Candle Factory · Williamsburg, VA
-            </h1>
-            <p class="text-sm sm:text-base text-[#0a2540]/85 leading-relaxed">
-              <span data-i18n="vs_sub">Visit our public retail storefront in Suite E at 7521-E Richmond Rd, Williamsburg, VA 23188 (James City County), with plenty of free on-site parking right out front.</span>
-              <button type="button" id="copyStoreAddressBtn" class="vs-copy-inline-btn min-h-[36px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 border border-[#0a2540]/15 text-[#0a2540] text-xs font-extrabold transition-colors">
-                <i data-lucide="copy" class="w-3.5 h-3.5 text-[#0a2540]" aria-hidden="true"></i>
-                <span id="copyStoreAddressLabel" data-i18n="vs_copy_addr">Copy Address</span>
-              </button>
-            </p>
+      <!-- Row 1: Full-Width Horizontal Campus Header & Local Highway Landmark Box -->
+      <section id="directions" class="rounded-[2rem] bg-white border-2 border-[#0a2540] p-6 sm:p-9 shadow-md space-y-5">
+        <div class="space-y-3">
+          <span data-i18n="vs_kicker" class="inline-block px-3.5 py-1 rounded-full bg-[#ffde59] text-[#0a2540] text-xs font-extrabold uppercase tracking-wider">
+            Visit &amp; Contact Us
+          </span>
+          <h1 data-i18n="vs_h1" class="font-display text-3xl sm:text-4xl text-[#0a2540] leading-tight">
+            The Historic Candle Factory · Williamsburg, VA
+          </h1>
+          <p class="text-sm sm:text-base text-[#0a2540]/85 leading-relaxed">
+            <span data-i18n="vs_sub">Visit our public retail storefront in Suite E at 7521-E Richmond Rd, Williamsburg, VA 23188 (James City County), with plenty of free on-site parking right out front.</span>
+            <button type="button" id="copyStoreAddressBtn" class="vs-copy-inline-btn min-h-[36px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 border border-[#0a2540]/15 text-[#0a2540] text-xs font-extrabold transition-colors">
+              <i data-lucide="copy" class="w-3.5 h-3.5 text-[#0a2540]" aria-hidden="true"></i>
+              <span id="copyStoreAddressLabel" data-i18n="vs_copy_addr">Copy Address</span>
+            </button>
+          </p>
+        </div>
 
-            <div class="grid grid-cols-1 gap-3.5 text-sm">
-              <div class="w-full p-4 sm:p-5 rounded-2xl bg-[#00d09c]/15 border border-[#00d09c]">
-                <h2 data-i18n="vs_se_tag" class="text-xs font-extrabold uppercase text-[#0a2540]">Suite E · Public Storefront</h2>
-                <p data-i18n="vs_se_h1" class="font-extrabold text-base text-[#0a2540] mt-1">Thu – Sat: 10:00 AM – 6:00 PM</p>
-                <p data-i18n="vs_se_h2" class="font-extrabold text-base text-[#0a2540]">Sun: 10:00 AM – 5:00 PM</p>
-              </div>
-              <div class="w-full p-4 sm:p-5 rounded-2xl bg-slate-50 border border-[#0a2540]/15">
-                <h2 data-i18n="vs_s9_tag" class="text-xs font-extrabold uppercase text-[#0a2540]/75">Suite 9 · Warehouse Facility</h2>
-                <p data-i18n="vs_s9_h1" class="font-extrabold text-base text-[#0a2540] mt-1">Mon – Wed: Closed to Public</p>
-                <p data-i18n="vs_s9_note" class="text-xs text-[#0a2540]/75 mt-1.5">Scheduled commercial freight, pallet receiving &amp; testing</p>
+        <!-- Local Highway Landmark (US-60, I-64 Exits 231A & 234, Route 199) -->
+        <div class="p-4 sm:p-5 rounded-2xl bg-[#ffde59]/30 border border-[#0a2540]/20 flex items-start gap-3">
+          <span class="w-8 h-8 rounded-xl bg-[#0a2540] text-[#ffde59] flex items-center justify-center shrink-0 mt-0.5" aria-hidden="true">
+            <i data-lucide="milestone" class="w-4 h-4"></i>
+          </span>
+          <div class="space-y-1">
+            <p data-i18n="vs_camp_tip_h" class="text-xs font-extrabold uppercase tracking-wider text-[#0a2540]">
+              Local Highway Landmark
+            </p>
+            <p data-i18n="vs_camp_tip_p" class="text-xs sm:text-sm text-[#0a2540]/85 leading-relaxed">
+              Located on US-60 (Richmond Rd) in Norge, minutes from I-64 Exit 231A (Norge / Croaker) and Exit 234 (Lightfoot). From Route 199 (Humelsine Pkwy), take the US-60 West / Lightfoot exit and head west on Richmond Rd for 3.5 miles.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Row 2: Suite E & Suite 9 Side-by-Side Vertical Boxes -->
+      <section id="suites" aria-label="Suite E Public Storefront and Suite 9 Warehouse Facility" class="vs-suites-grid">
+        <!-- Left Vertical Box: Suite E · Public Storefront -->
+        <div class="vs-suite-card vs-suite-card--e rounded-[2rem] border-2 border-[#0a2540] p-6 sm:p-8 shadow-md">
+          <div class="vs-suite-card-body space-y-3">
+            <div>
+              <h2 data-i18n="vs_se_tag" class="inline-flex items-center px-3 py-1 rounded-full bg-[#00d09c]/25 border border-[#00d09c] text-xs font-extrabold uppercase tracking-wider text-[#0a2540]">
+                Suite E · Public Storefront
+              </h2>
+              <div id="suiteEHoursLines" class="mt-3 space-y-0.5">
+                <p data-i18n="vs_se_h1" class="font-extrabold text-base sm:text-lg text-[#0a2540]">Thu – Sat: 10:00 AM – 6:00 PM</p>
+                <p data-i18n="vs_se_h2" class="font-extrabold text-base sm:text-lg text-[#0a2540]">Sun: 10:00 AM – 5:00 PM</p>
               </div>
             </div>
 
@@ -192,11 +209,85 @@
               <ul id="gbpSpecialHoursList" class="space-y-1 text-xs sm:text-sm font-extrabold text-[#0a2540]"></ul>
             </div>
           </div>
+
+          <!-- Suite E Live Moving Google Street View Widescreen Plaza Thumbnail -->
+          <a
+            id="suiteEStreetViewLink"
+            href="https://www.google.com/maps/place/37%C2%B022'17.4%22N+76%C2%B046'36.4%22W/@37.3720633,-76.7760389,37a,75y,219.43h,79.65t/data=!3m7!1e1!3m5!1sDwdAiNjpEBaSyEcOCWkjrg!2e0!6shttps:%2F%2Fstreetviewpixels-pa.clients6.google.com%2Fv1%2Fthumbnail%3Fcb_client%3Dmaps_sv.tactile%26w%3D900%26h%3D600%26pitch%3D10.34761488672875%26panoid%3DDwdAiNjpEBaSyEcOCWkjrg%26yaw%3D219.4257261701933!7i16384!8i8192!4m13!1m8!3m7!1s0x89b08da62c121819:0x68dbafc0c2f89caf!2s7521+Richmond+Rd,+Williamsburg,+VA+23188!3b1!8m2!3d37.3709472!4d-76.7767625!16s%2Fg%2F11b8v5qx40!3m3!8m2!3d37.3715!4d-76.7767778!5m1!1e4?entry=ttu&amp;g_ep=EgoyMDI2MTIwMi4wIKXMDSoASAFQAw%3D%3D"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-i18n-title="vs_se_sv_title"
+            title="Open Suite E Storefront in Google Street View"
+            class="vs-sv-thumb-link"
+          >
+            <div class="vs-sv-stage">
+              <div class="vs-sv-camera">
+                <img
+                  src="/assets/suite-e-streetview-bg.webp?v=20261209l"
+                  data-i18n-alt="vs_se_sv_alt"
+                  alt="The Historic Candle Factory plaza showing Price Point Outlet Suite E storefront on Richmond Rd in Williamsburg, VA"
+                  width="960"
+                  height="540"
+                  decoding="async"
+                  fetchpriority="high"
+                  class="vs-sv-bg-img"
+                />
+                <div id="vsSuiteEMascotMount" class="vs-sv-sky-overlay" aria-hidden="true"></div>
+              </div>
+              <span class="vs-sv-badge vs-sv-badge--left">
+                <span class="vs-sv-live-dot" aria-hidden="true"></span>
+                <span data-i18n="vs_sv_cta">Street View ↗</span>
+              </span>
+            </div>
+          </a>
         </div>
 
-        <!-- Right: Feature #1 — Live Traffic Drive-Time & Route Finder (Google Routes v2 + Places Autocomplete) -->
-        <div class="lg:col-span-6 rounded-[2rem] bg-[#0a2540] text-white p-6 sm:p-9 shadow-xl flex flex-col justify-between gap-5">
-          <div class="space-y-4">
+        <!-- Right Vertical Box: Suite 9 · Warehouse Facility -->
+        <div class="vs-suite-card vs-suite-card--9 rounded-[2rem] border-2 border-[#0a2540] p-6 sm:p-8 shadow-md">
+          <div class="vs-suite-card-body">
+            <h2 data-i18n="vs_s9_tag" class="inline-flex items-center px-3 py-1 rounded-full bg-white border border-[#0a2540]/20 text-xs font-extrabold uppercase tracking-wider text-[#0a2540]/80">
+              Suite 9 · Warehouse Facility
+            </h2>
+            <p data-i18n="vs_s9_h1" class="font-extrabold text-base sm:text-lg text-[#0a2540] mt-3">Mon – Wed: Closed to Public</p>
+            <p data-i18n="vs_s9_note" class="text-xs sm:text-sm text-[#0a2540]/75 mt-1">Scheduled commercial freight, pallet receiving &amp; testing</p>
+          </div>
+
+          <!-- Suite 9 Live Moving Google Street View Loading Dock Thumbnail -->
+          <a
+            id="suite9StreetViewLink"
+            href="https://www.google.com/maps/place/37%C2%B022'17.4%22N+76%C2%B046'36.4%22W/@37.3719017,-76.7769725,35a,24.1y,160.84h,91.18t/data=!3m7!1e1!3m5!1szibrO9QqkZhVM7ypDVBrOg!2e0!6shttps:%2F%2Fstreetviewpixels-pa.clients6.google.com%2Fv1%2Fthumbnail%3Fcb_client%3Dmaps_sv.tactile%26w%3D900%26h%3D600%26pitch%3D-1.1822490305263358%26panoid%3DzibrO9QqkZhVM7ypDVBrOg%26yaw%3D160.83664813488133!7i16384!8i8192!4m13!1m8!3m7!1s0x89b08da62c121819:0x68dbafc0c2f89caf!2s7521+Richmond+Rd,+Williamsburg,+VA+23188!3b1!8m2!3d37.3709472!4d-76.7767625!16s%2Fg%2F11b8v5qx40!3m3!8m2!3d37.3715!4d-76.7767778!5m1!1e4?entry=ttu&amp;g_ep=EgoyMDI2MTIwMi4wIKXMDSoASAFQAw%3D%3D"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-i18n-title="vs_s9_sv_title"
+            title="Open Suite 9 Warehouse &amp; Loading Dock in Google Street View"
+            class="vs-sv-thumb-link"
+          >
+            <div class="vs-sv-stage">
+              <div class="vs-sv-camera">
+                <img
+                  src="/assets/suite-9-streetview-bg.webp?v=20261209l"
+                  data-i18n-alt="vs_s9_sv_alt"
+                  alt="Price Point Outlet Suite 9 warehouse facility and covered loading dock at 7521 Richmond Rd in Williamsburg, VA"
+                  width="960"
+                  height="540"
+                  loading="lazy"
+                  decoding="async"
+                  class="vs-sv-bg-img"
+                />
+                <div id="vsSuite9MascotMount" class="vs-sv-sky-overlay" aria-hidden="true"></div>
+              </div>
+              <span class="vs-sv-badge vs-sv-badge--left">
+                <span class="vs-sv-live-dot" aria-hidden="true"></span>
+                <span data-i18n="vs_sv_cta">Street View ↗</span>
+              </span>
+            </div>
+          </a>
+        </div>
+      </section>
+
+      <!-- Row 3: Live Traffic Drive-Time & Route Finder (Google Routes v2 + Places Autocomplete) -->
+      <section id="route-finder" class="rounded-[2rem] bg-[#0a2540] text-white p-6 sm:p-9 shadow-xl grid grid-cols-1 lg:grid-cols-12 gap-7 items-center">
+          <div class="lg:col-span-6 space-y-4">
             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15">
               <span class="w-2.5 h-2.5 rounded-full bg-[#00d09c] animate-pulse" aria-hidden="true"></span>
               <span data-i18n="vs_rt_kicker" class="text-[11px] font-extrabold uppercase tracking-wider text-[#ffde59]">
@@ -276,7 +367,7 @@
           </div>
 
           <!-- Live Route Result Readout + 1-Tap Turn-by-Turn App Launchers -->
-          <div id="driveResultCard" aria-live="polite" class="rounded-2xl bg-white text-[#0a2540] p-4 sm:p-5 border-2 border-[#ffde59] shadow-lg space-y-3">
+          <div id="driveResultCard" aria-live="polite" class="lg:col-span-6 rounded-2xl bg-white text-[#0a2540] p-4 sm:p-5 border-2 border-[#ffde59] shadow-lg space-y-3">
             <p id="drivePromptLine" data-i18n="vs_rt_prompt" class="text-xs sm:text-sm font-bold text-[#0a2540]/80 leading-relaxed">
               Enter your starting location above and click Check Time to see your live drive time, miles, and current traffic.
             </p>
@@ -347,7 +438,6 @@
               </div>
             </div>
           </div>
-        </div>
       </section>
 
       <!-- Section 2: Feature #2 — Interactive Google Map + Historic Candle Factory Campus Guide (Suite E vs. Suite 9) -->
@@ -403,7 +493,7 @@
           </div>
 
           <!-- Suite E vs. Suite 9 Campus Entrance Cards -->
-          <div class="lg:col-span-5 xl:col-span-4 flex flex-col justify-between gap-4">
+          <div class="lg:col-span-5 xl:col-span-4 flex flex-col gap-4">
             <!-- Suite E Shopper Card -->
             <button
               type="button"
@@ -464,21 +554,6 @@
                 >
                   <span data-i18n="vs_camp_9_dock_link">Open Dock Pin in Google Maps ↗</span>
                 </a>
-              </div>
-            </div>
-
-            <!-- Local Highway Landmark Box -->
-            <div class="p-4 rounded-2xl bg-[#ffde59]/30 border border-[#0a2540]/20 flex items-start gap-3">
-              <span class="w-8 h-8 rounded-xl bg-[#0a2540] text-[#ffde59] flex items-center justify-center shrink-0 mt-0.5" aria-hidden="true">
-                <i data-lucide="milestone" class="w-4 h-4"></i>
-              </span>
-              <div class="space-y-0.5">
-                <p data-i18n="vs_camp_tip_h" class="text-xs font-extrabold uppercase tracking-wider text-[#0a2540]">
-                  Local Highway Landmark
-                </p>
-                <p data-i18n="vs_camp_tip_p" class="text-xs text-[#0a2540]/85 leading-relaxed">
-                  Located on US-60 (Richmond Rd) in Norge, minutes from I-64 Exit 231A (Norge / Croaker) and Exit 234 (Lightfoot).
-                </p>
               </div>
             </div>
           </div>
@@ -666,7 +741,7 @@
       <p>Price Point Outlet (DP Productions Inc.) · 7521-E Richmond Rd, Williamsburg, VA 23188 · (757) 504-4436 · Thu–Sat 10a–6p, Sun 10a–5p</p>
     </footer>
   </div>
-  <script src="/assets/site.js?v=20261208g" defer></script>
-  <script src="/assets/visit-map-tools.js?v=20261208g" defer></script>
+  <script src="/assets/site.js?v=20261210a" defer></script>
+  <script src="/assets/visit-map-tools.js?v=20261210a" defer></script>
 </body>
 </html>

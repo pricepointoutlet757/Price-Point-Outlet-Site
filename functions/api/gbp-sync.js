@@ -65,6 +65,215 @@ function format12h(minutes, lang) {
   return lang === 'short' ? `${h12}${m > 0 ? ':' + pad2(m) : ''}${suffix === 'AM' ? 'a' : 'p'}` : `${h12}${minPart} ${suffix}`;
 }
 
+function format24h(minutes) {
+  const clamped = Math.max(0, Math.min(1440, minutes));
+  if (clamped === 1440) return '23:59';
+  const h24 = Math.floor(clamped / 60) % 24;
+  const m = clamped % 60;
+  return `${pad2(h24)}:${pad2(m)}`;
+}
+
+const WEEKDAYS_ORDER = [
+  { id: 'MONDAY', schema: 'Monday', enShort: 'Mon', enFull: 'Monday', esShort: 'Lun', esFull: 'lunes' },
+  { id: 'TUESDAY', schema: 'Tuesday', enShort: 'Tue', enFull: 'Tuesday', esShort: 'Mar', esFull: 'martes' },
+  { id: 'WEDNESDAY', schema: 'Wednesday', enShort: 'Wed', enFull: 'Wednesday', esShort: 'Mié', esFull: 'miércoles' },
+  { id: 'THURSDAY', schema: 'Thursday', enShort: 'Thu', enFull: 'Thursday', esShort: 'Jue', esFull: 'jueves' },
+  { id: 'FRIDAY', schema: 'Friday', enShort: 'Fri', enFull: 'Friday', esShort: 'Vie', esFull: 'viernes' },
+  { id: 'SATURDAY', schema: 'Saturday', enShort: 'Sat', enFull: 'Saturday', esShort: 'Sáb', esFull: 'sábado' },
+  { id: 'SUNDAY', schema: 'Sunday', enShort: 'Sun', enFull: 'Sunday', esShort: 'Dom', esFull: 'domingo' }
+];
+
+function groupConsecutiveDays(dayItems) {
+  const runs = [];
+  for (const item of dayItems) {
+    const prev = runs[runs.length - 1];
+    if (prev && item.idx === prev[prev.length - 1].idx + 1) {
+      prev.push(item);
+    } else {
+      runs.push([item]);
+    }
+  }
+  return runs;
+}
+
+function formatDayRuns(runs, field, rangeSep, listSep) {
+  return runs
+    .map((r) => (r.length === 1 ? r[0][field] : `${r[0][field]}${rangeSep}${r[r.length - 1][field]}`))
+    .join(listSep);
+}
+
+function formatEsDayProseRun(run) {
+  if (run.length === 1) {
+    const d = run[0].esFull;
+    return d === 'sábado' || d === 'domingo' ? `los ${d}s` : `los ${d}`;
+  }
+  return `de ${run[0].esFull} a ${run[run.length - 1].esFull}`;
+}
+
+function joinNaturalList(items, conj) {
+  if (items.length <= 1) return items[0] || '';
+  if (items.length === 2) return `${items[0]} ${conj} ${items[1]}`;
+  return `${items.slice(0, -1).join(', ')}, ${conj} ${items[items.length - 1]}`;
+}
+
+function buildLiveSchedule(regularPeriods) {
+  if (!Array.isArray(regularPeriods) || regularPeriods.length === 0) return null;
+
+  const normalizedPeriods = [];
+  const dayBuckets = WEEKDAYS_ORDER.map((meta, idx) => {
+    const matching = regularPeriods
+      .filter((p) => String(p.openDay || '').toUpperCase() === meta.id)
+      .map((p) => {
+        const openMin = timeObjToMinutes(p.openTime, false);
+        const closeMin = timeObjToMinutes(p.closeTime, true);
+        return { openMin, closeMin };
+      })
+      .sort((a, b) => a.openMin - b.openMin);
+
+    matching.forEach((m) => {
+      normalizedPeriods.push({ day: meta.id, openMin: m.openMin, closeMin: m.closeMin });
+    });
+
+    if (matching.length === 0) {
+      return { ...meta, idx, isOpen: false, sig: 'CLOSED', fullTime: '', shortTime: '', proseTimeEn: '', proseTimeEs: '', shifts: [] };
+    }
+
+    const fullTime = matching.map((m) => `${format12h(m.openMin)} – ${format12h(m.closeMin)}`).join(', ');
+    const shortTime = matching.map((m) => `${format12h(m.openMin, 'short')} – ${format12h(m.closeMin, 'short')}`).join(', ');
+    const proseTimeEn = matching.map((m) => `from ${format12h(m.openMin)} to ${format12h(m.closeMin)}`).join(' and ');
+    const proseTimeEs = matching.map((m) => `de ${format12h(m.openMin)} a ${format12h(m.closeMin)}`).join(' y ');
+
+    return {
+      ...meta,
+      idx,
+      isOpen: true,
+      sig: fullTime,
+      fullTime,
+      shortTime,
+      proseTimeEn,
+      proseTimeEs,
+      shifts: matching
+    };
+  });
+
+  const openDays = dayBuckets.filter((d) => d.isOpen);
+  const closedDays = dayBuckets.filter((d) => !d.isOpen);
+  if (openDays.length === 0) return null;
+
+  // Group consecutive open days that share identical operating hours
+  const hourGroups = [];
+  for (const d of openDays) {
+    const prev = hourGroups[hourGroups.length - 1];
+    if (prev && prev.sig === d.sig && d.idx === prev.days[prev.days.length - 1].idx + 1) {
+      prev.days.push(d);
+    } else {
+      hourGroups.push({ sig: d.sig, days: [d] });
+    }
+  }
+
+  const enSuiteELines = [];
+  const esSuiteELines = [];
+  const enHeaderParts = [];
+  const esHeaderParts = [];
+  const enFooterParts = [];
+  const esFooterParts = [];
+  const enProseParts = [];
+  const esProseParts = [];
+  const schemaSpecs = [];
+
+  for (const g of hourGroups) {
+    const first = g.days[0];
+    const last = g.days[g.days.length - 1];
+    const single = g.days.length === 1;
+
+    const enDaySpaced = single ? first.enShort : `${first.enShort} – ${last.enShort}`;
+    const esDaySpaced = single ? first.esShort : `${first.esShort} – ${last.esShort}`;
+    const enDayTight = single ? first.enShort : `${first.enShort}–${last.enShort}`;
+    const esDayTight = single ? first.esShort : `${first.esShort}–${last.esShort}`;
+    const enDayFull = single ? first.enFull : `${first.enFull}–${last.enFull}`;
+    const esDayProse = formatEsDayProseRun(g.days);
+
+    enSuiteELines.push(`${enDaySpaced}: ${first.fullTime}`);
+    esSuiteELines.push(`${esDaySpaced}: ${first.fullTime}`);
+    enHeaderParts.push(`${enDayTight} ${first.shortTime}`);
+    esHeaderParts.push(`${esDayTight} ${first.shortTime}`);
+    enFooterParts.push(`${enDayTight}: ${first.fullTime}`);
+    esFooterParts.push(`${esDayTight}: ${first.fullTime}`);
+    enProseParts.push(`${enDayFull} ${first.proseTimeEn}`);
+    esProseParts.push(`${esDayProse} ${first.proseTimeEs}`);
+
+    for (const sh of first.shifts) {
+      schemaSpecs.push({
+        '@type': 'OpeningHoursSpecification',
+        dayOfWeek: g.days.map((x) => x.schema),
+        opens: format24h(sh.openMin),
+        closes: format24h(sh.closeMin)
+      });
+    }
+  }
+
+  const openRuns = groupConsecutiveDays(openDays);
+  const closedRuns = groupConsecutiveDays(closedDays);
+
+  const enOpenSpanTight = formatDayRuns(openRuns, 'enShort', '–', ', ');
+  const esOpenSpanTight = formatDayRuns(openRuns, 'esShort', '–', ', ');
+
+  const hasClosed = closedDays.length > 0;
+  const enClosedSpaced = hasClosed ? formatDayRuns(closedRuns, 'enShort', ' – ', ', ') : '';
+  const esClosedSpaced = hasClosed ? formatDayRuns(closedRuns, 'esShort', ' – ', ', ') : '';
+  const enClosedTight = hasClosed ? formatDayRuns(closedRuns, 'enShort', '–', ', ') : '';
+  const esClosedTight = hasClosed ? formatDayRuns(closedRuns, 'esShort', '–', ', ') : '';
+  const enClosedFull = hasClosed ? formatDayRuns(closedRuns, 'enFull', '–', ', ') : '';
+  const esClosedProse = hasClosed ? joinNaturalList(closedRuns.map(formatEsDayProseRun), 'y') : '';
+
+  const enOpenProse = joinNaturalList(enProseParts, 'and');
+  const esOpenProse = joinNaturalList(esProseParts, 'y');
+
+  return {
+    openWeekdays: openDays.map((d) => d.id),
+    periods: normalizedPeriods,
+    schemaSpecs,
+    en: {
+      headerLine: enHeaderParts.join(' · '),
+      intakeBadge: hasClosed ? `Closed ${enClosedTight} · Suite E Hours` : 'Suite E Store Hours',
+      suiteELines: enSuiteELines,
+      suite9Line: hasClosed ? `${enClosedSpaced}: Closed to Public` : 'Closed to Public · By Appointment',
+      phoneLabel: `Storefront Phone (${enOpenSpanTight})`,
+      footerHours: enFooterParts.join(' · '),
+      footerClosed: hasClosed
+        ? `${enClosedTight}: Closed (Suite 9 warehouse receiving)`
+        : 'Suite 9 Warehouse: Receiving & testing by appointment',
+      faqQ4: hasClosed
+        ? `When are you open, and why are you closed ${enClosedFull}?`
+        : 'What are your Suite E storefront hours?',
+      faqA4: hasClosed
+        ? `Our Suite E storefront is open ${enOpenProse}. We close ${enClosedFull} to receive commercial truckloads in Suite 9, test appliances and electronics, and reset our showroom shelves and discount bins.`
+        : `Our Suite E storefront is open ${enOpenProse}, while our Suite 9 warehouse receives commercial truckloads, tests appliances and electronics, and restocks our showroom shelves and discount bins.`,
+      jobsR1Dept: `Suite E Storefront · ${enOpenSpanTight} Shifts`,
+      jobsR2Dept: hasClosed ? `Suite 9 Warehouse · ${enClosedTight} Intake` : 'Suite 9 Warehouse · Freight Intake'
+    },
+    es: {
+      headerLine: esHeaderParts.join(' · '),
+      intakeBadge: hasClosed ? `Cerrado ${esClosedTight} · Horario Suite E` : 'Horario Tienda Suite E',
+      suiteELines: esSuiteELines,
+      suite9Line: hasClosed ? `${esClosedSpaced}: Cerrado al Público` : 'Cerrado al Público · Con Cita',
+      phoneLabel: `Teléfono de Tienda (${esOpenSpanTight})`,
+      footerHours: esFooterParts.join(' · '),
+      footerClosed: hasClosed
+        ? `${esClosedTight}: Cerrado al público (Recepción en almacén Suite 9)`
+        : 'Almacén Suite 9: Recepción y pruebas con cita',
+      faqQ4: hasClosed
+        ? `¿Cuál es su horario y por qué cierran ${esClosedProse}?`
+        : '¿Cuál es el horario de la tienda Suite E?',
+      faqA4: hasClosed
+        ? `Abrimos en Suite E ${esOpenProse}. Cerramos ${esClosedProse} para recibir camiones en nuestro almacén Suite 9, probar artículos y renovar los estantes y contenedores.`
+        : `Abrimos en Suite E ${esOpenProse}, mientras nuestro almacén Suite 9 recibe camiones comerciales, prueba artículos y renueva los estantes y contenedores.`,
+      jobsR1Dept: `Tienda Suite E · Turnos ${esOpenSpanTight}`,
+      jobsR2Dept: hasClosed ? `Almacén Suite 9 · Recepción ${esClosedTight}` : 'Almacén Suite 9 · Recepción de Carga'
+    }
+  };
+}
+
 function getEasternClockNow() {
   const now = new Date();
   const parts = new Intl.DateTimeFormat('en-US', {
@@ -242,6 +451,8 @@ async function fetchLocationHoursAndStatus(shortLocationPath, accessToken) {
       }
     }
 
+    const liveSchedule = buildLiveSchedule(regularPeriods);
+
     return {
       ok: true,
       apiEnabled: true,
@@ -255,7 +466,9 @@ async function fetchLocationHoursAndStatus(shortLocationPath, accessToken) {
       isHolidayClosedToday,
       todayHoursText,
       todayShortHoursText,
+      todaySpecialPeriods,
       regularPeriodsCount: regularPeriods.length,
+      schedule: liveSchedule,
       upcomingSpecial: upcomingSpecial.slice(0, 6),
       mapsUri: json.metadata?.mapsUri || null,
       newReviewUri: json.metadata?.newReviewUri || null,
@@ -646,7 +859,7 @@ export async function onRequestGet(context) {
   }
 
   const cache = caches.default;
-  const canonicalCacheUrl = `${reqUrl.origin}/api/gbp-sync?v=4`;
+  const canonicalCacheUrl = `${reqUrl.origin}/api/gbp-sync?v=6`;
   const cacheKey = new Request(canonicalCacheUrl, { method: 'GET' });
 
   if (!wantDiagnostics) {

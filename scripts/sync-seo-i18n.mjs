@@ -9,7 +9,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 
 const ROOT = process.cwd();
-const ASSET_VER = process.env.PPO_ASSET_VER || '20261208g';
+const ASSET_VER = process.env.PPO_ASSET_VER || '20261210a';
 
 const EN_OG_ALT = 'Price Point Outlet — Name-Brand Outlet and Treasure-Hunt Bins in Williamsburg, VA';
 const ES_OG_ALT = 'Price Point Outlet — Outlet de Grandes Marcas y Contenedores del Tesoro en Williamsburg, VA';
@@ -25,7 +25,7 @@ const PAGES = [
   {
     file: 'index.html',
     enPath: '/',
-    esPath: '/es',
+    esPath: '/es/',
     priority: '1.0',
     freq: 'daily',
     esCrumb: 'Ofertas Destacadas',
@@ -167,9 +167,9 @@ const PAGE_NODE_TYPES = new Set(['WebPage', 'AboutPage', 'ContactPage', 'Profile
 const ES_STATIC_HEADER = `    <div id="siteHeader">
       <header class="bg-white border-b border-[#0a2540]/15 px-4 py-3">
         <nav aria-label="Primary" class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3 text-xs font-bold text-[#0a2540]">
-          <a href="/es">Price Point Outlet · 7521-E Richmond Rd, Williamsburg, VA</a>
+          <a href="/es/">Price Point Outlet · 7521-E Richmond Rd, Williamsburg, VA</a>
           <div class="flex flex-wrap gap-3">
-            <a href="/es">Ofertas Destacadas</a>
+            <a href="/es/">Ofertas Destacadas</a>
             <a href="/es/how-we-do-it">Así Lo Hacemos</a>
             <a href="/es/reviews">Reseñas</a>
             <a href="/es/community">Misión Solidaria</a>
@@ -298,7 +298,7 @@ for (const p of PAGES) {
       } else if (node['@type'] === 'BreadcrumbList' && Array.isArray(node.itemListElement)) {
         if (node.itemListElement[0]) {
           node.itemListElement[0].name = 'Ofertas Destacadas';
-          node.itemListElement[0].item = 'https://pricepointoutlet.us/es';
+          node.itemListElement[0].item = 'https://pricepointoutlet.us/es/';
         }
         if (node.itemListElement[1]) {
           node.itemListElement[1].name = p.esCrumb;
@@ -352,7 +352,7 @@ for (const p of PAGES) {
 
   if (p.file === 'how-we-do-it.html') {
     esHtml = esHtml
-      .replace('href="/" data-i18n="how_cta"', 'href="/es" data-i18n="how_cta"')
+      .replace('href="/" data-i18n="how_cta"', 'href="/es/" data-i18n="how_cta"')
       .replace('href="/visit#send-message" data-i18n="faq_ask_cta"', 'href="/es/visit#send-message" data-i18n="faq_ask_cta"');
   }
 
@@ -368,6 +368,12 @@ for (const p of PAGES) {
   );
   esHtml = esHtml.replace(/data-i18n-placeholder="([^"]+)"([^>]*?)placeholder="[^"]*"/gi, (full, key, mid) => {
     return ES[key] ? `data-i18n-placeholder="${key}"${mid}placeholder="${escHtml(ES[key])}"` : full;
+  });
+  esHtml = esHtml.replace(/data-i18n-title="([^"]+)"([^>]*?)title="[^"]*"/gi, (full, key, mid) => {
+    return ES[key] ? `data-i18n-title="${key}"${mid}title="${escHtml(ES[key])}"` : full;
+  });
+  esHtml = esHtml.replace(/data-i18n-alt="([^"]+)"([^>]*?)alt="[^"]*"/gi, (full, key, mid) => {
+    return ES[key] ? `data-i18n-alt="${key}"${mid}alt="${escHtml(ES[key])}"` : full;
   });
 
   const esFilePath = path.join(ROOT, 'es', p.file);
