@@ -376,11 +376,8 @@
       rv_verified_pill_lbl: 'Verified Google & Facebook Ratings',
 
       // Wholesale Pallet Resales Page
-      wp_kicker: 'Suite 9 Warehouse · Williamsburg, VA · NAICS 423990',
       wp_h1: 'Wholesale Liquidation Pallets & Bulk Reseller Lots in Coastal Virginia',
       wp_sub: 'Skip $350–$600 LTL freight bills and sight-unseen out-of-state brokers. Source big-box overstock pallets, Gaylord mystery boxes, and high-margin reseller lots straight from our covered Suite 9 loading dock at 7521-E Richmond Rd—minutes off I-64 between Richmond and Hampton Roads.',
-      wp_cta_inquire: 'Check Current Pallet Availability ↓',
-      wp_cta_call: 'Call (757) 504-4436',
       wp_v1_tag: 'Online & Live Sellers',
       wp_v1_h: 'eBay, Whatnot & Marketplace Resellers',
       wp_v1_p: 'High-piece-count general merchandise, consumer electronics, tools, toys, and Amazon mystery lots curated for strong per-item resale margins.',
@@ -789,11 +786,8 @@
       rv_owner_reply_lbl: 'Respuesta de Amanda Fekete, Propietaria',
       rv_verified_pill_lbl: 'Calificaciones Verificadas en Google y Facebook',
 
-      wp_kicker: 'Almacén Suite 9 · Williamsburg, VA · NAICS 423990',
       wp_h1: 'Paletas de Liquidación al por Mayor y Lotes Para Revendedores en Virginia',
       wp_sub: 'Evite pagar $350 a $600 en fletes LTL a intermediarios fuera del estado. Compre paletas de excedentes de grandes tiendas, cajas Gaylord y lotes de alto margen directamente en nuestro muelle techado Suite 9 en 7521-E Richmond Rd—a minutos de la I-64 entre Richmond y Hampton Roads.',
-      wp_cta_inquire: 'Consultar Disponibilidad de Paletas ↓',
-      wp_cta_call: 'Llamar al (757) 504-4436',
       wp_v1_tag: 'Revendedores en Línea',
       wp_v1_h: 'Vendedores de eBay, Whatnot y Marketplace',
       wp_v1_p: 'Mercancía general de alto conteo de piezas, electrónica, herramientas, juguetes y cajas misteriosas de Amazon con excelente margen unitario.',
