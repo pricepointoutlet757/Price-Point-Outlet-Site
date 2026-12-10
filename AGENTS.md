@@ -16,7 +16,7 @@ Maintain exact legal, operational, and geographic accuracy across all UI copy, s
 | **Trade Name (DBA)** | Price Point Outlet |
 | **Ownership & Governance** | Woman-Owned Virginia Small Business — **Amanda Fekete (Owner & Founder)**. **Strict Site Rule:** Never reference Joe on any public webpage, structured data, or UI copy; all site-facing leadership and founder voice belong solely to Amanda Fekete (first-person, casual-professional, humble). |
 | **Strategic Positioning** | Dual-purpose: (1) B2G / Institutional compliance (Virginia SWaM, commercial lenders, grants, wholesale liquidation contracts) and (2) B2C hybrid retail outlet & discount bins (40–70% below retail every day) |
-| **Physical Footprint** | The Historic Candle Factory, 7521-E Richmond Rd, Williamsburg, VA 23188 (`Suite E` Retail Storefront & `Suite 9` Warehouse) |
+| **Physical Footprint** | The Historic Candle Factory, Williamsburg, VA 23188 — Retail Storefront (`Suite E`): `7521-E Richmond Rd` \| Warehouse & Loading Dock (`Suite 9`): `7521 Richmond Rd, Suite 9` |
 | **Operating Hours** | Thu–Sat: 10:00 AM – 6:00 PM \| Sun: 10:00 AM – 5:00 PM \| Mon–Wed: Closed (Warehouse intake & sourcing) |
 | **Primary NAICS** | `459999` (All Other Miscellaneous Retailers), `423990` (Other Miscellaneous Durable Goods Merchant Wholesalers) |
 | **Production Domain** | `https://pricepointoutlet.us` (Cloudflare Pages project: `price-point-outlet-site`) |

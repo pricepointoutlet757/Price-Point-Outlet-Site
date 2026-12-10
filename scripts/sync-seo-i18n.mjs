@@ -9,7 +9,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 
 const ROOT = process.cwd();
-const ASSET_VER = process.env.PPO_ASSET_VER || '20261210f';
+const ASSET_VER = process.env.PPO_ASSET_VER || '20261210k';
 
 const EN_OG_ALT = 'Price Point Outlet — Name-Brand Outlet and Treasure-Hunt Bins in Williamsburg, VA';
 const ES_OG_ALT = 'Price Point Outlet — Outlet de Grandes Marcas y Contenedores del Tesoro en Williamsburg, VA';
@@ -64,7 +64,7 @@ const PAGES = [
     esCrumb: 'Visítanos y Contacto',
     esTitle: 'Visítanos y Contacto — Horario y Mapa | Williamsburg, VA',
     esDesc:
-      'Visite Price Point Outlet en The Historic Candle Factory, 7521-E Richmond Rd, Williamsburg, VA 23188 (Suite E y muelle Suite 9). Horarios y cómo llegar.'
+      'Visite Price Point Outlet en The Historic Candle Factory: tienda en 7521-E Richmond Rd y almacén en 7521 Richmond Rd, Suite 9, Williamsburg, VA 23188.'
   },
   {
     file: 'reviews.html',

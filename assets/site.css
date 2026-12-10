@@ -992,3 +992,34 @@ body #reviewsGrid > article:hover {
   }
 }
 
+/* 5-Category Symmetric Grid (3-over-2 on Desktop, 2-2-1 on Tablet, 1-col on Mobile) */
+.wp-cats-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+@media (min-width: 640px) {
+  .wp-cats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .wp-cats-grid > :nth-child(5) {
+    grid-column: span 2;
+  }
+}
+
+@media (min-width: 1024px) {
+  .wp-cats-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .wp-cats-grid > :nth-child(-n + 3) {
+    grid-column: span 2;
+  }
+
+  .wp-cats-grid > :nth-child(n + 4) {
+    grid-column: span 3;
+  }
+}
+

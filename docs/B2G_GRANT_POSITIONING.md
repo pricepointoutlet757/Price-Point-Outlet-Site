@@ -16,7 +16,7 @@ This document defines the institutional verification profile and copy standards 
 | **Charitable Retail Partners** | **Habitat for Humanity Peninsula & Greater Williamsburg ReStore** & **CHKD (Children's Hospital of The King's Daughters — Norfolk)** — thousands of donated products supporting nonprofit store inventory | Community Impact / ESG Reviewers, Local Stakeholders |
 | **Municipality / Jurisdiction** | James City County / Greater Williamsburg, Virginia | Economic Development Grants, Local Business Tax/Zoning |
 | **Retail Showroom Address** | The Historic Candle Factory, **7521-E Richmond Rd (Suite E)**, Williamsburg, VA 23188 | Customer Foot Traffic, Google Business Profile, ADA/Retail Audits |
-| **Warehouse & Intake Facility** | The Historic Candle Factory, **7521-E Richmond Rd (Suite 9)**, Williamsburg, VA 23188 | Truckload/Pallet Freight Carriers, Wholesale Liquidation Contracts |
+| **Warehouse & Intake Facility** | The Historic Candle Factory, **7521 Richmond Rd, Suite 9**, Williamsburg, VA 23188 | Truckload/Pallet Freight Carriers, Wholesale Liquidation Contracts |
 | **Public Retail Hours** | Thu–Sat: 10:00 AM – 6:00 PM \| Sun: 10:00 AM – 5:00 PM | Retail Consumers, Storefront Verification |
 | **Warehouse Intake Schedule** | Mon–Wed: Closed to public (Dedicated pallet receiving, testing & pricing) | B2B Liquidation Suppliers, Logistics Dispatch |
 | **Primary NAICS Codes** | `459999` — All Other Miscellaneous Retailers<br>`423990` — Other Miscellaneous Durable Goods Merchant Wholesalers | Virginia eVA / SWaM, SAM.gov (UEI), SBA / Bank NAICS Underwriting |
@@ -29,7 +29,7 @@ This document defines the institutional verification profile and copy standards 
 Ensure every production update to `https://pricepointoutlet.us` maintains these mandatory verification signals:
 
 - [ ] **Exact Entity Match:** Display `DP Productions Inc. DBA Price Point Outlet` verbatim in the Business Profile card and legal footer (avoid ambiguous abbreviations that mismatch Virginia SCC filings).
-- [ ] **Dual-Suite Physical Footprint:** Explicitly distinguish **Suite E (Retail Storefront)** from **Suite 9 (Warehouse & Intake)** at `7521-E Richmond Rd, Williamsburg, VA 23188` to prove commercial warehousing capacity for pallet/truckload contracts.
+- [ ] **Dual-Suite Physical Footprint:** Explicitly distinguish **Suite E (Retail Storefront at `7521-E Richmond Rd`)** from **Suite 9 (Warehouse & Intake at `7521 Richmond Rd, Suite 9`)** in Williamsburg, VA 23188 to prove commercial warehousing capacity for pallet/truckload contracts.
 - [ ] **Named Key Principal:** Credit **Amanda Fekete (Owner & Founder)** solely across all public site copy and structured data (never mention Joe on public web pages).
 - [ ] **Full 7-Day Operational Cadence:** State both retail opening hours (Thu–Sun) and commercial intake operations (Mon–Wed warehouse receiving, inspection, and inventory processing) so underwriters see a 7-day operational enterprise rather than a part-time shop.
 - [ ] **NAICS & Procurement Readiness Block:** Publish NAICS `459999` / `423990`, Virginia Woman-Owned Small Business positioning, and supplier contact details discreetly on `Visit & Partners` and the footer.

@@ -252,7 +252,7 @@ Generated: \`${generatedIso}\` via Google Business Profile API & Meta Graph API 
 | **Legal Entity** | DP Productions Inc. |
 | **Trade Name (DBA)** | Price Point Outlet |
 | **Ownership & Governance** | Woman-Owned Virginia Small Business — Amanda Fekete, Owner & Founder |
-| **Physical Facilities** | The Historic Candle Factory, 7521-E Richmond Rd, Williamsburg, VA 23188 (\`Suite E\` Storefront & \`Suite 9\` Warehouse) |
+| **Physical Facilities** | The Historic Candle Factory, Williamsburg, VA 23188 (\`Suite E\` Storefront: \`7521-E Richmond Rd\` \\| \`Suite 9\` Warehouse: \`7521 Richmond Rd, Suite 9\`) |
 | **Primary NAICS Codes** | \`459999\` (All Other Miscellaneous Retailers) · \`423990\` (Other Miscellaneous Durable Goods Merchant Wholesalers) |
 | **Production Web Presence** | https://pricepointoutlet.us |
 

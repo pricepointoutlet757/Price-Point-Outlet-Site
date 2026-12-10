@@ -776,7 +776,7 @@ async function main() {
       <h2 style="margin:28px 0 10px;font-size:17px;color:#0a2540;">5. Trailing 90-Day Lender / Grant / B2G Snapshot</h2>
       <div style="padding:16px 18px;border-radius:14px;background:#0a2540;color:#ffffff;font-size:13px;line-height:1.6;">
         <div><strong style="color:#ffde59;">Entity:</strong> DP Productions Inc. DBA Price Point Outlet · Woman-Owned VA Small Business (Amanda Fekete, Owner)</div>
-        <div><strong style="color:#ffde59;">Facilities &amp; NAICS:</strong> 7521-E Richmond Rd, Williamsburg, VA 23188 (Suite E Storefront &amp; Suite 9 Warehouse) · NAICS 459999 / 423990</div>
+        <div><strong style="color:#ffde59;">Facilities &amp; NAICS:</strong> 7521-E Richmond Rd (Suite E Storefront) &amp; 7521 Richmond Rd, Suite 9 (Warehouse), Williamsburg, VA 23188 · NAICS 459999 / 423990</div>
         <div><strong style="color:#00d09c;">Verified Customer Rating:</strong> ${combinedWeightedScore} / 5.00 across ${fmtNum(combinedRatingsTotal)} verified Google &amp; Facebook ratings</div>
         <div><strong style="color:#00d09c;">Trailing 90-Day Google Traction:</strong> ${fmtNum(trailing90.impressions)} Impressions · ${fmtNum(trailing90.directions)} Maps Direction Requests · ${fmtNum(trailing90.websiteClicks)} Website Clicks · ${fmtNum(trailing90.callClicks)} Storefront Calls</div>
       </div>
