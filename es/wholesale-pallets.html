@@ -185,8 +185,8 @@
     ]
   }
   </script>
-  <link rel="stylesheet" href="/assets/tailwind.css?v=20261210e" />
-  <link rel="stylesheet" href="/assets/site.css?v=20261210e" />
+  <link rel="stylesheet" href="/assets/tailwind.css?v=20261210f" />
+  <link rel="stylesheet" href="/assets/site.css?v=20261210f" />
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" defer></script>
 </head>
 <body data-page="wholesale" class="min-h-screen flex flex-col justify-between antialiased selection:bg-[#ffde59] selection:text-[#0a2540]">
@@ -216,24 +216,64 @@
         <p data-i18n="wp_sub" class="text-white/85 text-sm sm:text-lg max-w-3xl leading-relaxed">Evite pagar cientos de dólares en fletes LTL a intermediarios fuera del estado. Compre paletas de excedentes de grandes tiendas, cajas Gaylord y lotes de alto margen directamente en nuestro muelle techado Suite 9 en 7521-E Richmond Rd—a minutos de la I-64 entre Richmond y Hampton Roads.</p>
       </section>
 
-      <!-- Row 2: 3-Column Reseller Value Pillars -->
-      <section class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <article class="rounded-3xl bg-white border-2 border-[#0a2540] p-6 sm:p-8 shadow-md space-y-3">
-          <span data-i18n="wp_v1_tag" class="inline-block px-3 py-1 rounded-full bg-[#ff1fa9]/15 text-[#0a2540] text-xs font-extrabold uppercase">Revendedores en Línea</span>
-          <h2 data-i18n="wp_v1_h" class="font-display text-xl text-[#0a2540]">Vendedores de eBay, Whatnot y Marketplace</h2>
-          <p data-i18n="wp_v1_p" class="text-xs sm:text-sm text-[#0a2540]/80 leading-relaxed">Mercancía general de alto conteo de piezas, electrónica, herramientas, juguetes y cajas misteriosas de Amazon con excelente margen unitario.</p>
+      <!-- Row 2: 2-Column Refactored Reseller Channel Cards -->
+      <section aria-label="Wholesale Buyer Channels" class="wp-pillars-grid">
+        <article class="wp-pillar-card wp-pillar-card--online rounded-[2rem] border-2 border-[#0a2540] p-6 sm:p-8 shadow-md">
+          <header class="space-y-3">
+            <div class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-xl bg-[#ff1fa9]/15 border border-[#0a2540]/15 text-[#0a2540] inline-flex items-center justify-center shrink-0" aria-hidden="true">
+                <i data-lucide="smartphone" class="w-4 h-4 text-[#ff1fa9]"></i>
+              </span>
+              <span data-i18n="wp_v1_tag" class="inline-block px-3 py-1 rounded-full bg-[#ff1fa9]/15 text-[#0a2540] text-xs font-extrabold uppercase tracking-wider">Revendedores en Línea</span>
+            </div>
+            <h2 data-i18n="wp_v1_h" class="font-display text-xl sm:text-2xl text-[#0a2540]">Vendedores de eBay, Whatnot y Marketplace</h2>
+          </header>
+          <div class="space-y-4">
+            <p data-i18n="wp_v1_p" class="text-xs sm:text-sm text-[#0a2540]/85 leading-relaxed">Mercancía general de alto conteo de piezas, electrónica, herramientas, juguetes y cajas misteriosas de Amazon con excelente margen unitario.</p>
+            <ul class="space-y-2 text-xs sm:text-sm text-[#0a2540] font-semibold border-t border-[#0a2540]/15 pt-3.5">
+              <li class="flex items-start gap-2.5">
+                <i data-lucide="check-circle-2" class="w-4 h-4 text-[#ff1fa9] shrink-0 mt-0.5" aria-hidden="true"></i>
+                <span data-i18n="wp_v1_b1">Ideal para subastas en vivo, publicaciones por artículo y ventas locales en Marketplace.</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <i data-lucide="check-circle-2" class="w-4 h-4 text-[#ff1fa9] shrink-0 mt-0.5" aria-hidden="true"></i>
+                <span data-i18n="wp_v1_b2">Opciones por paleta individual o caja Gaylord para crecer a su propio ritmo.</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <i data-lucide="check-circle-2" class="w-4 h-4 text-[#ff1fa9] shrink-0 mt-0.5" aria-hidden="true"></i>
+                <span data-i18n="wp_v1_b3">Marcas nacionales reconocidas con alta demanda de búsqueda en línea.</span>
+              </li>
+            </ul>
+          </div>
         </article>
 
-        <article class="rounded-3xl bg-white border-2 border-[#0a2540] p-6 sm:p-8 shadow-md space-y-3">
-          <span data-i18n="wp_v2_tag" class="inline-block px-3 py-1 rounded-full bg-[#00d09c]/20 text-[#0a2540] text-xs font-extrabold uppercase">Tiendas y Mercados</span>
-          <h2 data-i18n="wp_v2_h" class="font-display text-xl text-[#0a2540]">Tiendas de Descuento, Puestos y Pulgas</h2>
-          <p data-i18n="wp_v2_p" class="text-xs sm:text-sm text-[#0a2540]/80 leading-relaxed">Artículos del hogar, cocina, pequeños electrodomésticos, ropa de cama y temporada disponibles por paleta individual o por lote—sin mínimo de camión completo.</p>
-        </article>
-
-        <article class="rounded-3xl bg-white border-2 border-[#0a2540] p-6 sm:p-8 shadow-md space-y-3">
-          <span data-i18n="wp_v3_tag" class="inline-block px-3 py-1 rounded-full bg-[#ffde59] text-[#0a2540] text-xs font-extrabold uppercase">Cero Costo de Flete LTL</span>
-          <h2 data-i18n="wp_v3_h" class="font-display text-xl text-[#0a2540]">Retiro en Muelle Techado Suite 9 Junto a I-64</h2>
-          <p data-i18n="wp_v3_p" class="text-xs sm:text-sm text-[#0a2540]/80 leading-relaxed">Programe su retiro local en nuestro muelle techado Suite 9 en Norge / Williamsburg—accesible para camionetas pickup, vans de carga, remolques y camiones.</p>
+        <article class="wp-pillar-card wp-pillar-card--retail rounded-[2rem] border-2 border-[#0a2540] p-6 sm:p-8 shadow-md">
+          <header class="space-y-3">
+            <div class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-xl bg-[#00d09c]/20 border border-[#00d09c] text-[#0a2540] inline-flex items-center justify-center shrink-0" aria-hidden="true">
+                <i data-lucide="store" class="w-4 h-4 text-[#0a2540]"></i>
+              </span>
+              <span data-i18n="wp_v2_tag" class="inline-block px-3 py-1 rounded-full bg-[#00d09c]/20 border border-[#00d09c] text-[#0a2540] text-xs font-extrabold uppercase tracking-wider">Tiendas y Mercados</span>
+            </div>
+            <h2 data-i18n="wp_v2_h" class="font-display text-xl sm:text-2xl text-[#0a2540]">Tiendas de Descuento, Puestos y Pulgas</h2>
+          </header>
+          <div class="space-y-4">
+            <p data-i18n="wp_v2_p" class="text-xs sm:text-sm text-[#0a2540]/85 leading-relaxed">Artículos del hogar, cocina, pequeños electrodomésticos, ropa de cama y temporada disponibles por paleta individual o por lote—sin mínimo de camión completo.</p>
+            <ul class="space-y-2 text-xs sm:text-sm text-[#0a2540] font-semibold border-t border-[#0a2540]/15 pt-3.5">
+              <li class="flex items-start gap-2.5">
+                <i data-lucide="check-circle-2" class="w-4 h-4 text-[#00d09c] shrink-0 mt-0.5" aria-hidden="true"></i>
+                <span data-i18n="wp_v2_b1">Diseñado para resurtido semanal de bins, tiendas de descuento y puestos de mercado.</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <i data-lucide="check-circle-2" class="w-4 h-4 text-[#00d09c] shrink-0 mt-0.5" aria-hidden="true"></i>
+                <span data-i18n="wp_v2_b2">Combine varias categorías en un mismo retiro sin mínimos de tráiler completo.</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <i data-lucide="check-circle-2" class="w-4 h-4 text-[#00d09c] shrink-0 mt-0.5" aria-hidden="true"></i>
+                <span data-i18n="wp_v2_b3">Rotación semanal constante de camiones para mantener inventario fresco cada semana.</span>
+              </li>
+            </ul>
+          </div>
         </article>
       </section>
 
@@ -517,7 +557,7 @@
       <p>Price Point Outlet (DP Productions Inc.) · 7521-E Richmond Rd, Williamsburg, VA 23188 · (757) 504-4436 · Jue–Sáb 10a–6p, Dom 10a–5p</p>
     </footer>
   </div>
-  <script src="/assets/site.js?v=20261210e" defer></script>
-  <script src="/assets/visit-map-tools.js?v=20261210e" defer></script>
+  <script src="/assets/site.js?v=20261210f" defer></script>
+  <script src="/assets/visit-map-tools.js?v=20261210f" defer></script>
 </body>
 </html>

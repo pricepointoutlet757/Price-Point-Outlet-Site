@@ -939,3 +939,56 @@ body #reviewsGrid > article:hover {
   }
 }
 
+/* ==========================================================================
+   Wholesale Pallets — 2-Column Side-by-Side Reseller Channel Cards (Subgrid)
+   ========================================================================== */
+.wp-pillars-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.75rem;
+}
+
+.wp-pillar-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1rem;
+  background-color: #ffffff;
+}
+
+.wp-pillar-card--online {
+  background-color: #ffffff;
+  background-image: linear-gradient(180deg, #fff0f9 0%, #ffffff 46%);
+}
+
+.wp-pillar-card--retail {
+  background-color: #ffffff;
+  background-image: linear-gradient(180deg, #e1fbf2 0%, #ffffff 46%);
+}
+
+@media (min-width: 768px) {
+  .wp-pillars-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto auto;
+  }
+
+  .wp-pillar-card {
+    grid-row: span 2;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    grid-template-rows: subgrid;
+    row-gap: 1rem;
+  }
+
+  .wp-pillar-card > header {
+    width: 100%;
+    align-self: start;
+  }
+
+  .wp-pillar-card > div {
+    width: 100%;
+    align-self: start;
+  }
+}
+
