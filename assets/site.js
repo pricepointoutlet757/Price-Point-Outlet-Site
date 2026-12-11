@@ -870,8 +870,24 @@
   const activePage = document.body.getAttribute('data-page') || 'showroom';
   let filter = 'all';
   let sortBy = 'newest';
+  const FB_CACHE_KEY = 'ppo_fb_feed_v1';
   let posts = [];
   let feedLoaded = false;
+  let feedState = 'loading';
+  let feedTimerStarted = false;
+  let lastFeedStatusMsg = '';
+  let feedStatusTimer = null;
+  try {
+    const cachedFb = sessionStorage.getItem(FB_CACHE_KEY);
+    if (cachedFb) {
+      const parsedFb = JSON.parse(cachedFb);
+      if (parsedFb && Array.isArray(parsedFb.posts) && parsedFb.posts.length) {
+        posts = parsedFb.posts;
+        feedLoaded = true;
+        feedState = 'live';
+      }
+    }
+  } catch (_) {}
 
   const FB_REVIEWS_URL = 'https://www.facebook.com/profile.php?id=61581888696342&sk=reviews';
   const FALLBACK_REVIEWS = [
@@ -949,7 +965,7 @@
       price: '',
       priceNum: null,
       isSold: false,
-      images: [{ src: '/assets/showcase-1.jpg' }],
+      images: [{ src: '/assets/categories/kitchen.webp' }],
       url: FB_PAGE_URL,
       time: null
     },
@@ -959,7 +975,7 @@
       price: '',
       priceNum: null,
       isSold: false,
-      images: [{ src: '/assets/showcase-2.jpg' }],
+      images: [{ src: '/assets/categories/electronics.webp' }],
       url: FB_PAGE_URL,
       time: null
     },
@@ -969,7 +985,7 @@
       price: '',
       priceNum: null,
       isSold: false,
-      images: [{ src: '/assets/showcase-3.jpg' }],
+      images: [{ src: '/assets/categories/tools.webp' }],
       url: FB_PAGE_URL,
       time: null
     },
@@ -979,7 +995,7 @@
       price: '',
       priceNum: null,
       isSold: false,
-      images: [{ src: '/assets/showcase-4.jpg' }],
+      images: [{ src: '/assets/categories/baby.webp' }],
       url: FB_PAGE_URL,
       time: null
     }
@@ -1313,6 +1329,7 @@
   }
 
   function getFilteredPosts() {
+    if (feedState === 'loading') return [];
     const source = feedLoaded ? posts : FALLBACK_POSTS;
     let list = [...source];
     if (filter === 'under40') list = list.filter((p) => !p.isSold && p.priceNum !== null && p.priceNum < 40);
@@ -1320,6 +1337,27 @@
     if (sortBy === 'low') list.sort((a, b) => (a.priceNum ?? 999999) - (b.priceNum ?? 999999));
     if (sortBy === 'high') list.sort((a, b) => (b.priceNum ?? -1) - (a.priceNum ?? -1));
     return list;
+  }
+
+  function announceFeedLoading(message) {
+    const statusEl = document.getElementById('showroomFeedStatus');
+    if (!statusEl) return;
+    if (feedStatusTimer) clearTimeout(feedStatusTimer);
+    feedStatusTimer = setTimeout(() => {
+      let nextMsg = String(message || '');
+      if (nextMsg && nextMsg === lastFeedStatusMsg) nextMsg += '\u00A0';
+      lastFeedStatusMsg = nextMsg;
+      statusEl.textContent = nextMsg;
+    }, 80);
+  }
+
+  function clearFeedLoadingStatus() {
+    if (feedStatusTimer) {
+      clearTimeout(feedStatusTimer);
+      feedStatusTimer = null;
+    }
+    const statusEl = document.getElementById('showroomFeedStatus');
+    if (statusEl) statusEl.textContent = '';
   }
 
   function renderHeroDepartments() {
@@ -1352,12 +1390,15 @@
     const grid = document.getElementById('showroomGrid');
     if (!toolbar || !grid) return;
 
-    const source = feedLoaded ? posts : FALLBACK_POSTS;
-    const counts = {
-      all: source.length,
-      under40: source.filter((p) => !p.isSold && p.priceNum !== null && p.priceNum < 40).length,
-      over40: source.filter((p) => !p.isSold && p.priceNum !== null && p.priceNum >= 40).length
-    };
+    const isLoading = feedState === 'loading';
+    const source = isLoading ? [] : feedLoaded ? posts : FALLBACK_POSTS;
+    const counts = isLoading
+      ? { all: null, under40: null, over40: null }
+      : {
+          all: source.length,
+          under40: source.filter((p) => !p.isSold && p.priceNum !== null && p.priceNum < 40).length,
+          over40: source.filter((p) => !p.isSold && p.priceNum !== null && p.priceNum >= 40).length
+        };
 
     const chips = [
       ['all', t('flt_all'), counts.all],
@@ -1365,19 +1406,53 @@
       ['over40', t('flt_o40'), counts.over40]
     ].map(([id, label, c]) => {
       const on = filter === id;
-      return `<button type="button" data-filter="${id}" class="min-h-[44px] px-4 py-2 rounded-full text-xs sm:text-sm font-extrabold transition-all ${on ? 'bg-[#0a2540] text-[#ffde59] shadow-sm' : 'bg-white text-[#0a2540] border border-[#0a2540]/15 hover:border-[#ff1fa9]'}">${esc(label)} <span class="opacity-70 ml-0.5">${c}</span></button>`;
+      const countBadge = c === null ? '' : ` <span class="opacity-70 ml-0.5">${c}</span>`;
+      return `<button type="button" data-filter="${id}" ${isLoading ? 'disabled' : ''} class="min-h-[44px] px-4 py-2 rounded-full text-xs sm:text-sm font-extrabold transition-all ${on ? 'bg-[#0a2540] text-[#ffde59] shadow-sm' : 'bg-white text-[#0a2540] border border-[#0a2540]/15 hover:border-[#ff1fa9]'}">${esc(label)}${countBadge}</button>`;
     }).join('');
 
     toolbar.innerHTML = `
       <div class="flex flex-wrap items-center gap-2">${chips}</div>
       <div class="flex items-center">
-        <select id="floorSortSelect" aria-label="Sort floor items" class="min-h-[44px] px-4 py-1.5 rounded-full bg-white border border-[#0a2540]/15 text-xs sm:text-sm font-extrabold text-[#0a2540]">
+        <select id="floorSortSelect" aria-label="Sort floor items" ${isLoading ? 'disabled' : ''} class="min-h-[44px] px-4 py-1.5 rounded-full bg-white border border-[#0a2540]/15 text-xs sm:text-sm font-extrabold text-[#0a2540]">
           <option value="newest" ${sortBy === 'newest' ? 'selected' : ''}>${esc(t('srt_new'))}</option>
           <option value="low" ${sortBy === 'low' ? 'selected' : ''}>${esc(t('srt_low'))}</option>
           <option value="high" ${sortBy === 'high' ? 'selected' : ''}>${esc(t('srt_high'))}</option>
         </select>
       </div>
     `;
+
+    if (isLoading) {
+      grid.classList.add('ppo-skeleton');
+      grid.setAttribute('aria-busy', 'true');
+      grid.setAttribute('inert', '');
+      grid.setAttribute('aria-hidden', 'true');
+      announceFeedLoading(t('sr_syncing'));
+
+      const skelCard = `
+        <article class="relative rounded-3xl bg-white overflow-hidden flex flex-col border border-[#0a2540]/12 shadow-sm">
+          <div class="ambient-stage aspect-[4/4.5] p-2.5">
+            <img src="/assets/logo.svg" alt="" width="400" height="450" decoding="async" class="ambient-fg rounded-2xl" />
+          </div>
+          <div class="p-4 flex-1 flex flex-col justify-between">
+            <div class="space-y-2">
+              <p data-skel-meta class="text-[11px] font-bold">Loading date</p>
+              <p data-skel-body class="text-xs sm:text-sm font-bold leading-relaxed">Loading live showroom arrivals from Price Point Outlet Facebook feed.</p>
+            </div>
+            <div class="mt-3 pt-2.5 border-t border-[#0a2540]/08 text-[11px] leading-snug font-semibold space-y-1">
+              <p data-skel-foot>In store purchase only.</p>
+              <p data-skel-foot>Limited Quantities. No holds.</p>
+            </div>
+          </div>
+        </article>
+      `;
+      grid.innerHTML = skelCard.repeat(4);
+      return;
+    }
+
+    clearFeedLoadingStatus();
+    grid.removeAttribute('aria-busy');
+    grid.removeAttribute('inert');
+    grid.removeAttribute('aria-hidden');
 
     const list = getFilteredPosts();
 
@@ -1838,7 +1913,18 @@
   };
   window.PPO_T = t;
 
-  document.addEventListener('DOMContentLoaded', () => {
+  function initSite() {
+    const lucideScript = document.querySelector('script[src*="lucide"]');
+    if (lucideScript && !window.lucide) {
+      lucideScript.addEventListener(
+        'load',
+        () => {
+          if (window.lucide) window.lucide.createIcons();
+        },
+        { once: true }
+      );
+    }
+
     applyAllTranslations();
 
     document.querySelectorAll('main a[href^="/"]').forEach((a) => {
@@ -1880,7 +1966,7 @@
       fetch('/api/fb-feed')
         .then((r) => r.json())
         .then((d) => {
-          if (d && d.configured && d.ok !== false && Array.isArray(d.data) && d.data.length) {
+          if (d && d.configured && d.ok !== false && Array.isArray(d.data)) {
             const parsed = d.data.map((e) => {
               const msg = (e.message || '').trim();
               const pr = extractPrice(msg);
@@ -1898,14 +1984,31 @@
             if (parsed.length) {
               posts = parsed;
               feedLoaded = true;
+              feedState = 'live';
+              try {
+                sessionStorage.setItem(FB_CACHE_KEY, JSON.stringify({ ts: Date.now(), posts: parsed }));
+              } catch (_) {}
               renderShowroomFeed();
-              setInterval(() => {
-                if (feedLoaded) renderShowroomFeed();
-              }, 60000);
+              if (!feedTimerStarted) {
+                feedTimerStarted = true;
+                setInterval(() => {
+                  if (feedLoaded) renderShowroomFeed();
+                }, 60000);
+              }
+              return;
             }
           }
+          if (!feedLoaded) {
+            feedState = 'fallback';
+            renderShowroomFeed();
+          }
         })
-        .catch(() => {});
+        .catch(() => {
+          if (!feedLoaded) {
+            feedState = 'fallback';
+            renderShowroomFeed();
+          }
+        });
     } else if (activePage === 'reviews') {
       fetch('/api/reviews')
         .then((r) => r.json())
@@ -1996,5 +2099,11 @@
         });
       }
     }
-  });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initSite);
+  } else {
+    initSite();
+  }
 })();

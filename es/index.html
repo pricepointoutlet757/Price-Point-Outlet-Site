@@ -230,36 +230,144 @@
   }
   </script>
 
-  <link rel="stylesheet" href="/assets/tailwind.css?v=20261210y" />
-  <link rel="stylesheet" href="/assets/site.css?v=20261210y" />
-  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" defer></script>
+  <link rel="stylesheet" href="/assets/tailwind.css?v=20261211a" />
+  <link rel="stylesheet" href="/assets/site.css?v=20261211a" />
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" async></script>
 </head>
-<body data-page="showroom" class="min-h-screen flex flex-col justify-between antialiased selection:bg-[#ffde59] selection:text-[#0a2540]">
+  <body data-page="showroom" class="min-h-screen flex flex-col justify-between antialiased selection:bg-[#ffde59] selection:text-[#0a2540]">
   <div>
-        <div id="siteHeader">
-      <header class="bg-white border-b border-[#0a2540]/15 px-4 py-3">
-        <nav aria-label="Primary" class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3 text-xs font-bold text-[#0a2540]">
-          <a href="/es/">Price Point Outlet · 7521-E Richmond Rd, Williamsburg, VA</a>
-          <div class="flex flex-wrap gap-3">
-            <a href="/es/">Ofertas Destacadas</a>
-            <a href="/es/how-we-do-it">Así Lo Hacemos</a>
-            <a href="/es/wholesale-pallets">Paletas al por Mayor</a>
-            <a href="/es/reviews">Reseñas</a>
-            <a href="/es/community">Misión Solidaria</a>
-            <a href="/es/jobs">Empleo</a>
-            <a href="/es/meet-amanda">Amanda Fekete</a>
-            <a href="/es/visit">Visítanos y Contacto</a>
+    <div id="siteHeader">
+      <header class="bg-white/95 backdrop-blur-xl border-b-[3px] border-[#0a2540] pt-4 px-4 sm:px-6 lg:sticky lg:top-0 z-40 shadow-sm">
+        <div class="max-w-7xl mx-auto flex flex-col items-center gap-4">
+          <div class="w-full grid grid-cols-1 lg:grid-cols-[1fr_auto_1fr] items-center gap-3.5">
+            <div class="flex justify-center lg:justify-start order-2 lg:order-1">
+              <a href="/es/visit" class="group inline-flex items-center gap-2.5 min-h-[48px] px-3.5 py-2 rounded-2xl bg-[#F4F6F9]/80 hover:bg-[#00d09c]/15 border border-[#0a2540]/10 hover:border-[#00d09c] transition-all">
+                <span class="w-9 h-9 rounded-xl bg-[#ff1fa9]/15 text-[#0a2540] flex items-center justify-center shrink-0 group-hover:bg-[#ff1fa9] transition-colors">
+                  <i data-lucide="map-pin" class="w-4 h-4" aria-hidden="true"></i>
+                </span>
+                <span class="text-left leading-snug">
+                  <span class="block text-[11px] font-extrabold uppercase tracking-wider text-[#0a2540]/65">Cómo Llegar y Contacto →</span>
+                  <span class="block text-xs sm:text-sm font-extrabold text-[#0a2540] underline decoration-[#00d09c] decoration-2 underline-offset-4 group-hover:decoration-[#ff1fa9]">7521-E Richmond Rd · Williamsburg, VA</span>
+                </span>
+              </a>
+            </div>
+            <div class="flex justify-center order-1 lg:order-2">
+              <a href="/es/" class="inline-flex items-center justify-center py-0.5 shrink-0" aria-label="Price Point Outlet Home">
+                <img src="/assets/logo.svg" alt="Price Point Outlet" width="320" height="142" fetchpriority="high" class="h-20 sm:h-24 lg:h-[96px] w-auto object-contain" />
+              </a>
+            </div>
+            <div class="flex flex-wrap items-center justify-center lg:justify-end gap-2.5 order-3">
+              <a href="/es/visit" class="inline-flex items-center gap-2.5 min-h-[48px] px-3.5 py-2 rounded-2xl bg-[#F4F6F9]/80 hover:bg-[#ffde59]/30 border border-[#0a2540]/10 hover:border-[#0a2540]/30 transition-all">
+                <span class="w-9 h-9 rounded-xl bg-[#00d09c]/20 text-[#0a2540] flex items-center justify-center shrink-0">
+                  <i data-lucide="clock" class="w-4 h-4" aria-hidden="true"></i>
+                </span>
+                <span class="text-left leading-snug">
+                  <span class="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#0a2540]/65">
+                    <span class="w-2 h-2 rounded-full bg-[#ffde59] border border-[#0a2540]/40"></span>
+                    <span>Horario Tienda Suite E</span>
+                  </span>
+                  <span class="block text-xs sm:text-sm font-extrabold text-[#0a2540]">Jue–Sáb 10a – 6p · Dom 10a – 5p</span>
+                </span>
+              </a>
+              <button id="langSwitchBtn" type="button" aria-label="¡Se habla español! Switch language between English and Spanish" class="group min-h-[48px] inline-flex flex-col items-center justify-center gap-1 px-1.5 rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ff1fa9]">
+                <span lang="es" class="text-[10.5px] font-bold tracking-wide text-[#0a2540]/65 group-hover:text-[#0a2540] leading-none transition-colors">¡Se habla español!</span>
+                <span class="inline-flex items-center gap-0.5 p-0.5 rounded-full bg-[#F4F6F9]/90 border border-[#0a2540]/12 group-hover:border-[#0a2540]/28 transition-all">
+                  <span class="px-2.5 py-1 rounded-full text-[11px] leading-none text-[#0a2540]/55 font-semibold">EN</span>
+                  <span class="px-2.5 py-1 rounded-full text-[11px] leading-none bg-white text-[#0a2540] font-extrabold shadow-sm ring-1 ring-[#0a2540]/10">ES</span>
+                </span>
+              </button>
+            </div>
           </div>
-        </nav>
+          <nav aria-label="Primary" class="w-full overflow-x-auto no-scrollbar">
+            <div class="hdr-nav-grid">
+              <a href="/es/" style="--tab-accent:#ff1fa9" aria-current="page" class="nav-2line-link hdr-awning-tab px-3.5 pt-3 pb-2.5"><span class="hdr-tab-l1 text-[10px] font-extrabold uppercase tracking-wider text-[#00d09c]">OFERTAS</span> <span class="hdr-tab-l2 text-xs font-black uppercase tracking-tight text-[#ffde59]">DEL DÍA</span></a>
+              <a href="/es/how-we-do-it" style="--tab-accent:#00d09c" class="nav-2line-link hdr-awning-tab px-3.5 pt-3 pb-2.5"><span class="hdr-tab-l1 text-[10px] font-extrabold uppercase tracking-wider text-[#0a2540]/65">¡ASÍ ES COMO</span> <span class="hdr-tab-l2 text-xs font-black uppercase tracking-tight text-[#0a2540]">LO HACEMOS!</span></a>
+              <a href="/es/wholesale-pallets" style="--tab-accent:#ffde59" class="nav-2line-link hdr-awning-tab px-3.5 pt-3 pb-2.5"><span class="hdr-tab-l1 text-[10px] font-extrabold uppercase tracking-wider text-[#0a2540]/65">PALETAS AL</span> <span class="hdr-tab-l2 text-xs font-black uppercase tracking-tight text-[#0a2540]">POR MAYOR</span></a>
+              <a href="/es/reviews" style="--tab-accent:#00d09c" class="nav-2line-link hdr-awning-tab px-3.5 pt-3 pb-2.5"><span class="hdr-tab-l1 text-[10px] font-extrabold uppercase tracking-wider text-[#0a2540]/65">LO QUE DICEN</span> <span class="hdr-tab-l2 text-xs font-black uppercase tracking-tight text-[#0a2540]">NUESTROS CLIENTES</span></a>
+              <a href="/es/community" style="--tab-accent:#ff1fa9" class="nav-2line-link hdr-awning-tab px-3.5 pt-3 pb-2.5"><span class="hdr-tab-l1 text-[10px] font-extrabold uppercase tracking-wider text-[#0a2540]/65">MISIÓN SOLIDARIA</span> <span class="hdr-tab-l2 text-xs font-black uppercase tracking-tight text-[#0a2540]">DE PRICE POINT</span></a>
+              <a href="/es/jobs" style="--tab-accent:#00d09c" class="nav-2line-link hdr-awning-tab px-3.5 pt-3 pb-2.5"><span class="hdr-tab-l1 text-[10px] font-extrabold uppercase tracking-wider text-[#0a2540]/65">OPORTUNIDADES</span> <span class="hdr-tab-l2 text-xs font-black uppercase tracking-tight text-[#0a2540]">DE EMPLEO</span></a>
+              <a href="/es/meet-amanda" style="--tab-accent:#ffde59" class="nav-2line-link hdr-awning-tab px-3.5 pt-3 pb-2.5"><span class="hdr-tab-l1 text-[10px] font-extrabold uppercase tracking-wider text-[#0a2540]/65">CONOCE A LA DUEÑA</span> <span class="hdr-tab-l2 text-xs font-black uppercase tracking-tight text-[#0a2540]">AMANDA FEKETE</span></a>
+              <a href="/es/visit" style="--tab-accent:#00d09c" class="nav-2line-link hdr-awning-tab px-3.5 pt-3 pb-2.5"><span class="hdr-tab-l1 text-[10px] font-extrabold uppercase tracking-wider text-[#0a2540]/65">VISÍTANOS Y</span> <span class="hdr-tab-l2 text-xs font-black uppercase tracking-tight text-[#0a2540]">CONTACTO</span></a>
+            </div>
+          </nav>
+        </div>
       </header>
     </div>
 
     <main id="w4-wall" class="page-animate max-w-7xl mx-auto px-4 sm:px-6 pt-5 space-y-11">
-      <!-- Editorial 19-Department Showcase Mount (Pre-populated with crawlable semantic summary) -->
+      <!-- Editorial 19-Department Showcase Mount (Pre-rendered Slide 01 for zero refresh flash & sub-1.0s LCP) -->
       <div id="homeLandingMount">
-        <section class="rounded-3xl bg-white border border-[#0a2540]/12 p-6 sm:p-10">
-          <h1 class="font-display text-3xl sm:text-4xl text-[#0a2540]">Grandes Marcas. Nuevos Hallazgos Cada Semana.</h1>
-          <p class="mt-3 text-sm sm:text-base text-[#0a2540]/80">Tienda outlet de descuento y contenedores del tesoro propiedad de mujer en 7521-E Richmond Rd, Williamsburg, VA—incluyendo Cocina y Electrodomésticos, Cama y Baño, Decoración, Ropa, Calzado, Salud y Belleza, Temporada, Juguetes, Herramientas, Electrónica, Limpieza, Esenciales del Hogar, Bebé, Patio y Jardín, Mascotas, Deportes, Automotriz, Oficina y Cajas Misteriosas entre 40% y 70% bajo el precio minorista todos los días.</p>
+        <section id="homeEditorialRoot" class="hm-editorial-card rounded-3xl overflow-hidden">
+          <div class="hm-brand-hairline" aria-hidden="true"></div>
+          <div class="p-6 sm:p-8 lg:p-10">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10 items-center">
+              <div class="lg:col-span-5 space-y-5">
+                <h1 class="font-display text-3xl sm:text-4xl xl:text-[2.7rem] text-[#0a2540] leading-[1.1] tracking-tight">
+                  <span class="block">Grandes Marcas.</span>
+                  <span class="block mt-1"><span class="text-[#ff1fa9]">Nuevos Hallazgos</span> Cada Semana.</span>
+                </h1>
+                <p class="text-sm sm:text-[15px] font-medium text-[#0a2540]/80 leading-relaxed">
+                  Traemos camiones de excedentes de las principales tiendas del país, revisamos y probamos los artículos aquí en Williamsburg, y surtimos nuestros estantes y contenedores del tesoro cada semana.
+                </p>
+                <p class="sr-only">Tienda outlet de descuento, contenedores del tesoro y venta mayorista de paletas de liquidación propiedad de mujer en 7521-E Richmond Rd, Williamsburg, VA—ahorre 40% a 70% bajo el precio minorista todos los días.</p>
+                <ul class="space-y-2 pt-0.5 text-xs sm:text-sm font-bold text-[#0a2540]">
+                  <li class="flex items-center gap-2.5">
+                    <span class="w-5 h-5 rounded-full bg-[#00d09c]/20 text-[#0a2540] inline-flex items-center justify-center shrink-0" aria-hidden="true">
+                      <svg viewBox="0 0 16 16" width="12" height="12"><path d="M3.5 8.5 6.5 11.5l6-6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </span>
+                    <span>Revisado y Probado en Tienda</span>
+                  </li>
+                  <li class="flex items-center gap-2.5">
+                    <span class="w-5 h-5 rounded-full bg-[#ffde59]/45 text-[#0a2540] inline-flex items-center justify-center shrink-0" aria-hidden="true">
+                      <svg viewBox="0 0 16 16" width="12" height="12"><path d="M3.5 8.5 6.5 11.5l6-6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </span>
+                    <span>Estantes y Bins del Tesoro</span>
+                  </li>
+                </ul>
+                <div class="flex flex-wrap items-center gap-3 pt-1">
+                  <a href="#hot-deals" class="min-h-[48px] inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#0a2540] hover:bg-[#13365c] text-[#ffde59] text-xs sm:text-sm font-extrabold shadow-md transition-colors">
+                    <span>Ver Ofertas de Hoy</span>
+                    <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M8 3v10M4 9l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                  </a>
+                  <a href="/es/how-we-do-it" class="min-h-[48px] inline-flex items-center gap-2 px-5 py-3 rounded-full bg-white hover:bg-[#f4f6f9] text-[#0a2540] border border-[#0a2540]/20 text-xs sm:text-sm font-extrabold transition-colors">
+                    <span>Así Lo Hacemos</span>
+                    <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                  </a>
+                </div>
+              </div>
+              <div class="lg:col-span-7">
+                <div id="hmVignetteStage" class="hm-vignette-stage rounded-2xl border border-[#0a2540]/12">
+                  <img id="hmStageBaseImg" src="/assets/categories/kitchen.webp" alt="" aria-hidden="true" width="1200" height="750" decoding="async" class="absolute inset-0 w-full h-full object-cover" />
+                  <div id="hmStageFadeWrap" class="absolute inset-0">
+                    <img src="/assets/categories/kitchen.webp" alt="Cocina y Electrodomésticos" width="1200" height="750" fetchpriority="high" decoding="async" class="w-full h-full object-cover" />
+                  </div>
+                  <div class="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#0a2540]/90 via-[#0a2540]/40 to-transparent" aria-hidden="true"></div>
+                  <div class="absolute inset-x-0 bottom-0 p-4 sm:p-5 flex items-end justify-between gap-3">
+                    <div class="flex items-stretch gap-3 min-w-0">
+                      <span id="hmStageAccentBar" style="background:#ff1fa9" class="w-1.5 rounded-full shrink-0" aria-hidden="true"></span>
+                      <div class="min-w-0">
+                        <p id="hmStageCounter" class="text-[11px] font-extrabold uppercase tracking-wider text-white/75">Departamento 01 de 19</p>
+                        <div id="hmStageTitleWrap" aria-live="polite" class="mt-0.5">
+                          <h2 id="hmStageTitle" class="font-display text-lg sm:text-2xl text-white leading-tight truncate">Cocina y Electrodomésticos</h2>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div id="hmProgressWrap" class="absolute inset-x-0 bottom-0 h-[3px] bg-white/15" aria-hidden="true"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="bg-[#F8FAFC] border-t border-[#0a2540]/10 px-5 sm:px-8 py-4 flex items-center gap-2.5">
+            <div id="hmDeptStrip" class="flex-1 min-w-0 flex items-center gap-2.5 overflow-x-auto no-scrollbar py-0.5">
+              <button type="button" data-cat-idx="0" aria-pressed="true" class="min-h-[48px] shrink-0 inline-flex items-center gap-2.5 pl-1.5 pr-4 py-1.5 rounded-xl bg-[#0a2540] text-white border border-[#0a2540] shadow-sm"><img src="/assets/categories/kitchen.webp" alt="" width="48" height="30" decoding="async" class="w-12 h-[30px] rounded-lg object-cover shrink-0 bg-[#0a2540]/10" /><span class="text-xs font-bold whitespace-nowrap">Cocina y Electrodomésticos</span></button>
+              <button type="button" data-cat-idx="1" aria-pressed="false" class="min-h-[48px] shrink-0 inline-flex items-center gap-2.5 pl-1.5 pr-4 py-1.5 rounded-xl bg-white text-[#0a2540] border border-[#0a2540]/12"><img src="/assets/categories/bedding.webp" alt="" width="48" height="30" loading="lazy" decoding="async" class="w-12 h-[30px] rounded-lg object-cover shrink-0 bg-[#0a2540]/10" /><span class="text-xs font-bold whitespace-nowrap">Cama y Baño</span></button>
+              <button type="button" data-cat-idx="2" aria-pressed="false" class="min-h-[48px] shrink-0 inline-flex items-center gap-2.5 pl-1.5 pr-4 py-1.5 rounded-xl bg-white text-[#0a2540] border border-[#0a2540]/12"><img src="/assets/categories/decor.webp" alt="" width="48" height="30" loading="lazy" decoding="async" class="w-12 h-[30px] rounded-lg object-cover shrink-0 bg-[#0a2540]/10" /><span class="text-xs font-bold whitespace-nowrap">Decoración y Muebles</span></button>
+              <button type="button" data-cat-idx="3" aria-pressed="false" class="min-h-[48px] shrink-0 inline-flex items-center gap-2.5 pl-1.5 pr-4 py-1.5 rounded-xl bg-white text-[#0a2540] border border-[#0a2540]/12"><img src="/assets/categories/clothing.webp" alt="" width="48" height="30" loading="lazy" decoding="async" class="w-12 h-[30px] rounded-lg object-cover shrink-0 bg-[#0a2540]/10" /><span class="text-xs font-bold whitespace-nowrap">Ropa para Toda la Familia</span></button>
+              <button type="button" data-cat-idx="4" aria-pressed="false" class="min-h-[48px] shrink-0 inline-flex items-center gap-2.5 pl-1.5 pr-4 py-1.5 rounded-xl bg-white text-[#0a2540] border border-[#0a2540]/12"><img src="/assets/categories/shoes.webp" alt="" width="48" height="30" loading="lazy" decoding="async" class="w-12 h-[30px] rounded-lg object-cover shrink-0 bg-[#0a2540]/10" /><span class="text-xs font-bold whitespace-nowrap">Zapatos y Calzado</span></button>
+              <button type="button" data-cat-idx="5" aria-pressed="false" class="min-h-[48px] shrink-0 inline-flex items-center gap-2.5 pl-1.5 pr-4 py-1.5 rounded-xl bg-white text-[#0a2540] border border-[#0a2540]/12"><img src="/assets/categories/beauty.webp" alt="" width="48" height="30" loading="lazy" decoding="async" class="w-12 h-[30px] rounded-lg object-cover shrink-0 bg-[#0a2540]/10" /><span class="text-xs font-bold whitespace-nowrap">Salud y Belleza</span></button>
+            </div>
+          </div>
         </section>
       </div>
 
@@ -272,9 +380,36 @@
           <p data-i18n="sr_feed_sub" class="text-xs sm:text-sm font-semibold text-white/85 max-w-md">Haga clic en cualquier artículo para ver la publicación en Facebook, fotos y disponibilidad en tienda.</p>
         </div>
 
-        <div id="showroomToolbar" class="bg-white rounded-3xl p-4 border-2 border-[#0a2540] shadow-sm flex flex-wrap items-center justify-between gap-3"></div>
-        <div id="showroomGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          <div data-i18n="sr_syncing" class="col-span-full text-center py-14 text-sm font-bold text-white/80">Sincronizando ofertas recientes desde Facebook...</div>
+        <p id="showroomFeedStatus" role="status" class="sr-only"></p>
+        <div id="showroomToolbar" class="bg-white rounded-3xl p-4 border-2 border-[#0a2540] shadow-sm flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" data-filter="all" disabled class="min-h-[44px] px-4 py-2 rounded-full text-xs sm:text-sm font-extrabold bg-[#0a2540] text-[#ffde59] shadow-sm">¡Ofertas Destacadas!</button>
+            <button type="button" data-filter="under40" disabled class="min-h-[44px] px-4 py-2 rounded-full text-xs sm:text-sm font-extrabold bg-white text-[#0a2540] border border-[#0a2540]/15">Menos de $40</button>
+            <button type="button" data-filter="over40" disabled class="min-h-[44px] px-4 py-2 rounded-full text-xs sm:text-sm font-extrabold bg-white text-[#0a2540] border border-[#0a2540]/15">$40+</button>
+          </div>
+          <div class="flex items-center">
+            <select id="floorSortSelect" aria-label="Sort floor items" disabled class="min-h-[44px] px-4 py-1.5 rounded-full bg-white border border-[#0a2540]/15 text-xs sm:text-sm font-extrabold text-[#0a2540]">
+              <option value="newest" selected>Orden: Más Recientes</option>
+            </select>
+          </div>
+        </div>
+        <div id="showroomGrid" class="ppo-skeleton grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5" aria-busy="true" inert aria-hidden="true">
+          <article class="relative rounded-3xl bg-white overflow-hidden flex flex-col border border-[#0a2540]/12 shadow-sm">
+            <div class="ambient-stage aspect-[4/4.5] p-2.5"><img src="/assets/logo.svg" alt="" width="400" height="450" decoding="async" class="ambient-fg rounded-2xl" /></div>
+            <div class="p-4 flex-1 flex flex-col justify-between"><div class="space-y-2"><p data-skel-meta class="text-[11px] font-bold">Loading date</p><p data-skel-body class="text-xs sm:text-sm font-bold leading-relaxed">Loading live showroom arrivals from Price Point Outlet Facebook feed.</p></div><div class="mt-3 pt-2.5 border-t border-[#0a2540]/08 text-[11px] leading-snug font-semibold space-y-1"><p data-skel-foot>In store purchase only.</p><p data-skel-foot>Limited Quantities. No holds.</p></div></div>
+          </article>
+          <article class="relative rounded-3xl bg-white overflow-hidden flex flex-col border border-[#0a2540]/12 shadow-sm">
+            <div class="ambient-stage aspect-[4/4.5] p-2.5"><img src="/assets/logo.svg" alt="" width="400" height="450" decoding="async" class="ambient-fg rounded-2xl" /></div>
+            <div class="p-4 flex-1 flex flex-col justify-between"><div class="space-y-2"><p data-skel-meta class="text-[11px] font-bold">Loading date</p><p data-skel-body class="text-xs sm:text-sm font-bold leading-relaxed">Loading live showroom arrivals from Price Point Outlet Facebook feed.</p></div><div class="mt-3 pt-2.5 border-t border-[#0a2540]/08 text-[11px] leading-snug font-semibold space-y-1"><p data-skel-foot>In store purchase only.</p><p data-skel-foot>Limited Quantities. No holds.</p></div></div>
+          </article>
+          <article class="relative rounded-3xl bg-white overflow-hidden flex flex-col border border-[#0a2540]/12 shadow-sm">
+            <div class="ambient-stage aspect-[4/4.5] p-2.5"><img src="/assets/logo.svg" alt="" width="400" height="450" decoding="async" class="ambient-fg rounded-2xl" /></div>
+            <div class="p-4 flex-1 flex flex-col justify-between"><div class="space-y-2"><p data-skel-meta class="text-[11px] font-bold">Loading date</p><p data-skel-body class="text-xs sm:text-sm font-bold leading-relaxed">Loading live showroom arrivals from Price Point Outlet Facebook feed.</p></div><div class="mt-3 pt-2.5 border-t border-[#0a2540]/08 text-[11px] leading-snug font-semibold space-y-1"><p data-skel-foot>In store purchase only.</p><p data-skel-foot>Limited Quantities. No holds.</p></div></div>
+          </article>
+          <article class="relative rounded-3xl bg-white overflow-hidden flex flex-col border border-[#0a2540]/12 shadow-sm">
+            <div class="ambient-stage aspect-[4/4.5] p-2.5"><img src="/assets/logo.svg" alt="" width="400" height="450" decoding="async" class="ambient-fg rounded-2xl" /></div>
+            <div class="p-4 flex-1 flex flex-col justify-between"><div class="space-y-2"><p data-skel-meta class="text-[11px] font-bold">Loading date</p><p data-skel-body class="text-xs sm:text-sm font-bold leading-relaxed">Loading live showroom arrivals from Price Point Outlet Facebook feed.</p></div><div class="mt-3 pt-2.5 border-t border-[#0a2540]/08 text-[11px] leading-snug font-semibold space-y-1"><p data-skel-foot>In store purchase only.</p><p data-skel-foot>Limited Quantities. No holds.</p></div></div>
+          </article>
         </div>
       </section>
 
@@ -338,7 +473,7 @@
       <p>Price Point Outlet (DP Productions Inc.) · 7521-E Richmond Rd, Williamsburg, VA 23188 · (757) 504-4436 · Jue–Sáb 10a–6p, Dom 10a–5p</p>
     </footer>
   </div>
-  <script src="/assets/site.js?v=20261210y" defer></script>
-  <script src="/assets/home-landing-mocks.js?v=20261210y" defer></script>
+  <script src="/assets/site.js?v=20261211a" defer></script>
+  <script src="/assets/home-landing-mocks.js?v=20261211a" defer></script>
 </body>
 </html>

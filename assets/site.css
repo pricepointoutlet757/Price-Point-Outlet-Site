@@ -1299,3 +1299,161 @@ body #reviewsGrid > article:hover {
   }
 }
 
+/* ==========================================================================
+   Showroom Hot Deals Zero-Flash Semantic Skeleton (Modern Web Guidance)
+   ========================================================================== */
+@keyframes ppoSkeletonSweep {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -20% 0;
+  }
+}
+
+.ppo-skeleton[aria-busy="true"] {
+  --skeleton-tone: #e5eaf1;
+  --skeleton-highlight: #f6f8fb;
+  --skeleton-tone: color-mix(in oklab, #ffffff 89%, #0a2540);
+  --skeleton-highlight: color-mix(in oklab, #ffffff 97%, #0a2540);
+  pointer-events: none;
+}
+
+.ppo-skeleton[aria-busy="true"] .ambient-stage {
+  background: var(--skeleton-tone);
+}
+
+.ppo-skeleton[aria-busy="true"] img {
+  background-color: var(--skeleton-tone);
+  aspect-ratio: 4 / 4.5;
+  inline-size: 100%;
+  object-position: -9999px 0;
+  filter: none;
+}
+
+.ppo-skeleton[aria-busy="true"] p {
+  --bar-height: 1.25cap;
+  --bar-radius: calc(var(--bar-height) / 4);
+  --bar-gap: calc(1lh - var(--bar-height));
+  display: block;
+  min-block-size: calc(var(--lines, 1) * 1lh);
+  line-clamp: var(--lines, 1);
+  overflow: hidden;
+  user-select: none;
+  color: transparent;
+  text-decoration: none;
+  background-color: var(--skeleton-tone);
+  clip-path: var(--bars);
+}
+
+.ppo-skeleton[aria-busy="true"] p a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.ppo-skeleton[aria-busy="true"] p[data-skel-meta] {
+  --lines: 1;
+  --bars: shape(
+    from var(--bar-radius) calc(var(--bar-gap) / 2),
+    hline to calc(52% - var(--bar-radius)),
+    arc to 52% calc(var(--bar-gap) / 2 + var(--bar-radius)) of var(--bar-radius) var(--bar-radius) cw,
+    vline to calc(var(--bar-gap) / 2 + var(--bar-height) - var(--bar-radius)),
+    arc to calc(52% - var(--bar-radius)) calc(var(--bar-gap) / 2 + var(--bar-height)) of var(--bar-radius) var(--bar-radius) cw,
+    hline to var(--bar-radius),
+    arc to 0 calc(var(--bar-gap) / 2 + var(--bar-height) - var(--bar-radius)) of var(--bar-radius) var(--bar-radius) cw,
+    vline to calc(var(--bar-gap) / 2 + var(--bar-radius)),
+    arc to var(--bar-radius) calc(var(--bar-gap) / 2) of var(--bar-radius) var(--bar-radius) cw,
+    close
+  );
+}
+
+.ppo-skeleton[aria-busy="true"] p[data-skel-body] {
+  --lines: 3;
+  --bars: shape(
+    from var(--bar-radius) calc(var(--bar-gap) / 2),
+    hline to calc(100% - var(--bar-radius)),
+    arc to 100% calc(var(--bar-gap) / 2 + var(--bar-radius)) of var(--bar-radius) var(--bar-radius) cw,
+    vline to calc(var(--bar-gap) / 2 + var(--bar-height) - var(--bar-radius)),
+    arc to calc(100% - var(--bar-radius)) calc(var(--bar-gap) / 2 + var(--bar-height)) of var(--bar-radius) var(--bar-radius) cw,
+    hline to var(--bar-radius),
+    arc to 0 calc(var(--bar-gap) / 2 + var(--bar-height) - var(--bar-radius)) of var(--bar-radius) var(--bar-radius) cw,
+    vline to calc(var(--bar-gap) / 2 + var(--bar-radius)),
+    arc to var(--bar-radius) calc(var(--bar-gap) / 2) of var(--bar-radius) var(--bar-radius) cw,
+    close,
+    move to var(--bar-radius) calc(1lh + var(--bar-gap) / 2),
+    hline to calc(90% - var(--bar-radius)),
+    arc to 90% calc(1lh + var(--bar-gap) / 2 + var(--bar-radius)) of var(--bar-radius) var(--bar-radius) cw,
+    vline to calc(1lh + var(--bar-gap) / 2 + var(--bar-height) - var(--bar-radius)),
+    arc to calc(90% - var(--bar-radius)) calc(1lh + var(--bar-gap) / 2 + var(--bar-height)) of var(--bar-radius) var(--bar-radius) cw,
+    hline to var(--bar-radius),
+    arc to 0 calc(1lh + var(--bar-gap) / 2 + var(--bar-height) - var(--bar-radius)) of var(--bar-radius) var(--bar-radius) cw,
+    vline to calc(1lh + var(--bar-gap) / 2 + var(--bar-radius)),
+    arc to var(--bar-radius) calc(1lh + var(--bar-gap) / 2) of var(--bar-radius) var(--bar-radius) cw,
+    close,
+    move to var(--bar-radius) calc(2lh + var(--bar-gap) / 2),
+    hline to calc(66% - var(--bar-radius)),
+    arc to 66% calc(2lh + var(--bar-gap) / 2 + var(--bar-radius)) of var(--bar-radius) var(--bar-radius) cw,
+    vline to calc(2lh + var(--bar-gap) / 2 + var(--bar-height) - var(--bar-radius)),
+    arc to calc(66% - var(--bar-radius)) calc(2lh + var(--bar-gap) / 2 + var(--bar-height)) of var(--bar-radius) var(--bar-radius) cw,
+    hline to var(--bar-radius),
+    arc to 0 calc(2lh + var(--bar-gap) / 2 + var(--bar-height) - var(--bar-radius)) of var(--bar-radius) var(--bar-radius) cw,
+    vline to calc(2lh + var(--bar-gap) / 2 + var(--bar-radius)),
+    arc to var(--bar-radius) calc(2lh + var(--bar-gap) / 2) of var(--bar-radius) var(--bar-radius) cw,
+    close
+  );
+}
+
+.ppo-skeleton[aria-busy="true"] p[data-skel-foot] {
+  --lines: 1;
+  --bars: shape(
+    from var(--bar-radius) calc(var(--bar-gap) / 2),
+    hline to calc(74% - var(--bar-radius)),
+    arc to 74% calc(var(--bar-gap) / 2 + var(--bar-radius)) of var(--bar-radius) var(--bar-radius) cw,
+    vline to calc(var(--bar-gap) / 2 + var(--bar-height) - var(--bar-radius)),
+    arc to calc(74% - var(--bar-radius)) calc(var(--bar-gap) / 2 + var(--bar-height)) of var(--bar-radius) var(--bar-radius) cw,
+    hline to var(--bar-radius),
+    arc to 0 calc(var(--bar-gap) / 2 + var(--bar-height) - var(--bar-radius)) of var(--bar-radius) var(--bar-radius) cw,
+    vline to calc(var(--bar-gap) / 2 + var(--bar-radius)),
+    arc to var(--bar-radius) calc(var(--bar-gap) / 2) of var(--bar-radius) var(--bar-radius) cw,
+    close
+  );
+}
+
+@supports not (clip-path: shape(from 0 0, close)) {
+  .ppo-skeleton[aria-busy="true"] p {
+    border-radius: var(--bar-radius);
+  }
+}
+
+@supports not (line-clamp: 1) {
+  .ppo-skeleton[aria-busy="true"] p {
+    max-block-size: calc(var(--lines, 1) * 1lh);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ppo-skeleton[aria-busy="true"] :is(img, p, .ambient-stage) {
+    background-image: linear-gradient(
+      110deg,
+      transparent 36%,
+      var(--skeleton-highlight) 50%,
+      transparent 64%
+    );
+    background-size: 220% 100%;
+    background-attachment: fixed;
+    animation: ppoSkeletonSweep 1.6s linear infinite;
+  }
+}
+
+@media (forced-colors: active) {
+  .ppo-skeleton[aria-busy="true"] {
+    --skeleton-tone: GrayText;
+    --skeleton-highlight: GrayText;
+  }
+
+  .ppo-skeleton[aria-busy="true"] :is(p, a, img) {
+    forced-color-adjust: none;
+  }
+}
+
+

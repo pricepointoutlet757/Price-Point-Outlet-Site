@@ -9,7 +9,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 
 const ROOT = process.cwd();
-const ASSET_VER = process.env.PPO_ASSET_VER || '20261210y';
+const ASSET_VER = process.env.PPO_ASSET_VER || '20261211a';
 
 const EN_OG_ALT = 'Price Point Outlet — Name-Brand Outlet and Treasure-Hunt Bins in Williamsburg, VA';
 const ES_OG_ALT = 'Price Point Outlet — Outlet de Grandes Marcas y Contenedores del Tesoro en Williamsburg, VA';
@@ -150,10 +150,14 @@ function normalizeHeadAssetsAndAlt(html, ogAltText) {
     `$1\n  <meta name="twitter:image:alt" content="${escHtml(ogAltText)}" />`
   );
 
-  // Group local CSS before deferred Lucide script so third-party script never splits CSS discovery
+  // Group local CSS before async Lucide script so third-party script never blocks CSS or local hydration
   out = out.replace(
-    /<link rel="stylesheet" href="\/assets\/tailwind\.css(?:\?v=[a-z0-9]+)?"\s*\/>\s*<script src="https:\/\/unpkg\.com\/lucide@[^"]+" defer><\/script>\s*<link rel="stylesheet" href="\/assets\/site\.css(?:\?v=[a-z0-9]+)?"\s*\/>/,
-    `<link rel="stylesheet" href="/assets/tailwind.css?v=${ASSET_VER}" />\n  <link rel="stylesheet" href="/assets/site.css?v=${ASSET_VER}" />\n  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" defer></script>`
+    /<link rel="stylesheet" href="\/assets\/tailwind\.css(?:\?v=[a-z0-9]+)?"\s*\/>\s*<script src="https:\/\/unpkg\.com\/lucide@[^"]+" (?:defer|async)><\/script>\s*<link rel="stylesheet" href="\/assets\/site\.css(?:\?v=[a-z0-9]+)?"\s*\/>/,
+    `<link rel="stylesheet" href="/assets/tailwind.css?v=${ASSET_VER}" />\n  <link rel="stylesheet" href="/assets/site.css?v=${ASSET_VER}" />\n  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" async></script>`
+  );
+  out = out.replace(
+    /<script src="https:\/\/unpkg\.com\/lucide@[^"]+"\s+(?:defer|async)><\/script>/,
+    '<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" async></script>'
   );
 
   // Synchronize asset version query string across all /assets/*.js and /assets/*.css references
@@ -356,25 +360,62 @@ for (const p of PAGES) {
   });
 
   // Replace static crawlable header & footer with Spanish navigation/NAP
-  esHtml = esHtml.replace(/<div id="siteHeader">[\s\S]*?<\/header>\s*<\/div>/, ES_STATIC_HEADER);
+  if (p.file !== 'index.html') {
+    esHtml = esHtml.replace(/<div id="siteHeader">[\s\S]*?<\/header>\s*<\/div>/, ES_STATIC_HEADER);
+  }
   esHtml = esHtml.replace(/<div id="siteFooter">[\s\S]*?<\/footer>\s*<\/div>/, ES_STATIC_FOOTER);
 
-  // Translate homepage crawlable department summary if index.html
+  // Translate homepage pre-rendered header, editorial showcase & toolbar if index.html
   if (p.file === 'index.html') {
-    esHtml = esHtml.replace(
-      /<div id="homeLandingMount">[\s\S]*?<\/section>\s*<\/div>/,
-      `<div id="homeLandingMount">
-        <section class="rounded-3xl bg-white border border-[#0a2540]/12 p-6 sm:p-10">
-          <h1 class="font-display text-3xl sm:text-4xl text-[#0a2540]">Grandes Marcas. Nuevos Hallazgos Cada Semana.</h1>
-          <p class="mt-3 text-sm sm:text-base text-[#0a2540]/80">Tienda outlet de descuento y contenedores del tesoro propiedad de mujer en 7521-E Richmond Rd, Williamsburg, VA—incluyendo Cocina y Electrodomésticos, Cama y Baño, Decoración, Ropa, Calzado, Salud y Belleza, Temporada, Juguetes, Herramientas, Electrónica, Limpieza, Esenciales del Hogar, Bebé, Patio y Jardín, Mascotas, Deportes, Automotriz, Oficina y Cajas Misteriosas entre 40% y 70% bajo el precio minorista todos los días.</p>
-        </section>
-      </div>`
-    );
-    // Update portal internal links to /es/*
     esHtml = esHtml
-      .replace('href="/how-we-do-it"', 'href="/es/how-we-do-it"')
-      .replace('href="/meet-amanda"', 'href="/es/meet-amanda"')
-      .replace('href="/community"', 'href="/es/community"');
+      .replace('Directions &amp; Contact →', escHtml(ES.hdr_loc_kicker))
+      .replace('Suite E Store Hours', escHtml(ES.hdr_hours_kicker))
+      .replace('Thu–Sat 10a – 6p · Sun 10a – 5p', escHtml(ES.hdr_hours_full))
+      .replace(
+        '<span class="px-2.5 py-1 rounded-full text-[11px] leading-none bg-white text-[#0a2540] font-extrabold shadow-sm ring-1 ring-[#0a2540]/10">EN</span>\n                  <span class="px-2.5 py-1 rounded-full text-[11px] leading-none text-[#0a2540]/55 font-semibold">ES</span>',
+        '<span class="px-2.5 py-1 rounded-full text-[11px] leading-none text-[#0a2540]/55 font-semibold">EN</span>\n                  <span class="px-2.5 py-1 rounded-full text-[11px] leading-none bg-white text-[#0a2540] font-extrabold shadow-sm ring-1 ring-[#0a2540]/10">ES</span>'
+      )
+      .replace('>HOT</span> <span class="hdr-tab-l2 text-xs font-black uppercase tracking-tight text-[#ffde59]">DEALS<', `>${escHtml(ES.nav_showroom_1)}</span> <span class="hdr-tab-l2 text-xs font-black uppercase tracking-tight text-[#ffde59]">${escHtml(ES.nav_showroom_2)}<`)
+      .replace('>THIS IS HOW</span> <span class="hdr-tab-l2 text-xs font-black uppercase tracking-tight text-[#0a2540]">WE DO IT!<', `>${escHtml(ES.nav_how_1)}</span> <span class="hdr-tab-l2 text-xs font-black uppercase tracking-tight text-[#0a2540]">${escHtml(ES.nav_how_2)}<`)
+      .replace('>WHOLESALE</span> <span class="hdr-tab-l2 text-xs font-black uppercase tracking-tight text-[#0a2540]">PALLETS<', `>${escHtml(ES.nav_wholesale_1)}</span> <span class="hdr-tab-l2 text-xs font-black uppercase tracking-tight text-[#0a2540]">${escHtml(ES.nav_wholesale_2)}<`)
+      .replace('>WHAT OUR CUSTOMERS</span> <span class="hdr-tab-l2 text-xs font-black uppercase tracking-tight text-[#0a2540]">SAY ABOUT US<', `>${escHtml(ES.nav_reviews_1)}</span> <span class="hdr-tab-l2 text-xs font-black uppercase tracking-tight text-[#0a2540]">${escHtml(ES.nav_reviews_2)}<`)
+      .replace('>PRICE POINT&#39;S</span> <span class="hdr-tab-l2 text-xs font-black uppercase tracking-tight text-[#0a2540]">CHARITABLE MISSION<', `>${escHtml(ES.nav_community_1)}</span> <span class="hdr-tab-l2 text-xs font-black uppercase tracking-tight text-[#0a2540]">${escHtml(ES.nav_community_2)}<`)
+      .replace('>JOB</span> <span class="hdr-tab-l2 text-xs font-black uppercase tracking-tight text-[#0a2540]">OPPORTUNITIES<', `>${escHtml(ES.nav_jobs_1)}</span> <span class="hdr-tab-l2 text-xs font-black uppercase tracking-tight text-[#0a2540]">${escHtml(ES.nav_jobs_2)}<`)
+      .replace('>MEET THE OWNER</span> <span class="hdr-tab-l2 text-xs font-black uppercase tracking-tight text-[#0a2540]">AMANDA FEKETE<', `>${escHtml(ES.nav_amanda_1)}</span> <span class="hdr-tab-l2 text-xs font-black uppercase tracking-tight text-[#0a2540]">${escHtml(ES.nav_amanda_2)}<`)
+      .replace('>VISIT &amp;</span> <span class="hdr-tab-l2 text-xs font-black uppercase tracking-tight text-[#0a2540]">CONTACT US<', `>${escHtml(ES.nav_visit_1)}</span> <span class="hdr-tab-l2 text-xs font-black uppercase tracking-tight text-[#0a2540]">${escHtml(ES.nav_visit_2)}<`)
+      .replace(/href="\/"/g, 'href="/es/"')
+      .replace(/href="\/visit"/g, 'href="/es/visit"')
+      .replace(/href="\/wholesale-pallets"/g, 'href="/es/wholesale-pallets"')
+      .replace(/href="\/reviews"/g, 'href="/es/reviews"')
+      .replace(/href="\/jobs"/g, 'href="/es/jobs"')
+      .replace('Big-Box Name Brands.', 'Grandes Marcas.')
+      .replace('<span class="text-[#ff1fa9]">Fresh Finds</span> Every Week.', '<span class="text-[#ff1fa9]">Nuevos Hallazgos</span> Cada Semana.')
+      .replace(
+        'We bring in truckloads of overstock and shelf-pulls from America’s leading retailers, inspect and test items in-house here in Williamsburg, and stock our showroom shelves and treasure-hunt bins every week.',
+        'Traemos camiones de excedentes de las principales tiendas del país, revisamos y probamos los artículos aquí en Williamsburg, y surtimos nuestros estantes y contenedores del tesoro cada semana.'
+      )
+      .replace(
+        'Williamsburg’s woman-owned discount outlet, treasure-hunt bin store, and wholesale pallet liquidator at 7521-E Richmond Rd—get thrift-store prices (40–70% below retail every day plus $4–$1 bins) on brand-new big-box overstock and Suite 9 wholesale liquidation pallets.',
+        'Tienda outlet de descuento, contenedores del tesoro y venta mayorista de paletas de liquidación propiedad de mujer en 7521-E Richmond Rd, Williamsburg, VA—ahorre 40% a 70% bajo el precio minorista todos los días.'
+      )
+      .replace('<span>Inspected &amp; Tested In-House</span>', '<span>Revisado y Probado en Tienda</span>')
+      .replace('<span>Showroom Shelves &amp; Treasure Bins</span>', '<span>Estantes y Bins del Tesoro</span>')
+      .replace('<span>Browse Today’s Hot Deals</span>', '<span>Ver Ofertas de Hoy</span>')
+      .replace('<span>This Is How We Do It</span>', '<span>Así Lo Hacemos</span>')
+      .replace('Department 01 of 19', 'Departamento 01 de 19')
+      .replace(/Kitchen &amp; Small Appliances/g, 'Cocina y Electrodomésticos')
+      .replace('Bedding &amp; Bath', 'Cama y Baño')
+      .replace('Home Decor &amp; Accent Furniture', 'Decoración y Muebles')
+      .replace('>Clothing<', '>Ropa para Toda la Familia<')
+      .replace('Shoes &amp; Footwear', 'Zapatos y Calzado')
+      .replace('Health &amp; Beauty', 'Salud y Belleza')
+      .replace('>Hot Deals!</button>', `>${escHtml(ES.flt_all)}</button>`)
+      .replace('>Under $40</button>', `>${escHtml(ES.flt_u40)}</button>`)
+      .replace('>$40+</button>', `>${escHtml(ES.flt_o40)}</button>`)
+      .replace('>Sort: Newest</option>', `>${escHtml(ES.srt_new)}</option>`)
+      .replace(/href="\/how-we-do-it"/g, 'href="/es/how-we-do-it"')
+      .replace(/href="\/meet-amanda"/g, 'href="/es/meet-amanda"')
+      .replace(/href="\/community"/g, 'href="/es/community"');
   }
 
   if (p.file === 'wholesale-pallets.html') {

@@ -150,6 +150,8 @@
       h1_line2: ' Every Week.',
       story:
         'We bring in truckloads of overstock and shelf-pulls from America’s leading retailers, inspect and test items in-house here in Williamsburg, and stock our showroom shelves and treasure-hunt bins every week.',
+      seoSummary:
+        'Williamsburg’s woman-owned discount outlet, treasure-hunt bin store, and wholesale pallet liquidator at 7521-E Richmond Rd—get thrift-store prices (40–70% below retail every day plus $4–$1 bins) on brand-new big-box overstock and Suite 9 wholesale liquidation pallets.',
       feat1: 'Inspected & Tested In-House',
       feat2: '19 Storewide Departments',
       feat3: 'Showroom Shelves & Treasure Bins',
@@ -173,6 +175,8 @@
       h1_line2: ' Cada Semana.',
       story:
         'Traemos camiones de excedentes de las principales tiendas del país, revisamos y probamos los artículos aquí en Williamsburg, y surtimos nuestros estantes y contenedores del tesoro cada semana.',
+      seoSummary:
+        'Tienda outlet de descuento, contenedores del tesoro y venta mayorista de paletas de liquidación propiedad de mujer en 7521-E Richmond Rd, Williamsburg, VA—ahorre 40% a 70% bajo el precio minorista todos los días.',
       feat1: 'Revisado y Probado en Tienda',
       feat2: '19 Departamentos en Tienda',
       feat3: 'Estantes y Bins del Tesoro',
@@ -392,6 +396,7 @@
                 <p class="text-sm sm:text-[15px] font-medium text-[#0a2540]/80 leading-relaxed">
                   ${esc(c.story)}
                 </p>
+                <p class="sr-only">${esc(c.seoSummary)}</p>
 
                 <!-- Clean Feature Row -->
                 <ul class="space-y-2 pt-0.5 text-xs sm:text-sm font-bold text-[#0a2540]">
