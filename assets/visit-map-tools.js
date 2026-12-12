@@ -699,11 +699,11 @@
              4. Providential Rain Church (Suite C — Closed Norge Bazaar Omitted)
              ============================================================== -->
         <g filter="url(#svCardShadow)">
-          <line x1="578" y1="149" x2="578" y2="213" stroke="#0a2540" stroke-width="4.4" stroke-linecap="round" />
-          <line x1="578" y1="149" x2="578" y2="213" stroke="#29d3ff" stroke-width="2.3" stroke-linecap="round" />
+          <line x1="578" y1="185" x2="578" y2="213" stroke="#0a2540" stroke-width="4.4" stroke-linecap="round" />
+          <line x1="578" y1="185" x2="578" y2="213" stroke="#29d3ff" stroke-width="2.3" stroke-linecap="round" />
           <polygon points="578,222 571,210 585,210" fill="#29d3ff" stroke="#0a2540" stroke-width="1.8" stroke-linejoin="round" />
-          <rect x="532" y="112" width="92" height="37" rx="8.5" fill="#0d2542" stroke="#29d3ff" stroke-width="2.0" />
-          <image href="/assets/plaza/providential-rain.webp?v=${V}" x="538" y="115.5" width="80" height="30" preserveAspectRatio="xMidYMid meet" />
+          <rect x="532" y="148" width="92" height="37" rx="8.5" fill="#0d2542" stroke="#29d3ff" stroke-width="2.0" />
+          <image href="/assets/plaza/providential-rain.webp?v=${V}" x="538" y="151.5" width="80" height="30" preserveAspectRatio="xMidYMid meet" />
         </g>
 
         <!-- ==============================================================
@@ -755,7 +755,7 @@
         </g>
 
         <!-- Live 60fps Animated Price Point Mascot in the Sky Pointing Down at Suite E -->
-        <g transform="translate(456, 212) scale(0.47) translate(-118, -235)" filter="url(#svHeroGlow)">
+        <g transform="translate(472, 198) scale(0.54) translate(-118, -235)" filter="url(#svHeroGlow)">
           <g data-sv-jump>
             <g data-sv-point></g>
             <g data-sv-wave></g>
