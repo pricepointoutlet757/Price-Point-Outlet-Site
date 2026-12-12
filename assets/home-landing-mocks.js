@@ -281,10 +281,10 @@
         btn.setAttribute('aria-pressed', isOn ? 'true' : 'false');
         if (isOn) {
           btn.className =
-            'min-h-[48px] shrink-0 inline-flex items-center gap-2.5 pl-1.5 pr-4 py-1.5 rounded-xl bg-[#0a2540] text-white border border-[#0a2540] shadow-sm transition-all';
+            'min-h-[48px] shrink-0 inline-flex items-center gap-2.5 pl-1.5 pr-4 py-1.5 rounded-xl hm-dept-pill--active transition-all';
         } else {
           btn.className =
-            'min-h-[48px] shrink-0 inline-flex items-center gap-2.5 pl-1.5 pr-4 py-1.5 rounded-xl bg-white hover:bg-[#0a2540]/[0.04] text-[#0a2540] border border-[#0a2540]/12 transition-all';
+            'min-h-[48px] shrink-0 inline-flex items-center gap-2.5 pl-1.5 pr-4 py-1.5 rounded-xl hm-dept-pill transition-all';
         }
       });
     }
@@ -379,35 +379,32 @@
       const title = catTitle(curCat, lang);
 
       mount.innerHTML = `
-        <section id="homeEditorialRoot" class="${userPaused ? 'hm-paused ' : ''}hm-editorial-card rounded-3xl overflow-hidden">
-          <!-- Crisp 4-Color Brand Architectural Hairline -->
-          <div class="hm-brand-hairline" aria-hidden="true"></div>
-
-          <!-- Spacious 12-Column Editorial Hero Split -->
+        <section id="homeEditorialRoot" class="${userPaused ? 'hm-paused ' : ''}hm-editorial-card rounded-[2.25rem] overflow-hidden">
+          <!-- Spacious 12-Column Dark Prism Hero Split -->
           <div class="p-6 sm:p-8 lg:p-10">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10 items-center">
-              <!-- Left Column: Calm, Confident Brand Story -->
+              <!-- Left Column: Calm, Confident Brand Story on Dark Prism Surface -->
               <div class="lg:col-span-5 space-y-5">
-                <h1 class="font-display text-3xl sm:text-4xl xl:text-[2.7rem] text-[#0a2540] leading-[1.1] tracking-tight">
+                <h1 class="font-display text-3xl sm:text-4xl xl:text-[2.7rem] text-white leading-[1.1] tracking-tight">
                   <span class="block">${esc(c.h1_line1)}</span>
-                  <span class="block mt-1"><span class="text-[#ff1fa9]">${esc(c.h1_hl)}</span>${esc(c.h1_line2)}</span>
+                  <span class="block mt-1"><span class="text-[#ffde59]">${esc(c.h1_hl)}</span>${esc(c.h1_line2)}</span>
                 </h1>
 
-                <p class="text-sm sm:text-[15px] font-medium text-[#0a2540]/80 leading-relaxed">
+                <p class="text-sm sm:text-[15px] font-medium text-white/85 leading-relaxed">
                   ${esc(c.story)}
                 </p>
                 <p class="sr-only">${esc(c.seoSummary)}</p>
 
                 <!-- Clean Feature Row -->
-                <ul class="space-y-2 pt-0.5 text-xs sm:text-sm font-bold text-[#0a2540]">
+                <ul class="space-y-2 pt-0.5 text-xs sm:text-sm font-bold text-white">
                   <li class="flex items-center gap-2.5">
-                    <span class="w-5 h-5 rounded-full bg-[#00d09c]/20 text-[#0a2540] inline-flex items-center justify-center shrink-0" aria-hidden="true">
+                    <span class="w-5 h-5 rounded-full bg-[#00d09c]/25 border border-[#00d09c]/60 text-[#00d09c] inline-flex items-center justify-center shrink-0" aria-hidden="true">
                       <svg viewBox="0 0 16 16" width="12" height="12"><path d="M3.5 8.5 6.5 11.5l6-6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
                     </span>
                     <span>${esc(c.feat1)}</span>
                   </li>
                   <li class="flex items-center gap-2.5">
-                    <span class="w-5 h-5 rounded-full bg-[#ffde59]/45 text-[#0a2540] inline-flex items-center justify-center shrink-0" aria-hidden="true">
+                    <span class="w-5 h-5 rounded-full bg-[#ffde59]/25 border border-[#ffde59]/60 text-[#ffde59] inline-flex items-center justify-center shrink-0" aria-hidden="true">
                       <svg viewBox="0 0 16 16" width="12" height="12"><path d="M3.5 8.5 6.5 11.5l6-6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
                     </span>
                     <span>${esc(c.feat3)}</span>
@@ -416,14 +413,14 @@
 
                 <!-- Refined CTA Actions -->
                 <div class="flex flex-wrap items-center gap-3 pt-1">
-                  <a href="#hot-deals" class="min-h-[48px] inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#0a2540] hover:bg-[#13365c] text-[#ffde59] text-xs sm:text-sm font-extrabold shadow-md transition-colors">
+                  <a href="#hot-deals" class="min-h-[48px] inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#ffde59] hover:brightness-105 text-[#0a2540] text-xs sm:text-sm font-extrabold shadow-md transition-all">
                     <span>${esc(c.ctaDeals)}</span>
                     <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
                       <path d="M8 3v10M4 9l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
                     </svg>
                   </a>
 
-                  <a href="${lang === 'es' ? '/es/how-we-do-it' : '/how-we-do-it'}" class="min-h-[48px] inline-flex items-center gap-2 px-5 py-3 rounded-full bg-white hover:bg-[#f4f6f9] text-[#0a2540] border border-[#0a2540]/20 text-xs sm:text-sm font-extrabold transition-colors">
+                  <a href="${lang === 'es' ? '/es/how-we-do-it' : '/how-we-do-it'}" class="min-h-[48px] inline-flex items-center gap-2 px-5 py-3 rounded-full bg-white/10 hover:bg-white/20 text-white border border-white/25 text-xs sm:text-sm font-extrabold transition-colors">
                     <span>${esc(c.ctaHow)}</span>
                     <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
                       <path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
@@ -434,7 +431,7 @@
 
               <!-- Right Column: Single High-Resolution 5-Product Category Vignette Stage -->
               <div class="lg:col-span-7">
-                <div id="hmVignetteStage" class="hm-vignette-stage rounded-2xl border border-[#0a2540]/12">
+                <div id="hmVignetteStage" class="hm-vignette-stage rounded-2xl">
                   <!-- Base Buffer Image -->
                   <img
                     id="hmStageBaseImg"
@@ -524,13 +521,13 @@
             </div>
           </div>
 
-          <!-- Curated Department Visual Selector Strip (Static & User-Controlled, Zero Marquee Clutter) -->
-          <div class="bg-[#F8FAFC] border-t border-[#0a2540]/10 px-5 sm:px-8 py-4 flex items-center gap-2.5">
+          <!-- Curated Department Visual Selector Strip (Frosted Dark-Glass Dock) -->
+          <div class="hm-dept-dock px-5 sm:px-8 py-4 flex items-center gap-2.5">
             <button
               type="button"
               id="hmStripScrollL"
               aria-label="${esc(c.scrollLeftAria)}"
-              class="hidden sm:flex w-8 h-8 shrink-0 rounded-full bg-white hover:bg-[#0a2540]/[0.05] border border-[#0a2540]/15 text-[#0a2540] items-center justify-center transition-colors"
+              class="hidden sm:flex w-8 h-8 shrink-0 rounded-full hm-dept-scroll-btn items-center justify-center transition-colors"
             >
               <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M9.5 4 5.5 8l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </button>
@@ -545,9 +542,7 @@
                     data-cat-idx="${idx}"
                     aria-pressed="${isOn ? 'true' : 'false'}"
                     class="min-h-[48px] shrink-0 inline-flex items-center gap-2.5 pl-1.5 pr-4 py-1.5 rounded-xl ${
-                      isOn
-                        ? 'bg-[#0a2540] text-white border border-[#0a2540] shadow-sm'
-                        : 'bg-white hover:bg-[#0a2540]/[0.04] text-[#0a2540] border border-[#0a2540]/12'
+                      isOn ? 'hm-dept-pill--active' : 'hm-dept-pill'
                     } transition-all"
                   >
                     <img
@@ -557,7 +552,7 @@
                       height="30"
                       loading="lazy"
                       decoding="async"
-                      class="w-12 h-[30px] rounded-lg object-cover shrink-0 bg-[#0a2540]/10"
+                      class="w-12 h-[30px] rounded-lg object-cover shrink-0 bg-white/10"
                     />
                     <span class="text-xs font-bold whitespace-nowrap">${esc(label)}</span>
                   </button>
@@ -569,7 +564,7 @@
               type="button"
               id="hmStripScrollR"
               aria-label="${esc(c.scrollRightAria)}"
-              class="hidden sm:flex w-8 h-8 shrink-0 rounded-full bg-white hover:bg-[#0a2540]/[0.05] border border-[#0a2540]/15 text-[#0a2540] items-center justify-center transition-colors"
+              class="hidden sm:flex w-8 h-8 shrink-0 rounded-full hm-dept-scroll-btn items-center justify-center transition-colors"
             >
               <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M6.5 4 10.5 8l-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </button>

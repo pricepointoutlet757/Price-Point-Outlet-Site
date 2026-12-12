@@ -1133,56 +1133,56 @@
     const status = getStoreStatus();
 
     mount.innerHTML = `
-      <header class="bg-white/95 backdrop-blur-xl border-b-[3px] border-[#0a2540] pt-4 px-4 sm:px-6 lg:sticky lg:top-0 z-40 shadow-sm">
+      <header class="pt-4 pb-3 px-4 sm:px-6 lg:sticky lg:top-0 z-40">
         <div class="max-w-7xl mx-auto flex flex-col items-center gap-4">
           <div class="w-full grid grid-cols-1 lg:grid-cols-[1fr_auto_1fr] items-center gap-3.5">
-            <!-- Left: Address Pill Linking to Visit & Contact Us -->
+            <!-- Left: Frosted Glass Address Pill Linking to Visit & Contact Us -->
             <div class="flex justify-center lg:justify-start order-2 lg:order-1">
-              <a href="${routeHref('/visit')}" class="group inline-flex items-center gap-2.5 min-h-[48px] px-3.5 py-2 rounded-2xl bg-[#F4F6F9]/80 hover:bg-[#00d09c]/15 border border-[#0a2540]/10 hover:border-[#00d09c] transition-all">
-                <span class="w-9 h-9 rounded-xl bg-[#ff1fa9]/15 text-[#0a2540] flex items-center justify-center shrink-0 group-hover:bg-[#ff1fa9] transition-colors">
+              <a href="${routeHref('/visit')}" class="group inline-flex items-center gap-2.5 min-h-[48px] px-3.5 py-2 rounded-2xl ppo-hdr-glass-pill transition-all">
+                <span class="w-9 h-9 rounded-xl ppo-hdr-icon-magenta flex items-center justify-center shrink-0 transition-colors">
                   <i data-lucide="map-pin" class="w-4 h-4" aria-hidden="true"></i>
                 </span>
                 <span class="text-left leading-snug">
-                  <span class="block text-[11px] font-extrabold uppercase tracking-wider text-[#0a2540]/65">${esc(t('hdr_loc_kicker'))}</span>
-                  <span class="block text-xs sm:text-sm font-extrabold text-[#0a2540] underline decoration-[#00d09c] decoration-2 underline-offset-4 group-hover:decoration-[#ff1fa9]">${esc(t('hdr_address'))}</span>
+                  <span class="block text-[11px] font-extrabold uppercase tracking-wider text-white/70 group-hover:text-[#00d09c] transition-colors">${esc(t('hdr_loc_kicker'))}</span>
+                  <span class="block text-xs sm:text-sm font-extrabold text-white underline decoration-[#00d09c] decoration-2 underline-offset-4 group-hover:decoration-[#ff1fa9]">${esc(t('hdr_address'))}</span>
                 </span>
               </a>
             </div>
 
-            <!-- Center: Enlarged Storefront Logo -->
+            <!-- Center: White Studio Island Storefront Logo -->
             <div class="flex justify-center order-1 lg:order-2">
-              <a href="${routeHref('/')}" class="inline-flex items-center justify-center py-0.5 shrink-0" aria-label="Price Point Outlet Home">
-                <img src="/assets/logo.svg" alt="Price Point Outlet" width="320" height="142" fetchpriority="high" class="h-20 sm:h-24 lg:h-[96px] w-auto object-contain" />
+              <a href="${routeHref('/')}" class="ppo-hdr-logo-island inline-flex items-center justify-center shrink-0" aria-label="Price Point Outlet Home">
+                <img src="/assets/logo.svg" alt="Price Point Outlet" width="320" height="142" fetchpriority="high" class="h-16 sm:h-20 lg:h-[84px] w-auto object-contain" />
               </a>
             </div>
 
-            <!-- Right: Descriptive Store Hours + Language Switch -->
+            <!-- Right: Frosted Glass Store Hours + Language Switch -->
             <div class="flex flex-wrap items-center justify-center lg:justify-end gap-2.5 order-3">
-              <a href="${routeHref('/visit')}" class="inline-flex items-center gap-2.5 min-h-[48px] px-3.5 py-2 rounded-2xl bg-[#F4F6F9]/80 hover:bg-[#ffde59]/30 border border-[#0a2540]/10 hover:border-[#0a2540]/30 transition-all">
-                <span class="w-9 h-9 rounded-xl bg-[#00d09c]/20 text-[#0a2540] flex items-center justify-center shrink-0">
+              <a href="${routeHref('/visit')}" class="inline-flex items-center gap-2.5 min-h-[48px] px-3.5 py-2 rounded-2xl ppo-hdr-glass-pill ppo-hdr-glass-pill--hours transition-all">
+                <span class="w-9 h-9 rounded-xl ppo-hdr-icon-mint flex items-center justify-center shrink-0">
                   <i data-lucide="clock" class="w-4 h-4" aria-hidden="true"></i>
                 </span>
                 <span class="text-left leading-snug">
-                  <span class="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#0a2540]/65">
-                    <span class="w-2 h-2 rounded-full ${status.open ? 'bg-[#00d09c] animate-pulse' : status.special ? 'bg-[#ff1fa9]' : 'bg-[#ffde59] border border-[#0a2540]/40'}"></span>
+                  <span class="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider ${status.open ? 'text-[#00d09c]' : 'text-white/75'}">
+                    <span class="w-2 h-2 rounded-full ${status.open ? 'bg-[#00d09c] animate-pulse' : status.special ? 'bg-[#ff1fa9]' : 'bg-[#ffde59]'}"></span>
                     <span>${esc(status.badge)}</span>
                   </span>
-                  <span class="block text-xs sm:text-sm font-extrabold text-[#0a2540]">${esc(status.subline || t('hdr_hours_full'))}</span>
+                  <span class="block text-xs sm:text-sm font-extrabold text-white">${esc(status.subline || t('hdr_hours_full'))}</span>
                 </span>
               </a>
 
-              <button id="langSwitchBtn" type="button" aria-label="¡Se habla español! Switch language between English and Spanish" class="group min-h-[48px] inline-flex flex-col items-center justify-center gap-1 px-1.5 rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ff1fa9]">
-                <span lang="es" class="text-[10.5px] font-bold tracking-wide text-[#0a2540]/65 group-hover:text-[#0a2540] leading-none transition-colors">¡Se habla español!</span>
-                <span class="inline-flex items-center gap-0.5 p-0.5 rounded-full bg-[#F4F6F9]/90 border border-[#0a2540]/12 group-hover:border-[#0a2540]/28 transition-all">
+              <button id="langSwitchBtn" type="button" aria-label="¡Se habla español! Switch language between English and Spanish" class="group min-h-[48px] inline-flex flex-col items-center justify-center gap-1 px-1.5 rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffde59]">
+                <span lang="es" class="text-[10.5px] font-bold tracking-wide text-[#ffde59] leading-none transition-colors">¡Se habla español!</span>
+                <span class="ppo-lang-capsule inline-flex items-center gap-0.5 p-0.5 rounded-full transition-all">
                   <span class="px-2.5 py-1 rounded-full text-[11px] leading-none transition-all ${
                     lang === 'en'
-                      ? 'bg-white text-[#0a2540] font-extrabold shadow-sm ring-1 ring-[#0a2540]/10'
-                      : 'text-[#0a2540]/55 group-hover:text-[#0a2540]/80 font-semibold'
+                      ? 'bg-[#ffde59] text-[#0a2540] font-extrabold shadow-sm'
+                      : 'text-white/70 group-hover:text-white font-semibold'
                   }">EN</span>
                   <span class="px-2.5 py-1 rounded-full text-[11px] leading-none transition-all ${
                     lang === 'es'
-                      ? 'bg-white text-[#0a2540] font-extrabold shadow-sm ring-1 ring-[#0a2540]/10'
-                      : 'text-[#0a2540]/55 group-hover:text-[#0a2540]/80 font-semibold'
+                      ? 'bg-[#ffde59] text-[#0a2540] font-extrabold shadow-sm'
+                      : 'text-white/70 group-hover:text-white font-semibold'
                   }">ES</span>
                 </span>
               </button>
@@ -1193,11 +1193,11 @@
             <div class="hdr-nav-grid">
               ${PAGES.map((p) => {
                 const on = activePage === p.id;
-                return `<a href="${routeHref(p.href)}" style="--tab-accent:${p.accent}" ${on ? 'aria-current="page"' : ''} class="nav-2line-link hdr-awning-tab px-3.5 pt-3 pb-2.5">
+                return `<a href="${routeHref(p.href)}" style="--tab-accent:${p.accent}" ${on ? 'aria-current="page"' : ''} class="nav-2line-link hdr-awning-tab px-3.5">
                   <span class="hdr-tab-l1 text-[10px] font-extrabold uppercase tracking-wider ${
-                    on ? 'text-[#00d09c]' : 'text-[#0a2540]/65'
+                    on ? 'text-[#00d09c]' : 'text-white/70'
                   }">${esc(t(p.l1))}</span> <span class="hdr-tab-l2 text-xs font-black uppercase tracking-tight ${
-                    on ? 'text-[#ffde59]' : 'text-[#0a2540]'
+                    on ? 'text-[#ffde59]' : 'text-white'
                   }">${esc(t(p.l2))}</span>
                 </a>`;
               }).join('')}

@@ -25,21 +25,19 @@ body {
   overflow-x: hidden;
 }
 
-/* Fixed 60fps Deep Navy (#0a2540) Vault + Ambient Backlit Showroom Light Pools */
+/* Fixed 60fps Midnight-Aurora Silk Backdrop (Style 2) */
 body::before {
   content: '';
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background-color: #0a2540;
+  background-color: #051324;
   background-image:
-    radial-gradient(circle 560px at 8% 26%, rgba(255, 31, 169, 0.26), transparent 72%),
-    radial-gradient(circle 580px at 92% 30%, rgba(0, 208, 156, 0.25), transparent 72%),
-    radial-gradient(ellipse 700px 300px at 50% 8%, rgba(255, 222, 89, 0.20), transparent 74%),
-    radial-gradient(circle 520px at 16% 84%, rgba(0, 208, 156, 0.22), transparent 72%),
-    radial-gradient(circle 520px at 86% 82%, rgba(255, 31, 169, 0.24), transparent 72%),
-    radial-gradient(ellipse 95% 62% at 50% 20% var(--in-oklab), #123c68 0%, #0a2540 55%, #041120 100%);
+    radial-gradient(ellipse 70% 40% at 18% 15%, rgba(255, 31, 169, 0.20), transparent 68%),
+    radial-gradient(ellipse 70% 42% at 82% 20%, rgba(0, 208, 156, 0.20), transparent 68%),
+    radial-gradient(ellipse 90% 55% at 50% 100%, rgba(18, 62, 108, 0.65), transparent 75%),
+    linear-gradient(180deg, #061629 0%, #0a2540 50%, #051324 100%);
 }
 
 .font-display {
@@ -149,7 +147,9 @@ body::before {
 }
 
 .hard-shadow {
-  box-shadow: 5px 5px 0 0 #0a2540;
+  box-shadow:
+    0 0 0 1px rgba(0, 208, 156, 0.28),
+    0 22px 46px -14px rgba(2, 8, 18, 0.72);
 }
 
 @keyframes pageEnter {
@@ -341,35 +341,95 @@ body::before {
 
 .hdr-awning-tab {
   position: relative;
-  background-color: #f4f6f9;
-  border: 2px solid rgba(10, 37, 64, 0.14);
-  border-bottom: 0;
-  border-radius: 1rem 1rem 0 0;
+  background-color: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 0.9rem;
+  padding-top: 0.55rem;
+  padding-bottom: 0.5rem;
   overflow: hidden;
-  transition: background-color 150ms ease, border-color 150ms ease;
+  transition: background-color 150ms ease, border-color 150ms ease, transform 150ms ease;
 }
 
 .hdr-awning-tab::before {
   content: "";
   position: absolute;
   inset: 0 0 auto 0;
-  height: 4px;
+  height: 3.5px;
   background-color: var(--tab-accent, #00d09c);
 }
 
 .hdr-awning-tab:hover {
-  background-color: #ffffff;
-  border-color: #0a2540;
+  background-color: rgba(255, 255, 255, 0.15);
+  border-color: var(--tab-accent, #00d09c);
+  transform: translateY(-1px);
 }
 
 .hdr-awning-tab[aria-current="page"] {
-  background-color: #0a2540;
-  border-color: #0a2540;
+  background: linear-gradient(180deg, rgba(255, 222, 89, 0.20) 0%, rgba(0, 208, 156, 0.18) 100%);
+  border: 1.5px solid #ffde59;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
 }
 
 .hdr-awning-tab[aria-current="page"]::before {
-  height: 5px;
+  height: 4px;
   background-color: #ffde59;
+}
+
+/* Dark Glass Header Pills, Icons & White Studio Logo Island */
+.ppo-hdr-logo-island {
+  background-color: #ffffff;
+  padding: 0.45rem 1.25rem;
+  border-radius: 1.25rem;
+  border: 2px solid rgba(0, 208, 156, 0.55);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.34);
+  transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.ppo-hdr-logo-island:hover {
+  border-color: #ffde59;
+  transform: translateY(-1px);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.42);
+}
+
+.ppo-hdr-glass-pill {
+  background-color: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.ppo-hdr-glass-pill:hover {
+  background-color: rgba(255, 255, 255, 0.14);
+  border-color: #00d09c;
+}
+
+.ppo-hdr-glass-pill--hours:hover {
+  border-color: rgba(255, 222, 89, 0.72);
+}
+
+.ppo-hdr-icon-magenta {
+  background-color: rgba(255, 31, 169, 0.22);
+  border: 1px solid rgba(255, 31, 169, 0.42);
+  color: #ff8ad4;
+}
+
+.group:hover .ppo-hdr-icon-magenta {
+  background-color: #ff1fa9;
+  border-color: #ff1fa9;
+  color: #ffffff;
+}
+
+.ppo-hdr-icon-mint {
+  background-color: rgba(0, 208, 156, 0.20);
+  border: 1px solid rgba(0, 208, 156, 0.42);
+  color: #00d09c;
+}
+
+.ppo-lang-capsule {
+  background-color: rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.20);
+}
+
+.group:hover .ppo-lang-capsule {
+  border-color: rgba(255, 222, 89, 0.65);
 }
 
 .hdr-nav-grid {
@@ -404,37 +464,66 @@ body::before {
 }
 
 /* ==========================================================================
-   Editorial 19-Department Realistic Vignette Showcase (Clean, Calm, Upscale)
+   Editorial 19-Department Realistic Vignette Showcase — Box Style 1 Dark Prism Hero
    ========================================================================== */
 .hm-editorial-card {
-  background: linear-gradient(135deg, #ffffff 0%, #f9fbfe 58%, #fef9fc 100%);
-  border: 1.5px solid rgba(10, 37, 64, 0.12);
-  box-shadow:
-    0 20px 48px -22px rgba(10, 37, 64, 0.16),
-    0 2px 8px rgba(10, 37, 64, 0.04);
+  color: #ffffff;
+  border: 2.5px solid transparent !important;
+  background:
+    radial-gradient(ellipse 62% 82% at 96% 12%, rgba(0, 208, 156, 0.22), transparent 64%) padding-box,
+    radial-gradient(ellipse 55% 75% at 4% 88%, rgba(255, 31, 169, 0.22), transparent 64%) padding-box,
+    repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.026) 0 1px, transparent 1px 10px) padding-box,
+    linear-gradient(135deg, #0c2d50 0%, #081e36 58%, #06172a 100%) padding-box,
+    linear-gradient(120deg, #ff1fa9 0%, #ffde59 48%, #00d09c 100%) border-box !important;
+  box-shadow: 0 26px 54px -12px rgba(2, 8, 18, 0.84) !important;
 }
 
 .hm-brand-hairline {
-  height: 4px;
-  background: linear-gradient(
-    90deg,
-    #ff1fa9 0%,
-    #ff1fa9 25%,
-    #00d09c 25%,
-    #00d09c 50%,
-    #ffde59 50%,
-    #ffde59 75%,
-    #0a2540 75%,
-    #0a2540 100%
-  );
+  display: none;
 }
 
 .hm-vignette-stage {
   position: relative;
   aspect-ratio: 16 / 10;
-  background-color: #0a2540;
+  background-color: #051324;
   overflow: hidden;
-  box-shadow: 0 18px 40px -18px rgba(10, 37, 64, 0.35);
+  border: 1.5px solid rgba(255, 255, 255, 0.24) !important;
+  box-shadow: 0 20px 44px -14px rgba(0, 0, 0, 0.65);
+}
+
+.hm-dept-dock {
+  background: rgba(5, 18, 34, 0.62);
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.hm-dept-pill {
+  background-color: rgba(255, 255, 255, 0.075);
+  color: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.hm-dept-pill:hover {
+  background-color: rgba(255, 255, 255, 0.15);
+  border-color: #00d09c;
+  color: #ffffff;
+}
+
+.hm-dept-pill--active {
+  background: linear-gradient(180deg, rgba(255, 222, 89, 0.22) 0%, rgba(0, 208, 156, 0.18) 100%);
+  color: #ffde59;
+  border: 1.5px solid #ffde59;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.32);
+}
+
+.hm-dept-scroll-btn {
+  background-color: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+}
+
+.hm-dept-scroll-btn:hover {
+  background-color: rgba(255, 255, 255, 0.2);
+  border-color: #ffde59;
 }
 
 @keyframes hmLensFadeIn {
@@ -487,22 +576,20 @@ body::before {
 }
 
 /* ==========================================================================
-   Option 1 Backlit LED Lightbox Underglow + Optical Rim Spotlights
-   Applied to Header, Footer, and Every Top-Level Card Across All Pages
+   Style 2: Deep Navy Frosted Glass Header, Luminous Prism Rim Cards & Vault Footer
    ========================================================================== */
 
-/* Header: Optical Tricolor Bottom Rim + Downward Backlit Lightbox Underglow */
+/* Header: Deep Navy Frosted Glass + Low-Profile Prism Rim */
 #siteHeader > header {
   position: relative;
   overflow: visible;
-  border-bottom: 3px solid transparent !important;
+  background: linear-gradient(180deg, rgba(8, 28, 50, 0.96) 0%, rgba(10, 37, 64, 0.94) 100%);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  padding-bottom: 0.75rem;
+  border-bottom: 2.5px solid transparent !important;
   background-clip: padding-box;
-  box-shadow:
-    0 3px 0 0 #00d09c,
-    0 14px 38px rgba(3, 10, 22, 0.58),
-    -180px 16px 52px rgba(255, 31, 169, 0.42),
-    0 18px 54px rgba(0, 208, 156, 0.38),
-    180px 16px 52px rgba(255, 222, 89, 0.40);
+  box-shadow: 0 18px 40px rgba(2, 8, 18, 0.56);
 }
 
 @media (min-width: 1024px) {
@@ -517,8 +604,8 @@ body::before {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: -3px;
-  height: 3px;
+  bottom: -2.5px;
+  height: 2.5px;
   background: linear-gradient(
     90deg,
     #ff1fa9 0%,
@@ -536,7 +623,7 @@ body::before {
   left: 0;
   right: 0;
   top: 100%;
-  height: 32px;
+  height: 14px;
   background: linear-gradient(
     90deg var(--in-oklab),
     rgba(255, 31, 169, 0.82) 0%,
@@ -544,22 +631,19 @@ body::before {
     rgba(0, 208, 156, 0.80) 70%,
     rgba(255, 31, 169, 0.82) 100%
   );
-  filter: blur(20px);
+  filter: blur(14px);
+  opacity: 0.55;
   pointer-events: none;
   z-index: -1;
 }
 
-/* Footer: Optical Tricolor Top Rim + Upward Backlit Lightbox Underglow */
+/* Footer: Deep Navy Vault + Low-Profile Prism Top Sheen */
 #siteFooter > footer {
   position: relative;
   overflow: visible;
-  border-top: 3px solid transparent !important;
-  box-shadow:
-    0 -3px 0 0 #ff1fa9,
-    0 -16px 42px rgba(3, 10, 22, 0.65),
-    -180px -18px 58px rgba(255, 31, 169, 0.48),
-    0 -20px 60px rgba(255, 222, 89, 0.40),
-    180px -18px 58px rgba(0, 208, 156, 0.48);
+  background: linear-gradient(180deg, #081d34 0%, #051324 100%);
+  border-top: 2.5px solid transparent !important;
+  box-shadow: 0 -16px 40px rgba(2, 8, 18, 0.62);
 }
 
 #siteFooter > footer::before {
@@ -567,8 +651,8 @@ body::before {
   position: absolute;
   left: 0;
   right: 0;
-  top: -3px;
-  height: 3px;
+  top: -2.5px;
+  height: 2.5px;
   background: linear-gradient(
     90deg,
     #ff1fa9 0%,
@@ -585,47 +669,162 @@ body::before {
   left: 0;
   right: 0;
   bottom: 100%;
-  height: 36px;
+  height: 16px;
   background: linear-gradient(
     90deg var(--in-oklab),
     rgba(255, 31, 169, 0.86) 0%,
     rgba(255, 222, 89, 0.78) 50%,
     rgba(0, 208, 156, 0.86) 100%
   );
-  filter: blur(22px);
+  filter: blur(16px);
+  opacity: 0.5;
   pointer-events: none;
   z-index: -1;
 }
 
-/* Keep all page cards clean (zero colored card glow) with crisp grounded depth on #0a2540 */
+/* ==========================================================================
+   Box Style 1: Prism Gradient Border Rings, Color-Coded Top Bars & Inner Stripes
+   ========================================================================== */
+
+/* 1. Top-Level Dark Navy Boxes: 2.5px True Brand-Gradient Ring + Diagonal Pinstripe & Corner Aurora */
 body main > section.bg-\[\#0a2540\],
+body main > section > div.bg-\[\#0a2540\],
 body #directions > div.bg-\[\#0a2540\],
 body #contact > div.bg-\[\#0a2540\] {
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  box-shadow: 0 22px 48px -12px rgba(2, 8, 18, 0.72);
+  border: 2.5px solid transparent !important;
+  background:
+    radial-gradient(ellipse 65% 85% at 96% 12%, rgba(0, 208, 156, 0.22), transparent 62%) padding-box,
+    radial-gradient(ellipse 55% 75% at 4% 92%, rgba(255, 31, 169, 0.20), transparent 62%) padding-box,
+    repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.026) 0 1px, transparent 1px 10px) padding-box,
+    linear-gradient(135deg, #0b2b4c 0%, #081e36 100%) padding-box,
+    linear-gradient(120deg, #ff1fa9 0%, #ffde59 48%, #00d09c 100%) border-box !important;
+  box-shadow: 0 24px 50px -12px rgba(2, 8, 18, 0.82) !important;
 }
 
-body main .hm-editorial-card,
-body #homeLandingMount > section,
+/* 2. Showroom Filter Toolbar: 4.5px Tricolor Top Bar + 2px Prism Gradient Ring */
+body #showroomToolbar {
+  border: 2px solid transparent !important;
+  background:
+    linear-gradient(90deg, #ff1fa9 0%, #ffde59 50%, #00d09c 100%) 0 0 / 100% 4.5px no-repeat padding-box,
+    linear-gradient(135deg, #ffffff 0%, #f8fbff 100%) padding-box,
+    linear-gradient(120deg, #ff1fa9 0%, #ffde59 50%, #00d09c 100%) border-box !important;
+  box-shadow: 0 22px 46px -12px rgba(2, 8, 18, 0.76) !important;
+}
+
+/* 3. Full-Width White Section Boxes: 5px Tricolor Top Bar + 2px Prism Gradient Ring */
 body main > section.bg-white,
+body main > section > div.bg-white,
 body #directions > div.bg-white,
 body #campus-map,
 body #contact > div.bg-white,
 body[data-page="404"] main > div.bg-white,
-body #showroomToolbar,
-body #showroomGrid > article,
-body #showroomGrid > div.bg-white,
-body main > section > a.rounded-3xl,
-body main > section > article.bg-white,
-body main > section > div > article.bg-white,
-body #reviewsGrid > article {
-  box-shadow: 0 18px 40px -12px rgba(2, 8, 18, 0.65);
+body #showroomGrid > div.bg-white {
+  border: 2px solid transparent !important;
+  background:
+    linear-gradient(90deg, #ff1fa9 0%, #ffde59 50%, #00d09c 100%) 0 0 / 100% 5px no-repeat padding-box,
+    linear-gradient(180deg, #ffffff 0%, #f9fbfe 100%) padding-box,
+    linear-gradient(120deg, #00d09c 0%, #ffde59 50%, #ff1fa9 100%) border-box !important;
+  box-shadow: 0 24px 48px -12px rgba(2, 8, 18, 0.78) !important;
 }
 
-body #showroomGrid > article:hover,
+/* 4. Color-Coded Paired & Multi-Column Cards (Magenta / Mint / Yellow Top Bars + Tinted Wash + Prism Ring) */
+
+/* Magenta-Themed Feature Cards (Online Resellers, Meet Amanda Portal, CHKD, Marketing Role) */
+body .wp-pillar-card--online,
+body main > section > a.rounded-3xl:nth-of-type(2),
+body[data-page="community"] main > section > article.bg-white:nth-of-type(2),
+body[data-page="jobs"] main > section > div > article.bg-white:nth-of-type(3) {
+  border: 2px solid transparent !important;
+  background:
+    linear-gradient(90deg, #ff1fa9 0%, #ff7ad1 100%) 0 0 / 100% 5px no-repeat padding-box,
+    linear-gradient(180deg, #ffeaf7 0%, #ffffff 42%) padding-box,
+    linear-gradient(160deg, #ff1fa9 0%, rgba(255, 222, 89, 0.85) 100%) border-box !important;
+  box-shadow: 0 22px 46px -12px rgba(2, 8, 18, 0.76) !important;
+}
+
+/* Mint-Themed Feature Cards (Brick-and-Mortar Retailers, Suite E Storefront, How We Do It Portal, Habitat ReStore, Retail Role) */
+body .wp-pillar-card--retail,
+body .vs-suite-card--e,
+body main > section > a.rounded-3xl:nth-of-type(1),
+body[data-page="community"] main > section > article.bg-white:nth-of-type(1),
+body[data-page="jobs"] main > section > div > article.bg-white:nth-of-type(1) {
+  border: 2px solid transparent !important;
+  background:
+    linear-gradient(90deg, #00d09c 0%, #ffde59 100%) 0 0 / 100% 5px no-repeat padding-box,
+    linear-gradient(180deg, #dcfaef 0%, #ffffff 42%) padding-box,
+    linear-gradient(160deg, #00d09c 0%, rgba(255, 222, 89, 0.85) 100%) border-box !important;
+  box-shadow: 0 22px 46px -12px rgba(2, 8, 18, 0.76) !important;
+}
+
+/* Sunshine-Yellow-Themed Feature Cards (Suite 9 Warehouse, Charitable Portal, Warehouse Role) */
+body .vs-suite-card--9,
+body main > section > a.rounded-3xl:nth-of-type(3),
+body[data-page="jobs"] main > section > div > article.bg-white:nth-of-type(2) {
+  border: 2px solid transparent !important;
+  background:
+    linear-gradient(90deg, #ffde59 0%, #00d09c 100%) 0 0 / 100% 5px no-repeat padding-box,
+    linear-gradient(180deg, #fff8dc 0%, #ffffff 42%) padding-box,
+    linear-gradient(160deg, #ffde59 0%, #00d09c 100%) border-box !important;
+  box-shadow: 0 22px 46px -12px rgba(2, 8, 18, 0.76) !important;
+}
+
+/* 5. Live Hot Deals Cards & Customer Review Cards */
+body #showroomGrid:not([aria-busy="true"]) > article {
+  border: 1.75px solid transparent !important;
+  background:
+    linear-gradient(180deg, #ffffff 0%, #f9fbfe 100%) padding-box,
+    linear-gradient(145deg, rgba(0, 208, 156, 0.72) 0%, rgba(255, 222, 89, 0.72) 50%, rgba(255, 31, 169, 0.72) 100%) border-box !important;
+  box-shadow: 0 20px 44px -12px rgba(2, 8, 18, 0.74) !important;
+}
+
+body #reviewsGrid > article {
+  border: 1.75px solid transparent !important;
+  background:
+    linear-gradient(90deg, #00d09c 0%, #ffde59 100%) 0 0 / 100% 4.5px no-repeat padding-box,
+    linear-gradient(180deg, #f5fdf9 0%, #ffffff 34%) padding-box,
+    linear-gradient(155deg, rgba(0, 208, 156, 0.78) 0%, rgba(255, 222, 89, 0.72) 100%) border-box !important;
+  box-shadow: 0 20px 44px -12px rgba(2, 8, 18, 0.74) !important;
+}
+
+body #reviewsGrid > article:nth-child(3n + 2) {
+  background:
+    linear-gradient(90deg, #ff1fa9 0%, #ff7ad1 100%) 0 0 / 100% 4.5px no-repeat padding-box,
+    linear-gradient(180deg, #fff3fa 0%, #ffffff 34%) padding-box,
+    linear-gradient(155deg, rgba(255, 31, 169, 0.75) 0%, rgba(255, 222, 89, 0.72) 100%) border-box !important;
+}
+
+body #reviewsGrid > article:nth-child(3n) {
+  background:
+    linear-gradient(90deg, #ffde59 0%, #00d09c 100%) 0 0 / 100% 4.5px no-repeat padding-box,
+    linear-gradient(180deg, #fffbeb 0%, #ffffff 34%) padding-box,
+    linear-gradient(155deg, rgba(255, 222, 89, 0.85) 0%, rgba(0, 208, 156, 0.72) 100%) border-box !important;
+}
+
+body #showroomGrid:not([aria-busy="true"]) > article:hover,
 body main > section > a.rounded-3xl:hover,
 body #reviewsGrid > article:hover {
-  box-shadow: 0 24px 48px -10px rgba(2, 8, 18, 0.78);
+  box-shadow:
+    0 0 0 1px rgba(255, 222, 89, 0.55),
+    0 28px 54px -10px rgba(2, 8, 18, 0.86) !important;
+}
+
+/* 6. Inner Sub-Boxes (Wholesale Category Tiles & FAQ Accordion Items): 4px Color-Coded Left Accent Stripe */
+body .wp-cats-grid > div,
+body main details.rounded-2xl {
+  background: linear-gradient(180deg, #ffffff 0%, #f4f7fb 100%);
+  border: 1.5px solid rgba(10, 37, 64, 0.14);
+  border-left: 4px solid #00d09c;
+  box-shadow: 0 6px 16px -8px rgba(10, 37, 64, 0.16);
+}
+
+body .wp-cats-grid > div:nth-child(3n + 1),
+body main details.rounded-2xl:nth-child(3n + 2) {
+  border-left-color: #ff1fa9;
+}
+
+body .wp-cats-grid > div:nth-child(3n),
+body main details.rounded-2xl:nth-child(3n) {
+  border-left-color: #ffde59;
 }
 
   @media (forced-colors: active) {
@@ -820,10 +1019,10 @@ body #reviewsGrid > article:hover {
   display: block;
   width: 100%;
   border-radius: 1rem;
-  border: 2px solid #0a2540;
+  border: 1.5px solid rgba(10, 37, 64, 0.18);
   overflow: hidden;
   background-color: #0a2540;
-  box-shadow: 0 6px 16px rgba(10, 37, 64, 0.14);
+  box-shadow: 0 8px 20px rgba(10, 37, 64, 0.14);
   transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
 }
 
@@ -994,13 +1193,13 @@ body #reviewsGrid > article:hover {
 }
 
 .vs-hours-board--e {
-  border: 2px solid #0a2540;
-  box-shadow: 0 4px 0 #0a2540;
+  border: 1.5px solid rgba(10, 37, 64, 0.18);
+  box-shadow: 0 8px 20px -10px rgba(10, 37, 64, 0.14);
 }
 
 .vs-hours-board--9 {
-  border: 2px solid rgba(10, 37, 64, 0.26);
-  box-shadow: 0 4px 0 rgba(10, 37, 64, 0.12);
+  border: 1.5px solid rgba(10, 37, 64, 0.18);
+  box-shadow: 0 8px 20px -10px rgba(10, 37, 64, 0.12);
 }
 
 .vs-hours-row {

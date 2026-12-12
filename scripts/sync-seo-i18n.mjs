@@ -9,7 +9,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 
 const ROOT = process.cwd();
-const ASSET_VER = process.env.PPO_ASSET_VER || '20261211a';
+const ASSET_VER = process.env.PPO_ASSET_VER || '20261211d';
 
 const EN_OG_ALT = 'Price Point Outlet — Name-Brand Outlet and Treasure-Hunt Bins in Williamsburg, VA';
 const ES_OG_ALT = 'Price Point Outlet — Outlet de Grandes Marcas y Contenedores del Tesoro en Williamsburg, VA';
@@ -180,8 +180,8 @@ function updateJsonLdBlock(html, transformFn) {
 const PAGE_NODE_TYPES = new Set(['WebPage', 'AboutPage', 'ContactPage', 'ProfilePage']);
 
 const ES_STATIC_HEADER = `    <div id="siteHeader">
-      <header class="bg-white border-b border-[#0a2540]/15 px-4 py-3">
-        <nav aria-label="Primary" class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3 text-xs font-bold text-[#0a2540]">
+      <header class="bg-[#0a2540] border-b border-white/15 px-4 py-3">
+        <nav aria-label="Primary" class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3 text-xs font-bold text-white">
           <a href="/es/">Price Point Outlet · 7521-E Richmond Rd, Williamsburg, VA</a>
           <div class="flex flex-wrap gap-3">
             <a href="/es/">Ofertas Destacadas</a>
@@ -372,24 +372,24 @@ for (const p of PAGES) {
       .replace('Suite E Store Hours', escHtml(ES.hdr_hours_kicker))
       .replace('Thu–Sat 10a – 6p · Sun 10a – 5p', escHtml(ES.hdr_hours_full))
       .replace(
-        '<span class="px-2.5 py-1 rounded-full text-[11px] leading-none bg-white text-[#0a2540] font-extrabold shadow-sm ring-1 ring-[#0a2540]/10">EN</span>\n                  <span class="px-2.5 py-1 rounded-full text-[11px] leading-none text-[#0a2540]/55 font-semibold">ES</span>',
-        '<span class="px-2.5 py-1 rounded-full text-[11px] leading-none text-[#0a2540]/55 font-semibold">EN</span>\n                  <span class="px-2.5 py-1 rounded-full text-[11px] leading-none bg-white text-[#0a2540] font-extrabold shadow-sm ring-1 ring-[#0a2540]/10">ES</span>'
+        '<span class="px-2.5 py-1 rounded-full text-[11px] leading-none bg-[#ffde59] text-[#0a2540] font-extrabold shadow-sm">EN</span>\n                  <span class="px-2.5 py-1 rounded-full text-[11px] leading-none text-white/70 font-semibold">ES</span>',
+        '<span class="px-2.5 py-1 rounded-full text-[11px] leading-none text-white/70 font-semibold">EN</span>\n                  <span class="px-2.5 py-1 rounded-full text-[11px] leading-none bg-[#ffde59] text-[#0a2540] font-extrabold shadow-sm">ES</span>'
       )
       .replace('>HOT</span> <span class="hdr-tab-l2 text-xs font-black uppercase tracking-tight text-[#ffde59]">DEALS<', `>${escHtml(ES.nav_showroom_1)}</span> <span class="hdr-tab-l2 text-xs font-black uppercase tracking-tight text-[#ffde59]">${escHtml(ES.nav_showroom_2)}<`)
-      .replace('>THIS IS HOW</span> <span class="hdr-tab-l2 text-xs font-black uppercase tracking-tight text-[#0a2540]">WE DO IT!<', `>${escHtml(ES.nav_how_1)}</span> <span class="hdr-tab-l2 text-xs font-black uppercase tracking-tight text-[#0a2540]">${escHtml(ES.nav_how_2)}<`)
-      .replace('>WHOLESALE</span> <span class="hdr-tab-l2 text-xs font-black uppercase tracking-tight text-[#0a2540]">PALLETS<', `>${escHtml(ES.nav_wholesale_1)}</span> <span class="hdr-tab-l2 text-xs font-black uppercase tracking-tight text-[#0a2540]">${escHtml(ES.nav_wholesale_2)}<`)
-      .replace('>WHAT OUR CUSTOMERS</span> <span class="hdr-tab-l2 text-xs font-black uppercase tracking-tight text-[#0a2540]">SAY ABOUT US<', `>${escHtml(ES.nav_reviews_1)}</span> <span class="hdr-tab-l2 text-xs font-black uppercase tracking-tight text-[#0a2540]">${escHtml(ES.nav_reviews_2)}<`)
-      .replace('>PRICE POINT&#39;S</span> <span class="hdr-tab-l2 text-xs font-black uppercase tracking-tight text-[#0a2540]">CHARITABLE MISSION<', `>${escHtml(ES.nav_community_1)}</span> <span class="hdr-tab-l2 text-xs font-black uppercase tracking-tight text-[#0a2540]">${escHtml(ES.nav_community_2)}<`)
-      .replace('>JOB</span> <span class="hdr-tab-l2 text-xs font-black uppercase tracking-tight text-[#0a2540]">OPPORTUNITIES<', `>${escHtml(ES.nav_jobs_1)}</span> <span class="hdr-tab-l2 text-xs font-black uppercase tracking-tight text-[#0a2540]">${escHtml(ES.nav_jobs_2)}<`)
-      .replace('>MEET THE OWNER</span> <span class="hdr-tab-l2 text-xs font-black uppercase tracking-tight text-[#0a2540]">AMANDA FEKETE<', `>${escHtml(ES.nav_amanda_1)}</span> <span class="hdr-tab-l2 text-xs font-black uppercase tracking-tight text-[#0a2540]">${escHtml(ES.nav_amanda_2)}<`)
-      .replace('>VISIT &amp;</span> <span class="hdr-tab-l2 text-xs font-black uppercase tracking-tight text-[#0a2540]">CONTACT US<', `>${escHtml(ES.nav_visit_1)}</span> <span class="hdr-tab-l2 text-xs font-black uppercase tracking-tight text-[#0a2540]">${escHtml(ES.nav_visit_2)}<`)
+      .replace('>THIS IS HOW</span> <span class="hdr-tab-l2 text-xs font-black uppercase tracking-tight text-white">WE DO IT!<', `>${escHtml(ES.nav_how_1)}</span> <span class="hdr-tab-l2 text-xs font-black uppercase tracking-tight text-white">${escHtml(ES.nav_how_2)}<`)
+      .replace('>WHOLESALE</span> <span class="hdr-tab-l2 text-xs font-black uppercase tracking-tight text-white">PALLETS<', `>${escHtml(ES.nav_wholesale_1)}</span> <span class="hdr-tab-l2 text-xs font-black uppercase tracking-tight text-white">${escHtml(ES.nav_wholesale_2)}<`)
+      .replace('>WHAT OUR CUSTOMERS</span> <span class="hdr-tab-l2 text-xs font-black uppercase tracking-tight text-white">SAY ABOUT US<', `>${escHtml(ES.nav_reviews_1)}</span> <span class="hdr-tab-l2 text-xs font-black uppercase tracking-tight text-white">${escHtml(ES.nav_reviews_2)}<`)
+      .replace('>PRICE POINT&#39;S</span> <span class="hdr-tab-l2 text-xs font-black uppercase tracking-tight text-white">CHARITABLE MISSION<', `>${escHtml(ES.nav_community_1)}</span> <span class="hdr-tab-l2 text-xs font-black uppercase tracking-tight text-white">${escHtml(ES.nav_community_2)}<`)
+      .replace('>JOB</span> <span class="hdr-tab-l2 text-xs font-black uppercase tracking-tight text-white">OPPORTUNITIES<', `>${escHtml(ES.nav_jobs_1)}</span> <span class="hdr-tab-l2 text-xs font-black uppercase tracking-tight text-white">${escHtml(ES.nav_jobs_2)}<`)
+      .replace('>MEET THE OWNER</span> <span class="hdr-tab-l2 text-xs font-black uppercase tracking-tight text-white">AMANDA FEKETE<', `>${escHtml(ES.nav_amanda_1)}</span> <span class="hdr-tab-l2 text-xs font-black uppercase tracking-tight text-white">${escHtml(ES.nav_amanda_2)}<`)
+      .replace('>VISIT &amp;</span> <span class="hdr-tab-l2 text-xs font-black uppercase tracking-tight text-white">CONTACT US<', `>${escHtml(ES.nav_visit_1)}</span> <span class="hdr-tab-l2 text-xs font-black uppercase tracking-tight text-white">${escHtml(ES.nav_visit_2)}<`)
       .replace(/href="\/"/g, 'href="/es/"')
       .replace(/href="\/visit"/g, 'href="/es/visit"')
       .replace(/href="\/wholesale-pallets"/g, 'href="/es/wholesale-pallets"')
       .replace(/href="\/reviews"/g, 'href="/es/reviews"')
       .replace(/href="\/jobs"/g, 'href="/es/jobs"')
       .replace('Big-Box Name Brands.', 'Grandes Marcas.')
-      .replace('<span class="text-[#ff1fa9]">Fresh Finds</span> Every Week.', '<span class="text-[#ff1fa9]">Nuevos Hallazgos</span> Cada Semana.')
+      .replace('<span class="text-[#ffde59]">Fresh Finds</span> Every Week.', '<span class="text-[#ffde59]">Nuevos Hallazgos</span> Cada Semana.')
       .replace(
         'We bring in truckloads of overstock and shelf-pulls from America’s leading retailers, inspect and test items in-house here in Williamsburg, and stock our showroom shelves and treasure-hunt bins every week.',
         'Traemos camiones de excedentes de las principales tiendas del país, revisamos y probamos los artículos aquí en Williamsburg, y surtimos nuestros estantes y contenedores del tesoro cada semana.'
