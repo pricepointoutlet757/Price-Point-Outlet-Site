@@ -295,6 +295,21 @@ body::before {
   box-shadow: 0 10px 22px rgba(2, 8, 18, 0.44);
 }
 
+.rv-btn-brand-yelp {
+  background-color: #d32323;
+  color: #ffffff;
+  border: 2px solid #d32323;
+  box-shadow: 0 6px 16px rgba(2, 8, 18, 0.34);
+  transition: transform 150ms ease, background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.rv-btn-brand-yelp:hover {
+  background-color: #b91c1c;
+  border-color: #b91c1c;
+  transform: translateY(-1px);
+  box-shadow: 0 10px 22px rgba(2, 8, 18, 0.44);
+}
+
 .rv-mascot-stage {
   --rv-burst-x: 50%;
   --rv-burst-y: 42%;

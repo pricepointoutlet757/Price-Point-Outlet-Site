@@ -9,7 +9,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 
 const ROOT = process.cwd();
-const ASSET_VER = process.env.PPO_ASSET_VER || '20261211d';
+const ASSET_VER = process.env.PPO_ASSET_VER || '20261212a';
 
 const EN_OG_ALT = 'Price Point Outlet — Name-Brand Outlet and Treasure-Hunt Bins in Williamsburg, VA';
 const ES_OG_ALT = 'Price Point Outlet — Outlet de Grandes Marcas y Contenedores del Tesoro en Williamsburg, VA';
@@ -197,9 +197,17 @@ const ES_STATIC_HEADER = `    <div id="siteHeader">
       </header>
     </div>`;
 
+const EN_STATIC_FOOTER = `  <div id="siteFooter">
+    <footer class="bg-[#0a2540] text-white/85 py-8 px-4 text-xs text-center space-y-2">
+      <p>Price Point Outlet (DP Productions Inc.) · 7521-E Richmond Rd, Williamsburg, VA 23188 · (757) 504-4436 · Thu–Sat 10a–6p, Sun 10a–5p</p>
+      <p><a href="https://www.google.com/maps/place/?q=place_id:ChIJF9mG64SNsIkRT49ZwIbhjk0" target="_blank" rel="noopener noreferrer">Google Maps</a> · <a href="https://www.facebook.com/profile.php?id=61581888696342" target="_blank" rel="noopener noreferrer">Facebook</a> · <a href="https://www.yelp.com/biz/price-point-outlet-williamsburg" target="_blank" rel="noopener noreferrer">Yelp</a></p>
+    </footer>
+  </div>`;
+
 const ES_STATIC_FOOTER = `  <div id="siteFooter">
-    <footer class="bg-[#0a2540] text-white/85 py-8 px-4 text-xs text-center">
+    <footer class="bg-[#0a2540] text-white/85 py-8 px-4 text-xs text-center space-y-2">
       <p>Price Point Outlet (DP Productions Inc.) · 7521-E Richmond Rd, Williamsburg, VA 23188 · (757) 504-4436 · Jue–Sáb 10a–6p, Dom 10a–5p</p>
+      <p><a href="https://www.google.com/maps/place/?q=place_id:ChIJF9mG64SNsIkRT49ZwIbhjk0" target="_blank" rel="noopener noreferrer">Google Maps</a> · <a href="https://www.facebook.com/profile.php?id=61581888696342" target="_blank" rel="noopener noreferrer">Facebook</a> · <a href="https://www.yelp.com/biz/price-point-outlet-williamsburg" target="_blank" rel="noopener noreferrer">Yelp</a></p>
     </footer>
   </div>`;
 
@@ -232,6 +240,7 @@ for (const p of PAGES) {
   );
 
   enHtml = normalizeHeadAssetsAndAlt(enHtml, EN_OG_ALT);
+  enHtml = enHtml.replace(/  <div id="siteFooter">[\s\S]*?<\/footer>\s*<\/div>/, EN_STATIC_FOOTER);
 
   // Ensure English WebPage/AboutPage/ContactPage/ProfilePage JSON-LD carries inLanguage: "en-US"
   enHtml = updateJsonLdBlock(enHtml, (data) => {

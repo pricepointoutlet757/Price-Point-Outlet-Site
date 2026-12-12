@@ -1,6 +1,7 @@
 (function () {
   const FB_PAGE_URL = 'https://www.facebook.com/profile.php?id=61581888696342';
   const MAPS_PLACE_URL = 'https://www.google.com/maps/place/Price+Point+Outlet/@37.3709472,-76.7793374,17z/data=!4m15!1m8!3m7!1s0x89b08da62c121819:0x68dbafc0c2f89caf!2s7521+Richmond+Rd,+Williamsburg,+VA+23188!3b1!8m2!3d37.3709472!4d-76.7767625!16s%2Fg%2F11b8v5qx40!3m5!1s0x89b08d84eb86d917:0x4d8ee186c0598f4f!8m2!3d37.371719!4d-76.776226!16s%2Fg%2F11yn3s0vfs!5m1!1e4?entry=ttu&g_ep=EgoyMDI2MTIwMi4wIKXMDSoASAFQAw%3D%3D';
+  const YELP_PAGE_URL = 'https://www.yelp.com/biz/price-point-outlet-williamsburg';
   const LANG_KEY = 'ppo_lang_v3';
 
   const PAGES = [
@@ -60,6 +61,9 @@
       ftr_intake: 'Mon–Wed: Closed (Suite 9 warehouse receiving)',
       ftr_copy_l: '© 2026 DP Productions Inc. DBA Price Point Outlet · Williamsburg, VA 23188',
       ftr_copy_r: 'Virginia Woman-Owned Small Business · Amanda Fekete, Owner',
+      ftr_fb: 'Facebook ↗',
+      ftr_gmaps: 'Google Maps ↗',
+      ftr_yelp: 'Yelp ↗',
 
       // Showroom Page
       sr_h1_a: 'Name-Brand Finds and Everyday Essentials at ',
@@ -345,6 +349,7 @@
       rv_sub: "If you've never been here, then seeing is believing! And if you've already been here, then you already know! So if you already know the value and variety we provide to our community, please share an honest review about our deals or your experience. Please and Thank You!",
       rv_btn_google: 'Review Us on Google ↗',
       rv_btn_fb: 'Review Us on Facebook ↗',
+      rv_btn_yelp: 'Review Us on Yelp ↗',
       rv_seal_sub: '4★ & 5★ Verified Customer Reviews',
       rv_feed_sr: 'Verified 4 and 5 Star Reviews',
       rv_syncing: 'Loading verified 4★ & 5★ customer reviews...',
@@ -470,6 +475,9 @@
       ftr_intake: 'Lun–Mié: Cerrado al público (Recepción en almacén Suite 9)',
       ftr_copy_l: '© 2026 DP Productions Inc. DBA Price Point Outlet · Williamsburg, VA 23188',
       ftr_copy_r: 'Pequeña Empresa Propiedad de Mujer en Virginia · Amanda Fekete, Propietaria',
+      ftr_fb: 'Facebook ↗',
+      ftr_gmaps: 'Google Maps ↗',
+      ftr_yelp: 'Yelp ↗',
 
       sr_h1_a: 'Grandes Marcas y Artículos Esenciales entre ',
       sr_h1_hl: '40% y 70% Bajo',
@@ -748,6 +756,7 @@
       rv_sub: '¡Si nunca nos ha visitado, ver para creer! ¡Y si ya vino, ya lo sabe! Si ya conoce el ahorro y la variedad que brindamos a nuestra comunidad, por favor comparta una reseña sincera sobre nuestras ofertas o su experiencia. ¡Por favor y muchas gracias!',
       rv_btn_google: 'Dejar Reseña en Google ↗',
       rv_btn_fb: 'Dejar Reseña en Facebook ↗',
+      rv_btn_yelp: 'Dejar Reseña en Yelp ↗',
       rv_seal_sub: 'Reseñas Verificadas de 4★ y 5★',
       rv_feed_sr: 'Reseñas Verificadas de 4 y 5 Estrellas',
       rv_syncing: 'Cargando reseñas verificadas de 4★ y 5★...',
@@ -1232,6 +1241,11 @@
               <img src="/assets/logo.svg" alt="Price Point Outlet" width="200" height="88" loading="lazy" decoding="async" class="h-10 w-auto object-contain" />
             </a>
             <p class="text-xs sm:text-sm text-white/80 max-w-sm leading-relaxed">${esc(t('ftr_blurb'))}</p>
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <a href="${MAPS_PLACE_URL}" target="_blank" rel="noopener noreferrer" class="min-h-[44px] inline-flex items-center px-3.5 py-2 rounded-full border border-white/20 bg-white/5 hover:bg-white/10 hover:border-[#00d09c] text-xs font-extrabold text-white transition-colors">${esc(t('ftr_gmaps'))}</a>
+              <a href="${FB_PAGE_URL}" target="_blank" rel="noopener noreferrer" class="min-h-[44px] inline-flex items-center px-3.5 py-2 rounded-full border border-white/20 bg-white/5 hover:bg-white/10 hover:border-[#00d09c] text-xs font-extrabold text-white transition-colors">${esc(t('ftr_fb'))}</a>
+              <a href="${YELP_PAGE_URL}" target="_blank" rel="noopener noreferrer" class="min-h-[44px] inline-flex items-center px-3.5 py-2 rounded-full border border-white/20 bg-white/5 hover:bg-white/10 hover:border-[#00d09c] text-xs font-extrabold text-white transition-colors">${esc(t('ftr_yelp'))}</a>
+            </div>
           </div>
           <div class="md:col-span-3 space-y-1 text-xs">
             <span class="font-display text-sm text-[#ffde59] block mb-2">${esc(t('ftr_explore'))}</span>
