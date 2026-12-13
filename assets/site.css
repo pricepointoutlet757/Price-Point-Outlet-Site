@@ -1670,4 +1670,114 @@ body main details.rounded-2xl:nth-child(3n) {
   }
 }
 
+/* ==========================================================================
+   Meet Amanda — Deep Navy Credential Pill & Neighbor Chat Message Bubbles
+   ========================================================================== */
+.am-pretty-copy {
+  text-wrap: pretty;
+  line-height: 1.62;
+}
+
+.am-cred-opt1 {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.38rem 0.95rem 0.38rem 0.45rem;
+  border-radius: 9999px;
+  background-color: #0a2540;
+  color: #ffffff;
+  border: 1.5px solid rgba(10, 37, 64, 0.9);
+  box-shadow: 0 6px 16px rgba(10, 37, 64, 0.14);
+}
+
+.am-cred-opt1__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.65rem;
+  height: 1.65rem;
+  border-radius: 9999px;
+  background-color: #ffde59;
+  color: #0a2540;
+  flex-shrink: 0;
+}
+
+.am-cred-opt1__title {
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: 0.01em;
+  line-height: 1.3;
+}
+
+.am-cred-opt1__dot {
+  width: 0.28rem;
+  height: 0.28rem;
+  border-radius: 9999px;
+  background-color: #00d09c;
+  flex-shrink: 0;
+}
+
+.am-cred-opt1__loc {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #6ee7b7;
+  line-height: 1.3;
+}
+
+@media (max-width: 560px) {
+  .am-cred-opt1 {
+    border-radius: 1rem;
+    padding: 0.55rem 0.85rem;
+  }
+  .am-cred-opt1__dot {
+    display: none;
+  }
+}
+
+.am-chat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 0.9rem;
+  margin: 0.35rem 0;
+}
+
+.am-chat-bubble {
+  position: relative;
+  margin: 0;
+  padding: 1rem 1.15rem;
+  border-radius: 1.25rem 1.25rem 1.25rem 0.3rem;
+  background: linear-gradient(180deg, #f4fbf9 0%, #ffffff 100%);
+  border: 2px solid rgba(0, 208, 156, 0.44);
+  box-shadow: 0 8px 20px rgba(10, 37, 64, 0.07);
+}
+
+.am-chat-bubble--alt {
+  border-radius: 1.25rem 1.25rem 0.3rem 1.25rem;
+  background: linear-gradient(180deg, #fffdf2 0%, #ffffff 100%);
+  border-color: rgba(255, 31, 169, 0.36);
+}
+
+.am-chat-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: rgba(10, 37, 64, 0.76);
+  line-height: 1.3;
+  margin-bottom: 0.4rem;
+}
+
+.am-chat-quote {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+  color: #0a2540;
+  line-height: 1.44;
+  text-wrap: pretty;
+}
+
+
 

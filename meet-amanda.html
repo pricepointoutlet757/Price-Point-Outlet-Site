@@ -79,8 +79,8 @@
     ]
   }
   </script>
-  <link rel="stylesheet" href="/assets/tailwind.css?v=20261212b" />
-  <link rel="stylesheet" href="/assets/site.css?v=20261212b" />
+  <link rel="stylesheet" href="/assets/tailwind.css?v=20261213a" />
+  <link rel="stylesheet" href="/assets/site.css?v=20261213a" />
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" async></script>
 </head>
 <body data-page="amanda" class="min-h-screen flex flex-col justify-between antialiased selection:bg-[#ffde59] selection:text-[#0a2540]">
@@ -119,28 +119,46 @@
         </div>
 
         <div class="lg:col-span-7 space-y-5">
-          <span data-i18n="am_kicker" class="inline-block px-3.5 py-1 rounded-full bg-[#ff1fa9]/15 text-[#0a2540] border border-[#ff1fa9] text-xs font-extrabold uppercase tracking-wider">
-            Woman-Owned Virginia Small Business · Williamsburg, VA
-          </span>
-          <h1 data-i18n="am_h1" class="font-display text-3xl sm:text-5xl text-[#0a2540] leading-[1.06]">
-            &ldquo;Hi, I&rsquo;m Amanda!&rdquo;
+          <div class="am-cred-opt1">
+            <span class="am-cred-opt1__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 16.9 6.2 19.9l1.1-6.5L2.6 8.8l6.5-.9L12 2z"/></svg>
+            </span>
+            <span data-i18n="am_kicker_title" class="am-cred-opt1__title">Woman-Owned Virginia Small Business</span>
+            <span class="am-cred-opt1__dot" aria-hidden="true"></span>
+            <span data-i18n="am_kicker_loc" class="am-cred-opt1__loc">Williamsburg, VA</span>
+          </div>
+          <h1 data-i18n="am_h1" class="font-display text-3xl sm:text-5xl text-[#0a2540] leading-[1.08]">
+            Hi, I&rsquo;m Amanda!
           </h1>
-          <p data-i18n="am_p1" class="text-[#0a2540]/85 text-base leading-relaxed">
+          <p data-i18n="am_p1" class="am-pretty-copy text-[#0a2540]/85 text-base">
             Several months before opening our storefront, I started buying liquidation pallets—partly for fun, and partly so I could learn how the distribution channels work. I&rsquo;d list items on Facebook Marketplace and hold large weekend yard sales to move through inventory.
           </p>
-          <p data-i18n="am_p2" class="text-[#0a2540]/85 text-base leading-relaxed">
+          <p data-i18n="am_p2" class="am-pretty-copy text-[#0a2540]/85 text-base">
             The local response was incredible. My phone was constantly buzzing with messages—people asking what I had available, when the next sale was, and if I could hold items. I had dozens of pickups scheduled every week, my yard sales drew big crowds, and I loved getting to know so many neighbors along the way. People kept telling me the exact same thing:
           </p>
-          <blockquote data-i18n="am_quote" class="p-5 rounded-2xl bg-[#FFF9DB] border-l-4 border-[#ff1fa9] text-base font-extrabold text-[#0a2540] italic">
-            &ldquo;I wish you had a store so I could just come browse!&rdquo; &middot; &ldquo;Let me know when you get more stuff in!&rdquo;
-          </blockquote>
-          <p data-i18n="am_p3" class="text-[#0a2540]/85 text-base leading-relaxed">
+          <div class="am-chat-grid">
+            <blockquote class="am-chat-bubble">
+              <span class="am-chat-meta">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#008a66" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                <span data-i18n="am_chat1_meta">Marketplace Message</span>
+              </span>
+              <p data-i18n="am_chat1_quote" class="am-chat-quote">&ldquo;I wish you had a store so I could just come browse!&rdquo;</p>
+            </blockquote>
+            <blockquote class="am-chat-bubble am-chat-bubble--alt">
+              <span class="am-chat-meta">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#c8107e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                <span data-i18n="am_chat2_meta">Yard Sale Neighbor</span>
+              </span>
+              <p data-i18n="am_chat2_quote" class="am-chat-quote">&ldquo;Let me know when you get more stuff in!&rdquo;</p>
+            </blockquote>
+          </div>
+          <p data-i18n="am_p3" class="am-pretty-copy text-[#0a2540]/85 text-base">
             That&rsquo;s when I realized there was real demand in our community for a permanent local place where people can hunt for deals regularly—not just wait on an occasional yard sale or hope to catch a listing first.
           </p>
-          <p data-i18n="am_p4" class="text-[#0a2540]/85 text-base leading-relaxed">
+          <p data-i18n="am_p4" class="am-pretty-copy text-[#0a2540]/85 text-base">
             Stepping into a brick-and-mortar store also felt like coming home professionally. Earlier in my career, I spent 15 years in operations management with McDonald&rsquo;s Corporation, working my way up from Assistant General Manager to General Manager. Over those years, I was fortunate to learn how to steward multi-million-dollar store budgets, open brand-new locations from the ground up, help turn struggling stores around, and build welcoming teams around four everyday habits: quality, service, cleanliness, and value. All of that experience gave me the foundation to build Price Point Outlet in a disciplined, organized, customer-first way.
           </p>
-          <p data-i18n="am_p5" class="text-[#0a2540] text-base font-extrabold leading-relaxed pt-1">
+          <p data-i18n="am_p5" class="am-pretty-copy text-[#0a2540] text-base font-extrabold pt-1">
             I hope you love shopping my store as much as I&rsquo;ve loved building it for our community—and when you find a deal you love, please tell your friends and neighbors about us!
           </p>
         </div>
@@ -154,6 +172,6 @@
       <p><a href="https://www.google.com/maps/place/?q=place_id:ChIJF9mG64SNsIkRT49ZwIbhjk0" target="_blank" rel="noopener noreferrer">Google Maps</a> · <a href="https://www.facebook.com/profile.php?id=61581888696342" target="_blank" rel="noopener noreferrer">Facebook</a> · <a href="https://www.yelp.com/biz/price-point-outlet-williamsburg" target="_blank" rel="noopener noreferrer">Yelp</a></p>
     </footer>
   </div>
-  <script src="/assets/site.js?v=20261212b" defer></script>
+  <script src="/assets/site.js?v=20261213a" defer></script>
 </body>
 </html>
