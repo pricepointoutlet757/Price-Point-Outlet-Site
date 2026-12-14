@@ -9,7 +9,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 
 const ROOT = process.cwd();
-const ASSET_VER = process.env.PPO_ASSET_VER || '20261213a';
+const ASSET_VER = process.env.PPO_ASSET_VER || '20261214a';
 
 const EN_OG_ALT = 'Price Point Outlet — Name-Brand Outlet and Treasure-Hunt Bins in Williamsburg, VA';
 const ES_OG_ALT = 'Price Point Outlet — Outlet de Grandes Marcas y Contenedores del Tesoro en Williamsburg, VA';
@@ -361,6 +361,19 @@ for (const p of PAGES) {
       } else if (node['@type'] === 'Service' && p.file === 'wholesale-pallets.html') {
         node['@id'] = `${esUrl}#service`;
         node.name = 'Venta de Paletas de Liquidación al por Mayor y Lotes de Excedentes';
+        node.serviceType = 'Venta Mayorista de Paletas de Liquidación y Excedentes Comerciales (NAICS 423990)';
+        node.description =
+          'Compra directa de paletas de liquidación al por mayor, cajas Gaylord y lotes de excedentes de grandes tiendas para revendedores y pequeños negocios desde nuestro muelle techado Suite 9 en Williamsburg, Virginia, sin costos de flete LTL.';
+        if (node.hasOfferCatalog) {
+          node.hasOfferCatalog.name = 'Categorías de Paletas de Liquidación al por Mayor en Suite 9';
+          node.hasOfferCatalog.itemListElement = [
+            { '@type': 'OfferCatalog', name: 'Mercancía General y Cajas Gaylord de Excedentes Mixtos' },
+            { '@type': 'OfferCatalog', name: 'Paletas de Cocina y Pequeños Electrodomésticos' },
+            { '@type': 'OfferCatalog', name: 'Paletas de Herramientas Eléctricas, Ferretería y Mejora del Hogar' },
+            { '@type': 'OfferCatalog', name: 'Paletas de Juguetes, LEGO, Bebé y Artículos de Temporada' },
+            { '@type': 'OfferCatalog', name: 'Paletas de Decoración, Cama, Baño y Esenciales del Hogar' }
+          ];
+        }
       } else if (node['@type'] === 'OutletStore' && node.description) {
         node.description =
           'Tienda outlet de descuento, contenedores del tesoro y venta mayorista de paletas de liquidación propiedad de mujer en Virginia (DP Productions Inc. DBA Price Point Outlet) en Williamsburg, VA (Tienda Suite E y Almacén Suite 9), ofreciendo precios de tienda de segunda (40% a 70% bajo retail todos los días) en mercancía nueva de grandes marcas.';
@@ -428,7 +441,9 @@ for (const p of PAGES) {
   }
 
   if (p.file === 'wholesale-pallets.html') {
-    esHtml = esHtml.replace('href="/visit"', 'href="/es/visit"');
+    esHtml = esHtml
+      .replace('href="/visit"', 'href="/es/visit"')
+      .replace('aria-label="Wholesale Buyer Channels"', 'aria-label="Canales de Compra Mayorista"');
   }
 
   if (p.file === 'visit.html') {
@@ -440,6 +455,7 @@ for (const p of PAGES) {
   if (p.file === 'how-we-do-it.html') {
     esHtml = esHtml
       .replace('href="/" data-i18n="how_cta"', 'href="/es/" data-i18n="how_cta"')
+      .replace('href="/wholesale-pallets" data-i18n="faq_a10_cta"', 'href="/es/wholesale-pallets" data-i18n="faq_a10_cta"')
       .replace('href="/visit#send-message" data-i18n="faq_ask_cta"', 'href="/es/visit#send-message" data-i18n="faq_ask_cta"');
   }
 

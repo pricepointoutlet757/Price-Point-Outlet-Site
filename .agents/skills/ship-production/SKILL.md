@@ -55,7 +55,7 @@ Immediately after verifying live production on `https://pricepointoutlet.us`, pr
 1. **Google Search Console (`search.google.com/search-console`):**
    - Verify Domain Property `pricepointoutlet.us` via Cloudflare DNS `TXT` record.
    - Submit `https://pricepointoutlet.us/sitemap.xml` (`14` clean `EN` + `ES` URLs).
-   - Run **URL Inspection → Request Indexing** on `/`, `/how-we-do-it`, `/visit`, `/reviews`, `/meet-amanda`, `/community`, `/jobs`, and `/es`.
+   - Run **URL Inspection → Request Indexing** on `/`, `/how-we-do-it`, `/wholesale-pallets`, `/visit`, `/reviews`, `/meet-amanda`, `/community`, `/jobs`, and `/es/`.
 2. **Cloudflare Dashboard (`www` Redirect + `IndexNow`) + Bing Webmaster Tools (`bing.com/webmasters`):**
    - Confirm Cloudflare Custom Domains / Redirect Rules 301-redirects `https://www.pricepointoutlet.us/*` → `https://pricepointoutlet.us/$1`.
    - Enable **Crawler Hints (`IndexNow`)** in Cloudflare Dashboard → Caching → Configuration (feeds Bing, DuckDuckGo, Yahoo, and ChatGPT Search).

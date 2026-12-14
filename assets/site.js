@@ -178,6 +178,7 @@
       faq_a9: 'If you love hunting for bargains at local thrift stores near Williamsburg, Norge, or Yorktown, you will feel right at home here—except instead of worn secondhand items, you get thrift-store prices (40–70% off retail plus $4, $3, $2, and $1 treasure bins) on unused big-box name-brand overstock, while we also donate thousands of items to local Habitat ReStore and CHKD thrift stores.',
       faq_q10: 'Do you sell wholesale liquidation pallets to resellers and other businesses?',
       faq_a10: 'Yes! Out of our warehouse and loading dock at 7521 Richmond Rd, Suite 9, we offer cash-and-carry wholesale liquidation pallets, Gaylord overstock boxes, and bulk reseller lots for small businesses, eBay/Whatnot sellers, and booth vendors across Hampton Roads and Richmond—with zero costly LTL shipping fees.',
+      faq_a10_cta: 'Explore Wholesale Pallet Resales →',
       faq_gbp_badge: 'Google Maps Q&A',
       faq_ask_p: 'Have another question about our inventory or store hours?',
       faq_ask_cta: 'Send Us a Message →',
@@ -596,6 +597,7 @@
       faq_a9: 'Si le encanta buscar gangas en tiendas de segunda mano cerca de Williamsburg, Norge o Yorktown, aquí encontrará precios de tienda de segunda (40% a 70% bajo retail y contenedores de $4, $3, $2 y $1) pero en mercancía nueva de excedentes de grandes marcas, además de nuestras donaciones a Habitat ReStore y CHKD.',
       faq_q10: '¿Venden paletas de liquidación al por mayor para revendedores y otros negocios?',
       faq_a10: '¡Sí! Desde nuestro almacén y muelle de carga en 7521 Richmond Rd, Suite 9 vendemos paletas de liquidación al por mayor, cajas Gaylord y lotes para pequeños negocios, vendedores de eBay/Whatnot/Marketplace y puestos de mercado en Hampton Roads y Richmond sin costosos cargos de envío LTL.',
+      faq_a10_cta: 'Ver Paletas de Liquidación al por Mayor →',
       faq_gbp_badge: 'Preguntas en Google Maps',
       faq_ask_p: '¿Tiene otra pregunta sobre nuestro inventario u horarios?',
       faq_ask_cta: 'Envíenos un Mensaje →',
@@ -1270,7 +1272,7 @@
             <p>${esc(footerHoursLine)}</p>
             <p class="text-white/70">${esc(footerClosedLine)}</p>
             <p class="pt-1">
-              <a href="mailto:pricepointoutlet757@gmail.com" class="inline-flex items-center min-h-[44px] text-[#00d09c] font-bold hover:underline">pricepointoutlet757@gmail.com</a>
+              <a href="mailto:${['pricepointoutlet757', 'gmail.com'].join('@')}" class="inline-flex items-center min-h-[44px] text-[#00d09c] font-bold hover:underline">${['pricepointoutlet757', 'gmail.com'].join('@')}</a>
             </p>
           </div>
         </div>
