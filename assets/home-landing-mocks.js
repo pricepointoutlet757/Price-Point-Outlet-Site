@@ -109,7 +109,7 @@
       id: 'pets',
       accent: '#ffde59',
       en: 'Pet Supplies',
-      es: 'Artículos para Mascotas',
+      es: 'Productos para Mascotas',
       img: '/assets/categories/pets.webp'
     },
     {
@@ -171,10 +171,10 @@
     es: {
       eyebrow: 'Outlet de Descuento en Williamsburg, VA',
       h1_line1: 'Grandes Marcas.',
-      h1_hl: 'Nuevos Hallazgos',
+      h1_hl: 'Nuevos Encuentros',
       h1_line2: ' Cada Semana.',
       story:
-        'Traemos camiones de excedentes de las principales tiendas del país, revisamos y probamos los artículos aquí en Williamsburg, y surtimos nuestros estantes y contenedores del tesoro cada semana.',
+        'Traemos camiones de excedentes de las tiendas principales de los Estados Unidos, revisamos y probamos los productos aquí en Williamsburg, y surtimos nuestros estantes y contenedores del tesoro cada semana.',
       seoSummary:
         'Tienda outlet de descuento, contenedores del tesoro y venta mayorista de paletas de liquidación propiedad de mujer en 7521-E Richmond Rd, Williamsburg, VA—ahorre 40% a 70% bajo el precio minorista todos los días.',
       feat1: 'Revisado y Probado en Tienda',

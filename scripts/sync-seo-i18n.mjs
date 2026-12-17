@@ -9,7 +9,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 
 const ROOT = process.cwd();
-const ASSET_VER = process.env.PPO_ASSET_VER || '20261217a';
+const ASSET_VER = process.env.PPO_ASSET_VER || '20261217b';
 
 const EN_OG_ALT = 'Price Point Outlet — Name-Brand Outlet and Treasure-Hunt Bins in Williamsburg, VA';
 const ES_OG_ALT = 'Price Point Outlet — Outlet de Grandes Marcas y Contenedores del Tesoro en Williamsburg, VA';
@@ -42,7 +42,7 @@ const PAGES = [
     esCrumb: 'Así Es Como Lo Hacemos',
     esTitle: 'Así Lo Hacemos — Outlet y Bins | Price Point Outlet VA',
     esDesc:
-      'Descubra cómo Price Point Outlet en Williamsburg, VA compra excedentes, prueba artículos en tienda y ofrece contenedores de $4 a $1 entre 40% y 70% menos.'
+      'Descubra cómo Price Point Outlet en Williamsburg, VA compra excedentes, prueba productos en tienda y ofrece contenedores de $4 a $1 entre 40% y 70% menos.'
   },
   {
     file: 'wholesale-pallets.html',
@@ -86,7 +86,7 @@ const PAGES = [
     esCrumb: 'Conoce a Amanda Fekete',
     esTitle: 'Conoce a Amanda Fekete — Fundadora | Price Point Outlet',
     esDesc:
-      'Conozca a Amanda Fekete, Propietaria y Fundadora de Price Point Outlet (DP Productions Inc.), pequeña empresa de mujer en Williamsburg, Virginia.'
+      'Conozca a Amanda Fekete, Dueña y Fundadora de Price Point Outlet (DP Productions Inc.), pequeña empresa de mujer en Williamsburg, Virginia.'
   },
   {
     file: 'community.html',
@@ -371,7 +371,7 @@ for (const p of PAGES) {
           node.mainEntity.name = 'Cómo Price Point Outlet Ofrece Ahorros de 40% a 70% Bajo Retail';
           node.mainEntity.itemListElement = [
             { '@type': 'ListItem', position: 1, name: 'Compramos Excedentes de Inventario de Grandes Tiendas' },
-            { '@type': 'ListItem', position: 2, name: 'Cada Artículo Es Inspeccionado y Probado en Tienda' },
+            { '@type': 'ListItem', position: 2, name: 'Cada Producto Es Inspeccionado y Probado en Tienda' },
             { '@type': 'ListItem', position: 3, name: 'El Precio Más Bajo Es Nuestra Meta (40%–70% Bajo Retail)' },
             { '@type': 'ListItem', position: 4, name: 'Ofertas Increíbles en Nuestros Contenedores de $4 a $1' },
             { '@type': 'ListItem', position: 5, name: 'Bajos Costos Operativos Significan Grandes Ahorros' }
@@ -487,10 +487,10 @@ for (const p of PAGES) {
       .replace(/href="\/reviews"/g, 'href="/es/reviews"')
       .replace(/href="\/jobs"/g, 'href="/es/jobs"')
       .replace('Big-Box Name Brands.', 'Grandes Marcas.')
-      .replace('<span class="text-[#ffde59]">Fresh Finds</span> Every Week.', '<span class="text-[#ffde59]">Nuevos Hallazgos</span> Cada Semana.')
+      .replace('<span class="text-[#ffde59]">Fresh Finds</span> Every Week.', '<span class="text-[#ffde59]">Nuevos Encuentros</span> Cada Semana.')
       .replace(
         'We bring in truckloads of overstock and shelf-pulls from America’s leading retailers, inspect and test items in-house here in Williamsburg, and stock our showroom shelves and treasure-hunt bins every week.',
-        'Traemos camiones de excedentes de las principales tiendas del país, revisamos y probamos los artículos aquí en Williamsburg, y surtimos nuestros estantes y contenedores del tesoro cada semana.'
+        'Traemos camiones de excedentes de las tiendas principales de los Estados Unidos, revisamos y probamos los productos aquí en Williamsburg, y surtimos nuestros estantes y contenedores del tesoro cada semana.'
       )
       .replace(
         'Williamsburg’s woman-owned discount outlet, treasure-hunt bin store, and wholesale pallet liquidator at 7521-E Richmond Rd—get thrift-store prices (40–70% below retail every day plus $4–$1 bins) on brand-new big-box overstock and Suite 9 wholesale liquidation pallets.',
