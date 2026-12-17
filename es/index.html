@@ -80,7 +80,7 @@
         "name": "Price Point Outlet",
         "alternateName": [
           "Price Point Outlet Williamsburg",
-          "Price Point Outlet Bin Store"
+          "Price Point Outlet Tienda de Descuento y Bins"
         ],
         "legalName": "DP Productions Inc.",
         "parentOrganization": {
@@ -94,7 +94,7 @@
         "email": "pricepointoutlet757@gmail.com",
         "priceRange": "$",
         "currenciesAccepted": "USD",
-        "paymentAccepted": "Cash, Credit Card, Debit Card",
+        "paymentAccepted": "Efectivo, Tarjeta de Crédito, Tarjeta de Débito",
         "containedInPlace": {
           "@type": "ShoppingCenter",
           "name": "The Historic Candle Factory"
@@ -158,39 +158,39 @@
         ],
         "hasOfferCatalog": {
           "@type": "OfferCatalog",
-          "name": "Discount Outlet & Bin Store Departments",
+          "name": "Departamentos de Outlet de Descuento, Bins y Paletas al por Mayor",
           "itemListElement": [
             {
               "@type": "OfferCatalog",
-              "name": "Kitchen & Small Appliances"
+              "name": "Cocina y Pequeños Electrodomésticos"
             },
             {
               "@type": "OfferCatalog",
-              "name": "Tools & Hardware"
+              "name": "Herramientas y Ferretería"
             },
             {
               "@type": "OfferCatalog",
-              "name": "Tested Consumer Electronics"
+              "name": "Electrónica de Consumo Probada en Tienda"
             },
             {
               "@type": "OfferCatalog",
-              "name": "Toys, LEGO & Baby Gear"
+              "name": "Juguetes, LEGO y Artículos para Bebé"
             },
             {
               "@type": "OfferCatalog",
-              "name": "Home Decor, Bedding & Household Essentials"
+              "name": "Decoración, Ropa de Cama y Esenciales del Hogar"
             },
             {
               "@type": "OfferCatalog",
-              "name": "$4–$1 Discount Treasure Bins"
+              "name": "Contenedores del Tesoro de $4 a $1"
             },
             {
               "@type": "OfferCatalog",
-              "name": "Amazon Mystery Boxes"
+              "name": "Cajas Misteriosas de Amazon"
             },
             {
               "@type": "OfferCatalog",
-              "name": "Wholesale Liquidation Pallets & Bulk Reseller Lots (Suite 9)"
+              "name": "Paletas de Liquidación al por Mayor y Lotes Para Revendedores (Suite 9)"
             }
           ]
         },
@@ -232,8 +232,8 @@
   }
   </script>
 
-  <link rel="stylesheet" href="/assets/tailwind.css?v=20261214a" />
-  <link rel="stylesheet" href="/assets/site.css?v=20261214a" />
+  <link rel="stylesheet" href="/assets/tailwind.css?v=20261217a" />
+  <link rel="stylesheet" href="/assets/site.css?v=20261217a" />
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" async></script>
 </head>
   <body data-page="showroom" class="min-h-screen flex flex-col justify-between antialiased selection:bg-[#ffde59] selection:text-[#0a2540]">
@@ -271,13 +271,13 @@
                   <span class="block text-xs sm:text-sm font-extrabold text-white">Jue–Sáb 10a – 6p · Dom 10a – 5p</span>
                 </span>
               </a>
-              <button id="langSwitchBtn" type="button" aria-label="¡Se habla español! Switch language between English and Spanish" class="group min-h-[48px] inline-flex flex-col items-center justify-center gap-1 px-1.5 rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffde59]">
+              <a id="langSwitchBtn" href="/es/" hreflang="en-US" aria-label="¡Se habla español! Switch language between English and Spanish" class="group no-underline min-h-[48px] inline-flex flex-col items-center justify-center gap-1 px-1.5 rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffde59]">
                 <span lang="es" class="text-[10.5px] font-bold tracking-wide text-[#ffde59] leading-none transition-colors">¡Se habla español!</span>
                 <span class="ppo-lang-capsule inline-flex items-center gap-0.5 p-0.5 rounded-full transition-all">
                   <span class="px-2.5 py-1 rounded-full text-[11px] leading-none text-white/70 font-semibold">EN</span>
                   <span class="px-2.5 py-1 rounded-full text-[11px] leading-none bg-[#ffde59] text-[#0a2540] font-extrabold shadow-sm">ES</span>
                 </span>
-              </button>
+              </a>
             </div>
           </div>
           <nav aria-label="Primary" class="w-full overflow-x-auto no-scrollbar">
@@ -436,13 +436,19 @@
       </section>
 
       <!-- Dedicated Subpage Portals -->
-      <section aria-labelledby="storePortalsHeading" class="pt-2 grid grid-cols-1 md:grid-cols-3 gap-5">
+      <section aria-labelledby="storePortalsHeading" class="pt-2 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         <h2 id="storePortalsHeading" data-i18n="sr_portals_h2" class="sr-only">Conozca Nuestra Tienda y Comunidad</h2>
 
         <a href="/es/how-we-do-it" class="block rounded-3xl bg-white p-6 border-2 border-[#0a2540] hover:-translate-y-1 shadow-[0_5px_0_#0a2540] transition-all group">
           <span data-i18n="prt_1_tag" class="inline-block px-2.5 py-1 rounded-full bg-[#00d09c]/25 text-[#0a2540] text-[11px] font-extrabold uppercase">Nuestro Proceso</span>
           <h3 data-i18n="prt_1_h" class="font-display text-xl text-[#0a2540] mt-3 group-hover:underline decoration-[#00d09c] decoration-2 underline-offset-4">Así Trabajamos →</h3>
           <p data-i18n="prt_1_p" class="text-xs text-[#0a2540]/80 mt-1.5 leading-relaxed">Excedentes de grandes tiendas, cada artículo inspeccionado, ofertas increíbles en contenedores de descuento y precios 40%–70% más bajos todos los días.</p>
+        </a>
+
+        <a href="/es/wholesale-pallets" class="block rounded-3xl bg-white p-6 border-2 border-[#0a2540] hover:-translate-y-1 shadow-[0_5px_0_#0a2540] transition-all group">
+          <span data-i18n="prt_4_tag" class="inline-block px-2.5 py-1 rounded-full bg-[#ffde59]/45 text-[#0a2540] text-[11px] font-extrabold uppercase">Suite 9 · Lotes y Reventa</span>
+          <h3 data-i18n="prt_4_h" class="font-display text-xl text-[#0a2540] mt-3 group-hover:underline decoration-[#ffde59] decoration-4 underline-offset-4">Paletas al por Mayor →</h3>
+          <p data-i18n="prt_4_p" class="text-xs text-[#0a2540]/80 mt-1.5 leading-relaxed">Paletas de liquidación al por mayor, cajas Gaylord y lotes para revendedores en nuestro muelle Suite 9—sin costos de flete LTL.</p>
         </a>
 
         <a href="/es/meet-amanda" class="rounded-3xl bg-white p-6 border-2 border-[#0a2540] hover:-translate-y-1 shadow-[0_5px_0_#0a2540] transition-all group flex items-center gap-4">
@@ -470,12 +476,25 @@
   </div>
 
     <div id="siteFooter">
-    <footer class="bg-[#0a2540] text-white/85 py-8 px-4 text-xs text-center space-y-2">
+    <footer class="bg-[#0a2540] text-white/85 py-8 px-4 text-xs text-center space-y-3">
+      <nav aria-label="Explorar Páginas">
+        <ul class="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 font-bold">
+          <li><a href="/es/">Ofertas Destacadas</a></li>
+          <li><a href="/es/how-we-do-it">Así Lo Hacemos</a></li>
+          <li><a href="/es/wholesale-pallets">Paletas al por Mayor</a></li>
+          <li><a href="/es/visit">Visítanos y Contacto</a></li>
+          <li><a href="/es/reviews">Reseñas de Clientes</a></li>
+          <li><a href="/es/meet-amanda">Amanda Fekete</a></li>
+          <li><a href="/es/community">Misión Solidaria</a></li>
+          <li><a href="/es/jobs">Oportunidades de Empleo</a></li>
+          <li><a href="/es/" lang="en" hreflang="en-US" class="text-[#ffde59]">English</a></li>
+        </ul>
+      </nav>
       <p>Price Point Outlet (DP Productions Inc.) · 7521-E Richmond Rd, Williamsburg, VA 23188 · (757) 504-4436 · Jue–Sáb 10a–6p, Dom 10a–5p</p>
       <p><a href="https://www.google.com/maps/place/?q=place_id:ChIJF9mG64SNsIkRT49ZwIbhjk0" target="_blank" rel="noopener noreferrer">Google Maps</a> · <a href="https://www.facebook.com/profile.php?id=61581888696342" target="_blank" rel="noopener noreferrer">Facebook</a> · <a href="https://www.yelp.com/biz/price-point-outlet-williamsburg" target="_blank" rel="noopener noreferrer">Yelp</a></p>
     </footer>
   </div>
-  <script src="/assets/site.js?v=20261214a" defer></script>
-  <script src="/assets/home-landing-mocks.js?v=20261214a" defer></script>
+  <script src="/assets/site.js?v=20261217a" defer></script>
+  <script src="/assets/home-landing-mocks.js?v=20261217a" defer></script>
 </body>
 </html>

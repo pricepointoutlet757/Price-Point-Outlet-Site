@@ -61,6 +61,7 @@
       ftr_intake: 'Mon–Wed: Closed (Suite 9 warehouse receiving)',
       ftr_copy_l: '© 2026 DP Productions Inc. DBA Price Point Outlet · Williamsburg, VA 23188',
       ftr_copy_r: 'Virginia Woman-Owned Small Business · Amanda Fekete, Owner',
+      ftr_alt_lang: 'Español: Ver esta página en español',
       ftr_fb: 'Facebook ↗',
       ftr_gmaps: 'Google Maps ↗',
       ftr_yelp: 'Yelp ↗',
@@ -111,6 +112,9 @@
       prt_2_p: 'How local neighbors and 15 years of operations leadership built our store.',
       prt_3_h: 'Thousands Donated →',
       prt_3_p: 'Our proud donation partnerships supporting Habitat PGW ReStore & CHKD retail shelves.',
+      prt_4_tag: 'Suite 9 · Bulk & Resellers',
+      prt_4_h: 'Wholesale Pallets →',
+      prt_4_p: 'Cash-and-carry liquidation pallets, Gaylord overstock boxes & reseller lots at our Suite 9 dock—zero LTL freight fees.',
       hm_photos_kicker: 'Inside Suite E · Williamsburg, VA',
       hm_photos_h2: 'Inside Our Showroom',
       hm_photos_sub: 'Take a peek inside our Suite E storefront at The Historic Candle Factory—fresh name-brand shelves, kitchen appliances, LEGO & toys, and treasure bins restocked weekly.',
@@ -482,6 +486,7 @@
       ftr_intake: 'Lun–Mié: Cerrado al público (Recepción en almacén Suite 9)',
       ftr_copy_l: '© 2026 DP Productions Inc. DBA Price Point Outlet · Williamsburg, VA 23188',
       ftr_copy_r: 'Pequeña Empresa Propiedad de Mujer en Virginia · Amanda Fekete, Propietaria',
+      ftr_alt_lang: 'English: View this page in English',
       ftr_fb: 'Facebook ↗',
       ftr_gmaps: 'Google Maps ↗',
       ftr_yelp: 'Yelp ↗',
@@ -531,6 +536,9 @@
       prt_2_p: 'Cómo nuestros vecinos y 15 años de liderazgo operativo dieron vida a esta tienda.',
       prt_3_h: 'Miles de Productos Donados →',
       prt_3_p: 'Nuestras alianzas de donación apoyando el inventario de Habitat PGW ReStore y CHKD.',
+      prt_4_tag: 'Suite 9 · Lotes y Reventa',
+      prt_4_h: 'Paletas al por Mayor →',
+      prt_4_p: 'Paletas de liquidación al por mayor, cajas Gaylord y lotes para revendedores en nuestro muelle Suite 9—sin costos de flete LTL.',
       hm_photos_kicker: 'Dentro de Suite E · Williamsburg, VA',
       hm_photos_h2: 'Nuestra Sala de Ventas',
       hm_photos_sub: 'Un vistazo a nuestra tienda Suite E en The Historic Candle Factory—estantes de marcas, cocina, LEGO y juguetes, y contenedores del tesoro surtidos cada semana.',
@@ -876,6 +884,21 @@
     return `/es${cleanEnPath}`;
   }
 
+  function alternateLangHref() {
+    const matchedPage = PAGES.find((p) => p.id === activePage);
+    const rawPath = window.location.pathname || '/';
+    const stripped = rawPath.replace(/^\/es(?=\/|$)/, '') || '/';
+    const cleanBase = matchedPage
+      ? matchedPage.href
+      : stripped === '/index.html'
+        ? '/'
+        : stripped.replace(/\.html$/, '');
+    if (lang === 'en') {
+      return cleanBase === '/' ? '/es/' : `/es${cleanBase}`;
+    }
+    return cleanBase;
+  }
+
   function syncUrlWithLang() {
     try {
       const rawPath = window.location.pathname || '/';
@@ -1194,7 +1217,7 @@
                 </span>
               </a>
 
-              <button id="langSwitchBtn" type="button" aria-label="¡Se habla español! Switch language between English and Spanish" class="group min-h-[48px] inline-flex flex-col items-center justify-center gap-1 px-1.5 rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffde59]">
+              <a id="langSwitchBtn" href="${alternateLangHref()}" hreflang="${lang === 'en' ? 'es-US' : 'en-US'}" aria-label="¡Se habla español! Switch language between English and Spanish" class="group no-underline min-h-[48px] inline-flex flex-col items-center justify-center gap-1 px-1.5 rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffde59]">
                 <span lang="es" class="text-[10.5px] font-bold tracking-wide text-[#ffde59] leading-none transition-colors">¡Se habla español!</span>
                 <span class="ppo-lang-capsule inline-flex items-center gap-0.5 p-0.5 rounded-full transition-all">
                   <span class="px-2.5 py-1 rounded-full text-[11px] leading-none transition-all ${
@@ -1208,7 +1231,7 @@
                       : 'text-white/70 group-hover:text-white font-semibold'
                   }">ES</span>
                 </span>
-              </button>
+              </a>
             </div>
           </div>
 
@@ -1232,7 +1255,9 @@
 
     const btn = document.getElementById('langSwitchBtn');
     if (btn) {
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+        e.preventDefault();
         lang = lang === 'en' ? 'es' : 'en';
         try { localStorage.setItem(LANG_KEY, lang); } catch (_) {}
         syncUrlWithLang();
@@ -1261,10 +1286,12 @@
               <a href="${YELP_PAGE_URL}" target="_blank" rel="noopener noreferrer" class="min-h-[44px] inline-flex items-center px-3.5 py-2 rounded-full border border-white/20 bg-white/5 hover:bg-white/10 hover:border-[#00d09c] text-xs font-extrabold text-white transition-colors">${esc(t('ftr_yelp'))}</a>
             </div>
           </div>
-          <div class="md:col-span-3 space-y-1 text-xs">
+          <nav aria-label="${esc(t('ftr_explore'))}" class="md:col-span-3 space-y-1 text-xs">
             <span class="font-display text-sm text-[#ffde59] block mb-2">${esc(t('ftr_explore'))}</span>
-            ${PAGES.map((p) => `<a href="${routeHref(p.href)}" class="min-h-[44px] flex items-center text-white/85 hover:text-[#00d09c] font-bold">${esc(t(p.key))}</a>`).join('')}
-          </div>
+            <ul class="space-y-1">
+              ${PAGES.map((p) => `<li><a href="${routeHref(p.href)}" class="min-h-[44px] flex items-center text-white/85 hover:text-[#00d09c] font-bold">${esc(t(p.key))}</a></li>`).join('')}
+            </ul>
+          </nav>
           <div class="md:col-span-4 space-y-2 text-xs">
             <span class="font-display text-sm text-[#ffde59] block mb-2">${esc(t('ftr_storefront'))}</span>
             <p><a href="${MAPS_PLACE_URL}" target="_blank" rel="noopener noreferrer" class="font-bold text-white hover:text-[#00d09c] underline decoration-white/35 underline-offset-4">7521-E Richmond Rd, Williamsburg, VA 23188 ↗</a></p>
@@ -1276,12 +1303,24 @@
             </p>
           </div>
         </div>
-        <div class="max-w-7xl mx-auto pt-6 flex flex-wrap items-center justify-between gap-2 text-[11px] text-white/70">
+        <div class="max-w-7xl mx-auto pt-6 flex flex-wrap items-center justify-between gap-3 text-[11px] text-white/70">
           <span>${esc(t('ftr_copy_l'))}</span>
+          <a id="footerAltLangLink" href="${alternateLangHref()}" lang="${lang === 'en' ? 'es' : 'en'}" hreflang="${lang === 'en' ? 'es-US' : 'en-US'}" class="min-h-[44px] inline-flex items-center text-[#ffde59] hover:text-[#00d09c] font-bold underline decoration-white/30 underline-offset-4">${esc(t('ftr_alt_lang'))}</a>
           <span>${esc(t('ftr_copy_r'))}</span>
         </div>
       </footer>
     `;
+    const altLink = document.getElementById('footerAltLangLink');
+    if (altLink) {
+      altLink.addEventListener('click', (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+        e.preventDefault();
+        lang = lang === 'en' ? 'es' : 'en';
+        try { localStorage.setItem(LANG_KEY, lang); } catch (_) {}
+        syncUrlWithLang();
+        applyAllTranslations();
+      });
+    }
   }
 
   function extractImages(entry) {

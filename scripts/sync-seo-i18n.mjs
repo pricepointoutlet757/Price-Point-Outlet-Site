@@ -9,7 +9,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 
 const ROOT = process.cwd();
-const ASSET_VER = process.env.PPO_ASSET_VER || '20261214a';
+const ASSET_VER = process.env.PPO_ASSET_VER || '20261217a';
 
 const EN_OG_ALT = 'Price Point Outlet — Name-Brand Outlet and Treasure-Hunt Bins in Williamsburg, VA';
 const ES_OG_ALT = 'Price Point Outlet — Outlet de Grandes Marcas y Contenedores del Tesoro en Williamsburg, VA';
@@ -51,7 +51,7 @@ const PAGES = [
     priority: '0.9',
     freq: 'weekly',
     esCrumb: 'Paletas al por Mayor',
-    esTitle: 'Paletas de Liquidación al por Mayor en VA | Williamsburg VA',
+    esTitle: 'Paletas de Liquidación al por Mayor VA | Price Point Outlet',
     esDesc:
       'Compre paletas de liquidación al por mayor, excedentes y lotes para revendedores en Williamsburg, VA (muelle Suite 9). Retiro local sin costo de flete LTL.'
   },
@@ -179,7 +179,29 @@ function updateJsonLdBlock(html, transformFn) {
 
 const PAGE_NODE_TYPES = new Set(['WebPage', 'AboutPage', 'ContactPage', 'ProfilePage']);
 
-const ES_STATIC_HEADER = `    <div id="siteHeader">
+function buildEnStaticHeader(esPath) {
+  return `    <div id="siteHeader">
+      <header class="bg-white border-b border-[#0a2540]/15 px-4 py-3">
+        <nav aria-label="Primary" class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3 text-xs font-bold text-[#0a2540]">
+          <a href="/">Price Point Outlet · Williamsburg, VA</a>
+          <div class="flex flex-wrap gap-3">
+            <a href="/">Hot Deals</a>
+            <a href="/how-we-do-it">How We Do It</a>
+            <a href="/wholesale-pallets">Wholesale Pallets</a>
+            <a href="/reviews">Customer Reviews</a>
+            <a href="/community">Charitable Mission</a>
+            <a href="/jobs">Job Opportunities</a>
+            <a href="/meet-amanda">Meet Amanda Fekete</a>
+            <a href="/visit">Visit &amp; Contact Us</a>
+            <a href="${esPath}" lang="es" hreflang="es-US">Español</a>
+          </div>
+        </nav>
+      </header>
+    </div>`;
+}
+
+function buildEsStaticHeader(enPath) {
+  return `    <div id="siteHeader">
       <header class="bg-[#0a2540] border-b border-white/15 px-4 py-3">
         <nav aria-label="Primary" class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3 text-xs font-bold text-white">
           <a href="/es/">Price Point Outlet · 7521-E Richmond Rd, Williamsburg, VA</a>
@@ -192,24 +214,56 @@ const ES_STATIC_HEADER = `    <div id="siteHeader">
             <a href="/es/jobs">Empleo</a>
             <a href="/es/meet-amanda">Amanda Fekete</a>
             <a href="/es/visit">Visítanos y Contacto</a>
+            <a href="${enPath}" lang="en" hreflang="en-US">English</a>
           </div>
         </nav>
       </header>
     </div>`;
+}
 
-const EN_STATIC_FOOTER = `  <div id="siteFooter">
-    <footer class="bg-[#0a2540] text-white/85 py-8 px-4 text-xs text-center space-y-2">
+function buildEnStaticFooter(esPath) {
+  return `  <div id="siteFooter">
+    <footer class="bg-[#0a2540] text-white/85 py-8 px-4 text-xs text-center space-y-3">
+      <nav aria-label="Explore Pages">
+        <ul class="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 font-bold">
+          <li><a href="/">Hot Deals</a></li>
+          <li><a href="/how-we-do-it">This Is How We Do It</a></li>
+          <li><a href="/wholesale-pallets">Wholesale Pallet Resales</a></li>
+          <li><a href="/visit">Visit &amp; Contact Us</a></li>
+          <li><a href="/reviews">Customer Reviews</a></li>
+          <li><a href="/meet-amanda">Meet Amanda Fekete</a></li>
+          <li><a href="/community">Charitable Mission</a></li>
+          <li><a href="/jobs">Job Opportunities</a></li>
+          <li><a href="${esPath}" lang="es" hreflang="es-US" class="text-[#ffde59]">Español</a></li>
+        </ul>
+      </nav>
       <p>Price Point Outlet (DP Productions Inc.) · 7521-E Richmond Rd, Williamsburg, VA 23188 · (757) 504-4436 · Thu–Sat 10a–6p, Sun 10a–5p</p>
       <p><a href="https://www.google.com/maps/place/?q=place_id:ChIJF9mG64SNsIkRT49ZwIbhjk0" target="_blank" rel="noopener noreferrer">Google Maps</a> · <a href="https://www.facebook.com/profile.php?id=61581888696342" target="_blank" rel="noopener noreferrer">Facebook</a> · <a href="https://www.yelp.com/biz/price-point-outlet-williamsburg" target="_blank" rel="noopener noreferrer">Yelp</a></p>
     </footer>
   </div>`;
+}
 
-const ES_STATIC_FOOTER = `  <div id="siteFooter">
-    <footer class="bg-[#0a2540] text-white/85 py-8 px-4 text-xs text-center space-y-2">
+function buildEsStaticFooter(enPath) {
+  return `  <div id="siteFooter">
+    <footer class="bg-[#0a2540] text-white/85 py-8 px-4 text-xs text-center space-y-3">
+      <nav aria-label="Explorar Páginas">
+        <ul class="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 font-bold">
+          <li><a href="/es/">Ofertas Destacadas</a></li>
+          <li><a href="/es/how-we-do-it">Así Lo Hacemos</a></li>
+          <li><a href="/es/wholesale-pallets">Paletas al por Mayor</a></li>
+          <li><a href="/es/visit">Visítanos y Contacto</a></li>
+          <li><a href="/es/reviews">Reseñas de Clientes</a></li>
+          <li><a href="/es/meet-amanda">Amanda Fekete</a></li>
+          <li><a href="/es/community">Misión Solidaria</a></li>
+          <li><a href="/es/jobs">Oportunidades de Empleo</a></li>
+          <li><a href="${enPath}" lang="en" hreflang="en-US" class="text-[#ffde59]">English</a></li>
+        </ul>
+      </nav>
       <p>Price Point Outlet (DP Productions Inc.) · 7521-E Richmond Rd, Williamsburg, VA 23188 · (757) 504-4436 · Jue–Sáb 10a–6p, Dom 10a–5p</p>
       <p><a href="https://www.google.com/maps/place/?q=place_id:ChIJF9mG64SNsIkRT49ZwIbhjk0" target="_blank" rel="noopener noreferrer">Google Maps</a> · <a href="https://www.facebook.com/profile.php?id=61581888696342" target="_blank" rel="noopener noreferrer">Facebook</a> · <a href="https://www.yelp.com/biz/price-point-outlet-williamsburg" target="_blank" rel="noopener noreferrer">Yelp</a></p>
     </footer>
   </div>`;
+}
 
 fs.mkdirSync(path.join(ROOT, 'es'), { recursive: true });
 
@@ -240,7 +294,10 @@ for (const p of PAGES) {
   );
 
   enHtml = normalizeHeadAssetsAndAlt(enHtml, EN_OG_ALT);
-  enHtml = enHtml.replace(/  <div id="siteFooter">[\s\S]*?<\/footer>\s*<\/div>/, EN_STATIC_FOOTER);
+  if (p.file !== 'index.html') {
+    enHtml = enHtml.replace(/    <div id="siteHeader">[\s\S]*?<\/header>\s*<\/div>/, buildEnStaticHeader(p.esPath));
+  }
+  enHtml = enHtml.replace(/  <div id="siteFooter">[\s\S]*?<\/footer>\s*<\/div>/, buildEnStaticFooter(p.esPath));
 
   // Ensure English WebPage/AboutPage/ContactPage/ProfilePage JSON-LD carries inLanguage: "en-US"
   enHtml = updateJsonLdBlock(enHtml, (data) => {
@@ -377,19 +434,38 @@ for (const p of PAGES) {
       } else if (node['@type'] === 'OutletStore' && node.description) {
         node.description =
           'Tienda outlet de descuento, contenedores del tesoro y venta mayorista de paletas de liquidación propiedad de mujer en Virginia (DP Productions Inc. DBA Price Point Outlet) en Williamsburg, VA (Tienda Suite E y Almacén Suite 9), ofreciendo precios de tienda de segunda (40% a 70% bajo retail todos los días) en mercancía nueva de grandes marcas.';
+        node.alternateName = [
+          'Price Point Outlet Williamsburg',
+          'Price Point Outlet Tienda de Descuento y Bins'
+        ];
+        node.paymentAccepted = 'Efectivo, Tarjeta de Crédito, Tarjeta de Débito';
+        if (node.hasOfferCatalog) {
+          node.hasOfferCatalog.name = 'Departamentos de Outlet de Descuento, Bins y Paletas al por Mayor';
+          node.hasOfferCatalog.itemListElement = [
+            { '@type': 'OfferCatalog', name: 'Cocina y Pequeños Electrodomésticos' },
+            { '@type': 'OfferCatalog', name: 'Herramientas y Ferretería' },
+            { '@type': 'OfferCatalog', name: 'Electrónica de Consumo Probada en Tienda' },
+            { '@type': 'OfferCatalog', name: 'Juguetes, LEGO y Artículos para Bebé' },
+            { '@type': 'OfferCatalog', name: 'Decoración, Ropa de Cama y Esenciales del Hogar' },
+            { '@type': 'OfferCatalog', name: 'Contenedores del Tesoro de $4 a $1' },
+            { '@type': 'OfferCatalog', name: 'Cajas Misteriosas de Amazon' },
+            { '@type': 'OfferCatalog', name: 'Paletas de Liquidación al por Mayor y Lotes Para Revendedores (Suite 9)' }
+          ];
+        }
       }
     }
   });
 
   // Replace static crawlable header & footer with Spanish navigation/NAP
   if (p.file !== 'index.html') {
-    esHtml = esHtml.replace(/<div id="siteHeader">[\s\S]*?<\/header>\s*<\/div>/, ES_STATIC_HEADER);
+    esHtml = esHtml.replace(/<div id="siteHeader">[\s\S]*?<\/header>\s*<\/div>/, buildEsStaticHeader(p.enPath));
   }
-  esHtml = esHtml.replace(/<div id="siteFooter">[\s\S]*?<\/footer>\s*<\/div>/, ES_STATIC_FOOTER);
+  esHtml = esHtml.replace(/<div id="siteFooter">[\s\S]*?<\/footer>\s*<\/div>/, buildEsStaticFooter(p.enPath));
 
   // Translate homepage pre-rendered header, editorial showcase & toolbar if index.html
   if (p.file === 'index.html') {
     esHtml = esHtml
+      .replace('id="langSwitchBtn" href="/es/" hreflang="es-US"', 'id="langSwitchBtn" href="/" hreflang="en-US"')
       .replace('Directions &amp; Contact →', escHtml(ES.hdr_loc_kicker))
       .replace('Suite E Store Hours', escHtml(ES.hdr_hours_kicker))
       .replace('Thu–Sat 10a – 6p · Sun 10a – 5p', escHtml(ES.hdr_hours_full))
