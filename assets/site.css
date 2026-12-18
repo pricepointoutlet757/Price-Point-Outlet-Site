@@ -1779,5 +1779,171 @@ body main details.rounded-2xl:nth-child(3n) {
   text-wrap: pretty;
 }
 
+/* Institutional, University & Government Procurement Desk */
+.wp-gov-section {
+  background: linear-gradient(180deg, #f3fbf9 0%, #ffffff 100%);
+  border: 2px solid #0a2540;
+  border-radius: 2.25rem;
+  padding: 1.5rem;
+  box-shadow: 0 10px 24px rgba(10, 37, 64, 0.08);
+}
+
+@media (min-width: 640px) {
+  .wp-gov-section {
+    padding: 2.35rem;
+  }
+}
+
+.wp-gov-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+  align-items: stretch;
+}
+
+@media (min-width: 1024px) {
+  .wp-gov-layout {
+    grid-template-columns: 1.12fr 1fr;
+    gap: 1.85rem;
+  }
+}
+
+.wp-gov-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding-top: 0.35rem;
+}
+
+.wp-gov-btn-primary,
+.wp-gov-btn-secondary {
+  min-height: 48px;
+  padding: 0.75rem 1.3rem;
+  border-radius: 9999px;
+  font-size: 0.8125rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  text-decoration: none;
+  transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.wp-gov-btn-primary {
+  background-color: #0a2540;
+  color: #ffde59;
+  border: 2px solid #0a2540;
+  box-shadow: 0 6px 16px rgba(10, 37, 64, 0.16);
+}
+
+.wp-gov-btn-primary:hover {
+  background-color: #13365c;
+  border-color: #13365c;
+}
+
+.wp-gov-btn-secondary {
+  background-color: #ffffff;
+  color: #0a2540;
+  border: 2px solid #0a2540;
+}
+
+.wp-gov-btn-secondary:hover {
+  background-color: #ffde59;
+}
+
+.wp-gov-panel {
+  background-color: #0a2540;
+  color: #ffffff;
+  border-radius: 1.65rem;
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.9rem;
+  box-shadow: 0 12px 26px rgba(10, 37, 64, 0.18);
+}
+
+@media (min-width: 640px) {
+  .wp-gov-panel {
+    padding: 1.5rem;
+  }
+}
+
+.wp-gov-cred-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+}
+
+@media (min-width: 560px) {
+  .wp-gov-cred-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.wp-gov-cred-card {
+  background-color: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 1rem;
+  padding: 0.85rem 0.95rem;
+}
+
+.wp-gov-cred-lbl {
+  font-size: 0.6875rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: rgba(255, 255, 255, 0.72);
+  margin: 0 0 0.2rem 0;
+}
+
+.wp-gov-cred-val {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: #ffde59;
+  margin: 0 0 0.2rem 0;
+  line-height: 1.2;
+}
+
+.wp-gov-cred-val--mint {
+  color: #00d09c;
+}
+
+.wp-gov-cred-sub {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.86);
+  margin: 0;
+  line-height: 1.32;
+}
+
+.vs-cap-btn {
+  min-height: 44px;
+  padding: 0.65rem 1.15rem;
+  border-radius: 9999px;
+  background-color: #ffde59;
+  color: #0a2540;
+  font-size: 0.78rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  text-decoration: none;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.vs-cap-btn:hover {
+  background-color: #00d09c;
+  color: #0a2540;
+}
+
+.wp-faq-span-full {
+  grid-column: 1 / -1;
+}
+
+
+
 
 

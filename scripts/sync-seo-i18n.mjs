@@ -9,7 +9,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 
 const ROOT = process.cwd();
-const ASSET_VER = process.env.PPO_ASSET_VER || '20261217b';
+const ASSET_VER = process.env.PPO_ASSET_VER || '20261217c';
 
 const EN_OG_ALT = 'Price Point Outlet — Name-Brand Outlet and Treasure-Hunt Bins in Williamsburg, VA';
 const ES_OG_ALT = 'Price Point Outlet — Outlet de Grandes Marcas y Contenedores del Tesoro en Williamsburg, VA';
@@ -53,7 +53,7 @@ const PAGES = [
     esCrumb: 'Paletas al por Mayor',
     esTitle: 'Paletas de Liquidación al por Mayor VA | Price Point Outlet',
     esDesc:
-      'Compre paletas de liquidación al por mayor, excedentes y lotes para revendedores en Williamsburg, VA (muelle Suite 9). Retiro local sin costo de flete LTL.'
+      'Compre paletas de liquidación al por mayor, excedentes y suministros institucionales en Williamsburg, VA (muelle Suite 9 · Virginia eVA SUP379054 y SAM.gov UEI).'
   },
   {
     file: 'visit.html',
@@ -394,7 +394,8 @@ for (const p of PAGES) {
                 { q: ES.wp_faq_q1, a: ES.wp_faq_a1 },
                 { q: ES.wp_faq_q2, a: ES.wp_faq_a2 },
                 { q: ES.wp_faq_q3, a: ES.wp_faq_a3 },
-                { q: ES.wp_faq_q4, a: ES.wp_faq_a4 }
+                { q: ES.wp_faq_q4, a: ES.wp_faq_a4 },
+                { q: ES.wp_faq_q5, a: ES.wp_faq_a5 }
               ]
             : [
                 { q: ES.faq_q1, a: ES.faq_a1 },
@@ -417,10 +418,10 @@ for (const p of PAGES) {
           }));
       } else if (node['@type'] === 'Service' && p.file === 'wholesale-pallets.html') {
         node['@id'] = `${esUrl}#service`;
-        node.name = 'Venta de Paletas de Liquidación al por Mayor y Lotes de Excedentes';
-        node.serviceType = 'Venta Mayorista de Paletas de Liquidación y Excedentes Comerciales (NAICS 423990)';
+        node.name = 'Venta de Paletas de Liquidación al por Mayor y Compras Institucionales';
+        node.serviceType = 'Venta Mayorista de Paletas de Liquidación, Excedentes y Proveedor Virginia eVA / GPC Federal (NAICS 455219, 459999, 423990)';
         node.description =
-          'Compra directa de paletas de liquidación al por mayor, cajas Gaylord y lotes de excedentes de grandes tiendas para revendedores y pequeños negocios desde nuestro muelle techado Suite 9 en Williamsburg, Virginia, sin costos de flete LTL.';
+          'Compra directa de paletas de liquidación al por mayor, cajas Gaylord, suministros institucionales (Virginia eVA SUP379054 y SAM.gov UEI T1ZUJUZ99LW8) y lotes para revendedores desde nuestro muelle techado Suite 9 en Williamsburg, Virginia.';
         if (node.hasOfferCatalog) {
           node.hasOfferCatalog.name = 'Categorías de Paletas de Liquidación al por Mayor en Suite 9';
           node.hasOfferCatalog.itemListElement = [
@@ -428,7 +429,8 @@ for (const p of PAGES) {
             { '@type': 'OfferCatalog', name: 'Paletas de Cocina y Pequeños Electrodomésticos' },
             { '@type': 'OfferCatalog', name: 'Paletas de Herramientas Eléctricas, Ferretería y Mejora del Hogar' },
             { '@type': 'OfferCatalog', name: 'Paletas de Juguetes, LEGO, Bebé y Artículos de Temporada' },
-            { '@type': 'OfferCatalog', name: 'Paletas de Decoración, Cama, Baño y Esenciales del Hogar' }
+            { '@type': 'OfferCatalog', name: 'Paletas de Decoración, Cama, Baño y Esenciales del Hogar' },
+            { '@type': 'OfferCatalog', name: 'Suministros Para Universidades, Escuelas y Agencias Públicas (Virginia eVA SUP379054 y GPC Federal)' }
           ];
         }
       } else if (node['@type'] === 'OutletStore' && node.description) {
@@ -438,7 +440,7 @@ for (const p of PAGES) {
           'Price Point Outlet Williamsburg',
           'Price Point Outlet Tienda de Descuento y Bins'
         ];
-        node.paymentAccepted = 'Efectivo, Tarjeta de Crédito, Tarjeta de Débito';
+        node.paymentAccepted = 'Efectivo, Tarjeta de Crédito, Tarjeta de Débito, Tarjeta Virginia SPCC, Tarjeta Federal GPC';
         if (node.hasOfferCatalog) {
           node.hasOfferCatalog.name = 'Departamentos de Outlet de Descuento, Bins y Paletas al por Mayor';
           node.hasOfferCatalog.itemListElement = [
