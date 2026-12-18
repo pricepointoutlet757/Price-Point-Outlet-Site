@@ -1746,7 +1746,9 @@ body main details.rounded-2xl:nth-child(3n) {
 .am-chat-bubble {
   position: relative;
   margin: 0;
-  padding: 1rem 1.15rem;
+  padding: 1.05rem 1.2rem;
+  display: flex;
+  align-items: center;
   border-radius: 1.25rem 1.25rem 1.25rem 0.3rem;
   background: linear-gradient(180deg, #f4fbf9 0%, #ffffff 100%);
   border: 2px solid rgba(0, 208, 156, 0.44);
