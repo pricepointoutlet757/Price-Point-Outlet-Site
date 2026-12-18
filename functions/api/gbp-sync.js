@@ -859,7 +859,7 @@ export async function onRequestGet(context) {
   }
 
   const cache = caches.default;
-  const canonicalCacheUrl = `${reqUrl.origin}/api/gbp-sync?v=6`;
+  const canonicalCacheUrl = `${reqUrl.origin}/api/gbp-sync?v=7`;
   const cacheKey = new Request(canonicalCacheUrl, { method: 'GET' });
 
   if (!wantDiagnostics) {

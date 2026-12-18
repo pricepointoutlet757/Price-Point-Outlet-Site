@@ -242,9 +242,7 @@
       vs_s9_sv_alt: 'Price Point Outlet Suite 9 warehouse facility and covered loading dock at 7521 Richmond Rd in Williamsburg, VA',
       vs_s9_behind: 'Behind',
       vs_spec_kicker: 'Holiday & Special Shopping Hours',
-      vs_spec_kicker_festive: 'Holiday & New Year Shopping Hours',
-      vs_spec_badge: '✨ Live Schedule',
-      vs_spec_badge_festive: '✨ Festive Hours',
+      vs_spec_kicker_festive: 'Holiday Shopping Hours',
       vs_spec_closed: 'Closed',
       vs_spec_closed_xmas: 'Closed · Merry Christmas!',
       vs_spec_tag_bonus: '🎁 Bonus Holiday Day',
@@ -701,9 +699,7 @@
       vs_s9_sv_alt: 'Almacén comercial y muelle de carga techado Suite 9 de Price Point Outlet en 7521 Richmond Rd, Williamsburg, VA',
       vs_s9_behind: 'Detrás de',
       vs_spec_kicker: 'Horarios Festivos y Especiales',
-      vs_spec_kicker_festive: 'Horario Festivo de Navidad y Año Nuevo',
-      vs_spec_badge: '✨ Horario en Vivo',
-      vs_spec_badge_festive: '✨ Felices Fiestas',
+      vs_spec_kicker_festive: 'Horario Festivo de Navidad',
       vs_spec_closed: 'Cerrado',
       vs_spec_closed_xmas: 'Cerrado · ¡Feliz Navidad!',
       vs_spec_tag_bonus: '🎁 Día Extra Navideño',
@@ -2007,7 +2003,6 @@
     const specList = document.getElementById('gbpSpecialHoursList');
     const specIcon = document.getElementById('gbpSpecialHoursIcon');
     const specTitle = document.getElementById('gbpSpecialHoursTitle');
-    const specBadge = document.getElementById('gbpSpecialHoursBadge');
     const specFoot = document.getElementById('gbpSpecialHoursFoot');
     const upcoming = gbpSyncData.hours && Array.isArray(gbpSyncData.hours.upcomingSpecial)
       ? gbpSyncData.hours.upcomingSpecial
@@ -2048,7 +2043,6 @@
         specWrap.setAttribute('data-festive', hasWinterFestive ? 'true' : 'false');
         if (specIcon) specIcon.textContent = hasWinterFestive ? '🎄' : '📅';
         if (specTitle) specTitle.textContent = hasWinterFestive ? t('vs_spec_kicker_festive') : t('vs_spec_kicker');
-        if (specBadge) specBadge.textContent = hasWinterFestive ? t('vs_spec_badge_festive') : t('vs_spec_badge');
         if (specFoot) {
           if (hasWinterFestive) {
             specFoot.textContent = hasPre26Dec ? t('vs_spec_foot_pre26') : t('vs_spec_foot_post25');
