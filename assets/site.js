@@ -1374,7 +1374,7 @@
             <p>${esc(footerHoursLine)}</p>
             <p class="text-white/70">${esc(footerClosedLine)}</p>
             <p class="pt-1">
-              <a href="mailto:${['pricepointoutlet757', 'gmail.com'].join('@')}" class="inline-flex items-center min-h-[44px] text-[#00d09c] font-bold hover:underline">${['pricepointoutlet757', 'gmail.com'].join('@')}</a>
+              <a href="mailto:${['amanda', 'pricepointoutlet.us'].join('@')}" class="inline-flex items-center min-h-[44px] text-[#00d09c] font-bold hover:underline">${['amanda', 'pricepointoutlet.us'].join('@')}</a>
             </p>
           </div>
         </div>
