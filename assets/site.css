@@ -1945,6 +1945,182 @@ body main details.rounded-2xl:nth-child(3n) {
   grid-column: 1 / -1;
 }
 
+/* Festive Holiday & Special Hours Card on Visit Page */
+.vs-holiday-card {
+  position: relative;
+  border-radius: 1.25rem;
+  border: 2px solid #0a2540;
+  background: linear-gradient(155deg, #fffdf5 0%, #effbf6 52%, #fff3f8 100%);
+  box-shadow: 0 10px 22px rgba(10, 37, 64, 0.1);
+  overflow: hidden;
+}
+
+.vs-holiday-card:not([data-festive="true"]) .vs-holiday-ribbon {
+  background: linear-gradient(90deg, #00d09c 0%, #ffde59 50%, #ff1fa9 100%);
+}
+
+.vs-holiday-ribbon {
+  height: 7px;
+  width: 100%;
+  background: repeating-linear-gradient(
+    135deg,
+    #d91c5c 0 11px,
+    #ffffff 11px 18px,
+    #00a87e 18px 29px,
+    #ffde59 29px 36px
+  );
+  border-bottom: 1.5px solid rgba(10, 37, 64, 0.18);
+}
+
+.vs-holiday-inner {
+  padding: 0.85rem 0.95rem 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.vs-holiday-hdr {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.85rem;
+  background: linear-gradient(135deg, #0a2540 0%, #0f3d3a 100%);
+  color: #ffffff;
+}
+
+.vs-holiday-title-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #ffde59;
+  line-height: 1.25;
+}
+
+.vs-holiday-icon {
+  font-size: 0.95rem;
+  line-height: 1;
+}
+
+.vs-holiday-pill-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.18rem 0.55rem;
+  border-radius: 9999px;
+  background-color: rgba(255, 222, 89, 0.18);
+  border: 1px solid rgba(255, 222, 89, 0.45);
+  color: #ffffff;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.vs-holiday-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+}
+
+.vs-holiday-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem 0.65rem;
+  padding: 0.46rem 0.7rem;
+  border-radius: 0.78rem;
+  background-color: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(10, 37, 64, 0.13);
+}
+
+.vs-holiday-row--highlight {
+  background: linear-gradient(90deg, rgba(255, 222, 89, 0.22) 0%, rgba(255, 255, 255, 0.96) 100%);
+  border-color: rgba(10, 37, 64, 0.24);
+}
+
+.vs-holiday-row--closed {
+  background: linear-gradient(90deg, rgba(217, 28, 92, 0.08) 0%, rgba(255, 255, 255, 0.96) 100%);
+  border-color: rgba(217, 28, 92, 0.26);
+}
+
+.vs-holiday-date-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.vs-holiday-date {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: #0a2540;
+}
+
+.vs-holiday-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.12rem 0.48rem;
+  border-radius: 9999px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  background-color: rgba(0, 208, 156, 0.18);
+  color: #0a2540;
+  border: 1px solid rgba(0, 168, 126, 0.35);
+}
+
+.vs-holiday-tag--eve {
+  background-color: rgba(255, 222, 89, 0.42);
+  border-color: rgba(180, 130, 0, 0.35);
+  color: #0a2540;
+}
+
+.vs-holiday-tag--xmas {
+  background-color: rgba(217, 28, 92, 0.14);
+  border-color: rgba(217, 28, 92, 0.34);
+  color: #8f103b;
+}
+
+.vs-holiday-hours-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.6rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  background-color: #0a2540;
+  color: #ffde59;
+  white-space: nowrap;
+}
+
+.vs-holiday-hours-pill--closed {
+  background-color: #9e1342;
+  color: #ffffff;
+}
+
+.vs-holiday-foot {
+  margin: 0;
+  padding: 0.42rem 0.65rem;
+  border-radius: 0.7rem;
+  background-color: rgba(10, 37, 64, 0.055);
+  color: #0a2540;
+  font-size: 0.73rem;
+  font-weight: 700;
+  line-height: 1.38;
+  text-align: center;
+}
+
+
 
 
 

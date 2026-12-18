@@ -469,7 +469,7 @@ async function fetchLocationHoursAndStatus(shortLocationPath, accessToken) {
       todaySpecialPeriods,
       regularPeriodsCount: regularPeriods.length,
       schedule: liveSchedule,
-      upcomingSpecial: upcomingSpecial.slice(0, 6),
+      upcomingSpecial: upcomingSpecial.slice(0, 10),
       mapsUri: json.metadata?.mapsUri || null,
       newReviewUri: json.metadata?.newReviewUri || null,
       error: null

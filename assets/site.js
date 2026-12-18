@@ -241,8 +241,19 @@
       vs_s9_sv_title: 'Open Suite 9 Warehouse & Loading Dock in Google Street View',
       vs_s9_sv_alt: 'Price Point Outlet Suite 9 warehouse facility and covered loading dock at 7521 Richmond Rd in Williamsburg, VA',
       vs_s9_behind: 'Behind',
-      vs_spec_kicker: 'Live Google Schedule Update · Holiday & Special Hours',
+      vs_spec_kicker: 'Holiday & Special Shopping Hours',
+      vs_spec_kicker_festive: 'Holiday & New Year Shopping Hours',
+      vs_spec_badge: '✨ Live Schedule',
+      vs_spec_badge_festive: '✨ Festive Hours',
       vs_spec_closed: 'Closed',
+      vs_spec_closed_xmas: 'Closed · Merry Christmas!',
+      vs_spec_tag_bonus: '🎁 Bonus Holiday Day',
+      vs_spec_tag_xeve: '🎄 Christmas Eve',
+      vs_spec_tag_xmas: '🎅 Christmas Day',
+      vs_spec_tag_nyeve: '🥂 New Year’s Eve',
+      vs_spec_tag_nyday: '✨ New Year’s Day',
+      vs_spec_foot_pre26: '✨ Happy Holidays, Williamsburg! Regular hours (Thu–Sat 10a–6p · Sun 10a–5p) resume Sat, Dec 26.',
+      vs_spec_foot_post25: '✨ Wishing our Williamsburg neighbors a joyful New Year!',
       vs_call_cta: 'Call (757) 504-4436',
       vs_msg_fb: 'Message Us on Facebook',
       vs_copy_addr: 'Copy Address',
@@ -689,8 +700,19 @@
       vs_s9_sv_title: 'Abrir almacén y muelle de carga Suite 9 en Google Street View',
       vs_s9_sv_alt: 'Almacén comercial y muelle de carga techado Suite 9 de Price Point Outlet en 7521 Richmond Rd, Williamsburg, VA',
       vs_s9_behind: 'Detrás de',
-      vs_spec_kicker: 'Actualización en Vivo de Google · Horarios Especiales',
+      vs_spec_kicker: 'Horarios Festivos y Especiales',
+      vs_spec_kicker_festive: 'Horario Festivo de Navidad y Año Nuevo',
+      vs_spec_badge: '✨ Horario en Vivo',
+      vs_spec_badge_festive: '✨ Felices Fiestas',
       vs_spec_closed: 'Cerrado',
+      vs_spec_closed_xmas: 'Cerrado · ¡Feliz Navidad!',
+      vs_spec_tag_bonus: '🎁 Día Extra Navideño',
+      vs_spec_tag_xeve: '🎄 Nochebuena',
+      vs_spec_tag_xmas: '🎅 Navidad',
+      vs_spec_tag_nyeve: '🥂 Víspera de Año Nuevo',
+      vs_spec_tag_nyday: '✨ Año Nuevo',
+      vs_spec_foot_pre26: '✨ ¡Felices fiestas, Williamsburg! Nuestro horario regular (Jue–Sáb 10a–6p · Dom 10a–5p) regresa el sáb. 26 de dic.',
+      vs_spec_foot_post25: '✨ ¡Les deseamos un próspero Año Nuevo a toda nuestra comunidad!',
       vs_call_cta: 'Llamar al (757) 504-4436',
       vs_msg_fb: 'Escribir por Facebook',
       vs_copy_addr: 'Copiar Dirección',
@@ -1898,17 +1920,19 @@
     }
   }
 
-  function formatIsoDateLabel(isoDateStr) {
+  function formatIsoDateLabel(isoDateStr, includeWeekday) {
     if (!isoDateStr) return '';
     const parts = String(isoDateStr).split('-');
     if (parts.length !== 3) return isoDateStr;
     const dt = new Date(Date.UTC(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2])));
     if (Number.isNaN(dt.getTime())) return isoDateStr;
-    return new Intl.DateTimeFormat(lang === 'es' ? 'es-US' : 'en-US', {
+    const opts = {
       month: 'short',
       day: 'numeric',
       timeZone: 'UTC'
-    }).format(dt);
+    };
+    if (includeWeekday) opts.weekday = 'short';
+    return new Intl.DateTimeFormat(lang === 'es' ? 'es-US' : 'en-US', opts).format(dt);
   }
 
   function renderShowroomGbpMedia() {
@@ -1955,25 +1979,84 @@
     }
   }
 
+  function getHolidayMetaForDate(isoDateStr) {
+    const mmdd = String(isoDateStr || '').slice(5);
+    if (mmdd === '12-21' || mmdd === '12-22' || mmdd === '12-23') {
+      return { tag: t('vs_spec_tag_bonus'), tagClass: 'vs-holiday-tag', rowClass: '', isXmas: false, isFestive: true };
+    }
+    if (mmdd === '12-24') {
+      return { tag: t('vs_spec_tag_xeve'), tagClass: 'vs-holiday-tag vs-holiday-tag--eve', rowClass: 'vs-holiday-row--highlight', isXmas: false, isFestive: true };
+    }
+    if (mmdd === '12-25') {
+      return { tag: t('vs_spec_tag_xmas'), tagClass: 'vs-holiday-tag vs-holiday-tag--xmas', rowClass: 'vs-holiday-row--closed', isXmas: true, isFestive: true };
+    }
+    if (mmdd === '12-31') {
+      return { tag: t('vs_spec_tag_nyeve'), tagClass: 'vs-holiday-tag vs-holiday-tag--eve', rowClass: 'vs-holiday-row--highlight', isXmas: false, isFestive: true };
+    }
+    if (mmdd === '01-01') {
+      return { tag: t('vs_spec_tag_nyday'), tagClass: 'vs-holiday-tag vs-holiday-tag--eve', rowClass: 'vs-holiday-row--highlight', isXmas: false, isFestive: true };
+    }
+    const month = mmdd.slice(0, 2);
+    return { tag: '', tagClass: '', rowClass: '', isXmas: false, isFestive: month === '12' || month === '01' };
+  }
+
   function renderVisitGbpEnhancements() {
     if (!gbpSyncData) return;
 
     const specWrap = document.getElementById('gbpSpecialHoursNotice');
     const specList = document.getElementById('gbpSpecialHoursList');
+    const specIcon = document.getElementById('gbpSpecialHoursIcon');
+    const specTitle = document.getElementById('gbpSpecialHoursTitle');
+    const specBadge = document.getElementById('gbpSpecialHoursBadge');
+    const specFoot = document.getElementById('gbpSpecialHoursFoot');
     const upcoming = gbpSyncData.hours && Array.isArray(gbpSyncData.hours.upcomingSpecial)
       ? gbpSyncData.hours.upcomingSpecial
       : [];
 
     if (specWrap && specList) {
       if (upcoming.length > 0) {
+        let hasWinterFestive = false;
+        let hasPre26Dec = false;
+
         specList.innerHTML = upcoming
           .map((sp) => {
-            const startLbl = formatIsoDateLabel(sp.startDate);
-            const endLbl = sp.endDate && sp.endDate !== sp.startDate ? ` – ${formatIsoDateLabel(sp.endDate)}` : '';
-            const hrsLbl = sp.closed ? t('vs_spec_closed') : sp.hoursText || '';
-            return `<li class="flex items-center justify-between gap-2"><span>${esc(startLbl + endLbl)}</span><span>${esc(hrsLbl)}</span></li>`;
+            const singleDay = !sp.endDate || sp.endDate === sp.startDate;
+            const startLbl = formatIsoDateLabel(sp.startDate, singleDay);
+            const endLbl = !singleDay ? ` – ${formatIsoDateLabel(sp.endDate, false)}` : '';
+            const meta = singleDay ? getHolidayMetaForDate(sp.startDate) : { tag: '', tagClass: '', rowClass: '', isXmas: false, isFestive: false };
+            if (meta.isFestive) hasWinterFestive = true;
+            const mmdd = String(sp.startDate || '').slice(5);
+            if (mmdd >= '12-15' && mmdd <= '12-25') hasPre26Dec = true;
+
+            const hrsLbl = sp.closed
+              ? (meta.isXmas ? t('vs_spec_closed_xmas') : t('vs_spec_closed'))
+              : (sp.hoursText || '');
+            const rowModifier = sp.closed ? 'vs-holiday-row--closed' : meta.rowClass;
+            const pillModifier = sp.closed ? 'vs-holiday-hours-pill--closed' : '';
+            const tagHtml = meta.tag ? `<span class="${meta.tagClass}">${esc(meta.tag)}</span>` : '';
+
+            return `<li class="vs-holiday-row ${rowModifier}">
+              <span class="vs-holiday-date-group">
+                <span class="vs-holiday-date">${esc(startLbl + endLbl)}</span>
+                ${tagHtml}
+              </span>
+              <span class="vs-holiday-hours-pill ${pillModifier}">${esc(hrsLbl)}</span>
+            </li>`;
           })
           .join('');
+
+        specWrap.setAttribute('data-festive', hasWinterFestive ? 'true' : 'false');
+        if (specIcon) specIcon.textContent = hasWinterFestive ? '🎄' : '📅';
+        if (specTitle) specTitle.textContent = hasWinterFestive ? t('vs_spec_kicker_festive') : t('vs_spec_kicker');
+        if (specBadge) specBadge.textContent = hasWinterFestive ? t('vs_spec_badge_festive') : t('vs_spec_badge');
+        if (specFoot) {
+          if (hasWinterFestive) {
+            specFoot.textContent = hasPre26Dec ? t('vs_spec_foot_pre26') : t('vs_spec_foot_post25');
+            specFoot.hidden = false;
+          } else {
+            specFoot.hidden = true;
+          }
+        }
         specWrap.hidden = false;
       } else {
         specWrap.hidden = true;
