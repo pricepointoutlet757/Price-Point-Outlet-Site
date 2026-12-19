@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Paytone+One&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/portal/assets/portal.css?v=20261218e" />
+  <link rel="stylesheet" href="/portal/assets/portal.css?v=20261218f" />
 </head>
 <body>
   <header class="topbar">
@@ -27,11 +27,7 @@
       <label class="sr-only" for="searchBox" data-i18n="search_label">Search all documents</label>
       <input id="searchBox" class="search" type="search" autocomplete="off" data-i18n-placeholder="search_ph" placeholder="Search all chapters… (Ctrl+K)" />
       <div id="searchResults" aria-live="polite"></div>
-      <h3 data-i18n="nav_docs_brain">Corporate brain</h3>
-      <nav id="navBrain"></nav>
-      <h3 data-i18n="nav_docs_staff">Staff resources</h3>
-      <nav id="navStaff"></nav>
-      <h3 data-i18n="nav_tools">Tools</h3>
+      <h3 data-i18n="nav_tools">Corporate Brain</h3>
       <nav id="navTools">
         <button class="navbtn" type="button" data-tool="tasks">✅ <span data-i18n="tool_tasks">Task board</span></button>
         <button class="navbtn" type="button" data-tool="decisions">🧭 <span data-i18n="tool_decisions">Decisions</span></button>
@@ -45,6 +41,14 @@
         <button class="navbtn" type="button" data-tool="new">➕ <span data-i18n="tool_new">New document</span></button>
         <button class="navbtn" type="button" id="copyAiBtn">📋 <span data-i18n="tool_copy_ai">Copy AI briefing</span></button>
       </nav>
+      <details class="nav-group" id="wikiGroup">
+        <summary>📚 <span data-i18n="nav_docs_brain">Corporate Wiki</span><span class="cnt" id="wikiCount">0</span></summary>
+        <nav id="navBrain"></nav>
+      </details>
+      <details class="nav-group" id="staffGroup">
+        <summary>🗂️ <span data-i18n="nav_docs_staff">Staff Resources</span><span class="cnt" id="staffCount">0</span></summary>
+        <nav id="navStaff"></nav>
+      </details>
     </aside>
 
     <main class="main" id="main">
@@ -286,6 +290,6 @@
     </main>
   </div>
 
-  <script type="module" src="/portal/assets/portal-brain.js?v=20261218f"></script>
+  <script type="module" src="/portal/assets/portal-brain.js?v=20261218g"></script>
 </body>
 </html>

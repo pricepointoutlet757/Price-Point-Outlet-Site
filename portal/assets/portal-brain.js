@@ -68,8 +68,12 @@ function renderNav() {
     const num = /^\d{2}_/.test(d.slug) ? d.slug.slice(0, 2) : d.kind === 'json' ? '{ }' : '•';
     return `<button class="navbtn" type="button" data-slug="${esc(d.slug)}"><span class="num">${esc(num)}</span><span>${esc(d.title)}</span></button>`;
   };
-  $('navBrain').innerHTML = state.docs.filter((d) => d.audience === 'brain').map(btn).join('');
-  $('navStaff').innerHTML = state.docs.filter((d) => d.audience === 'staff').map(btn).join('') ||
+  const brainDocs = state.docs.filter((d) => d.audience === 'brain');
+  const staffDocs = state.docs.filter((d) => d.audience === 'staff');
+  $('wikiCount').textContent = String(brainDocs.length);
+  $('staffCount').textContent = String(staffDocs.length);
+  $('navBrain').innerHTML = brainDocs.map(btn).join('');
+  $('navStaff').innerHTML = staffDocs.map(btn).join('') ||
     `<p class="muted small" style="margin:4px 8px">${esc(t('hub_no_docs'))}</p>`;
   document.querySelectorAll('#navBrain .navbtn, #navStaff .navbtn').forEach((b) => {
     b.addEventListener('click', () => go(`doc=${encodeURIComponent(b.dataset.slug)}`));
@@ -106,6 +110,8 @@ async function openDoc(slug, term = state.pendingTerm) {
   try {
     const doc = await loadFull(slug);
     state.current = doc;
+    if (doc.audience === 'staff') $('staffGroup').open = true;
+    else if (location.hash.includes('doc=')) $('wikiGroup').open = true;
     setEditing(false);
     $('docTitle').textContent = doc.title;
     $('docView').innerHTML = render(doc);

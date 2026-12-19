@@ -91,6 +91,17 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .side { background: #fff; border-right: 1px solid var(--line); padding: 14px; overflow-y: auto; }
 @media (min-width: 960px) { .side { position: sticky; top: 68px; height: calc(100vh - 68px); } }
 .side h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 16px 6px 6px; }
+.nav-group { margin-top: 10px; border: 1px solid var(--line); border-radius: 14px; background: #fbfcfe; overflow: hidden; }
+.nav-group > summary {
+  list-style: none; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 12px;
+  cursor: pointer; font-size: 13px; font-weight: 800; color: var(--navy); user-select: none;
+}
+.nav-group > summary::-webkit-details-marker { display: none; }
+.nav-group > summary::before { content: '▸'; font-size: 12px; color: var(--magenta); transition: transform .15s; }
+.nav-group[open] > summary::before { transform: rotate(90deg); }
+.nav-group > summary:hover { background: #eef2f7; }
+.nav-group .cnt { margin-left: auto; background: #e2e8f0; color: var(--navy); font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; }
+.nav-group nav { padding: 4px 6px 8px; border-top: 1px solid var(--line); background: #fff; }
 .navbtn {
   display: flex; width: 100%; align-items: center; gap: 8px; text-align: left;
   min-height: 44px; padding: 8px 10px; border-radius: 12px; border: 0; background: transparent; cursor: pointer;
