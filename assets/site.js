@@ -62,6 +62,7 @@
       ftr_copy_l: '© 2026 DP Productions Inc. DBA Price Point Outlet · Williamsburg, VA 23188',
       ftr_copy_r: 'Virginia Woman-Owned Small Business · Amanda Fekete, Owner',
       ftr_alt_lang: 'Español: Ver esta página en español',
+      ftr_portal: 'Employee Portal',
       ftr_fb: 'Facebook ↗',
       ftr_gmaps: 'Google Maps ↗',
       ftr_yelp: 'Yelp ↗',
@@ -524,6 +525,7 @@
       ftr_copy_l: '© 2026 DP Productions Inc. DBA Price Point Outlet · Williamsburg, VA 23188',
       ftr_copy_r: 'Pequeña Empresa Propiedad de Mujer en Virginia · Amanda Fekete, Dueña',
       ftr_alt_lang: 'English: View this page in English',
+      ftr_portal: 'Portal de Empleados',
       ftr_fb: 'Facebook ↗',
       ftr_gmaps: 'Google Maps ↗',
       ftr_yelp: 'Yelp ↗',
@@ -1381,6 +1383,7 @@
         <div class="max-w-7xl mx-auto pt-6 flex flex-wrap items-center justify-between gap-3 text-[11px] text-white/70">
           <span>${esc(t('ftr_copy_l'))}</span>
           <a id="footerAltLangLink" href="${alternateLangHref()}" lang="${lang === 'en' ? 'es' : 'en'}" hreflang="${lang === 'en' ? 'es-US' : 'en-US'}" class="min-h-[44px] inline-flex items-center text-[#ffde59] hover:text-[#00d09c] font-bold underline decoration-white/30 underline-offset-4">${esc(t('ftr_alt_lang'))}</a>
+          <a href="/portal/" rel="nofollow" class="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 rounded-full border border-[#00d09c]/60 text-[#00d09c] hover:bg-[#00d09c] hover:text-[#0a2540] font-bold transition-colors"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>${esc(t('ftr_portal'))}</a>
           <span>${esc(t('ftr_copy_r'))}</span>
         </div>
       </footer>

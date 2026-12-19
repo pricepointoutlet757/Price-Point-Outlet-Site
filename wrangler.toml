@@ -1,0 +1,12 @@
+# Cloudflare Pages configuration (price-point-outlet-site)
+# Source of truth for Pages bindings. Secrets (FB_*, GBP_*, GOOGLE_*, ADMIN_EMAILS,
+# ACCESS_TEAM_DOMAIN, ACCESS_AUD) stay in encrypted Pages secrets — never in this file.
+name = "price-point-outlet-site"
+pages_build_output_dir = "."
+compatibility_date = "2025-01-01"
+
+# Corporate Brain & Employee Portal database
+[[d1_databases]]
+binding = "BRAIN_DB"
+database_name = "ppo-corporate-brain"
+database_id = "6dcbfb14-95fe-42d6-812a-62abcdb251d2"

@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow, noarchive" />
+  <title>Corporate Brain · Price Point Outlet</title>
+  <link rel="icon" href="/assets/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Paytone+One&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/portal/assets/portal.css?v=20261218a" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="logo" href="/portal/" aria-label="Employee Portal home"><img src="/assets/logo.svg" alt="Price Point Outlet" width="160" height="70" /></a>
+    <span class="title" data-i18n="brain_title">Corporate Brain</span>
+    <span class="spacer"></span>
+    <span class="who" id="who"></span>
+    <button class="pill ghost" id="langBtn" type="button" data-i18n="lang_toggle">Español</button>
+    <a class="pill ghost" href="/portal/" data-i18n="portal_title">Employee Portal</a>
+    <a class="pill ghost" href="/cdn-cgi/access/logout" data-i18n="sign_out">Sign out</a>
+  </header>
+
+  <div class="app">
+    <aside class="side" aria-label="Documents and tools">
+      <label class="sr-only" for="searchBox" data-i18n="search_label">Search all documents</label>
+      <input id="searchBox" class="search" type="search" autocomplete="off" data-i18n-placeholder="search_ph" placeholder="Search all chapters… (Ctrl+K)" />
+      <div id="searchResults" aria-live="polite"></div>
+      <h3 data-i18n="nav_docs_brain">Corporate brain</h3>
+      <nav id="navBrain"></nav>
+      <h3 data-i18n="nav_docs_staff">Staff resources</h3>
+      <nav id="navStaff"></nav>
+      <h3 data-i18n="nav_tools">Tools</h3>
+      <nav id="navTools">
+        <button class="navbtn" type="button" data-tool="log">✍️ <span data-i18n="tool_log">Log activity</span></button>
+        <button class="navbtn" type="button" data-tool="staff">👥 <span data-i18n="tool_staff">Staff access</span></button>
+        <button class="navbtn" type="button" data-tool="audit">🛡️ <span data-i18n="tool_audit">Audit &amp; backups</span></button>
+        <button class="navbtn" type="button" data-tool="new">➕ <span data-i18n="tool_new">New document</span></button>
+      </nav>
+    </aside>
+
+    <main class="main" id="main">
+      <!-- Document view / edit -->
+      <section id="docPane" class="hidden">
+        <div class="toolbar">
+          <h2 id="docTitle"></h2>
+          <button class="pill" type="button" id="viewBtn" data-i18n="view">View</button>
+          <button class="pill outline" type="button" id="editBtn" data-i18n="edit">Edit</button>
+          <button class="pill mint hidden" type="button" id="saveBtn" data-i18n="save">Save</button>
+          <button class="pill outline hidden" type="button" id="cancelBtn" data-i18n="cancel">Cancel</button>
+          <button class="pill outline" type="button" id="histBtn" data-i18n="history">History</button>
+          <span class="status" id="docStatus"></span>
+        </div>
+        <article class="card md" id="docView"></article>
+        <label class="sr-only" for="editor" data-i18n="edit">Edit</label>
+        <textarea id="editor" class="editor hidden" spellcheck="true"></textarea>
+        <section class="card hidden" id="histPane" style="margin-top:14px">
+          <div class="scroll-x"><table class="list" id="histTable"></table></div>
+        </section>
+      </section>
+
+      <!-- Log activity -->
+      <section id="logPane" class="hidden">
+        <div class="toolbar"><h2 data-i18n="log_heading">Append to Chapter 07 activity log</h2></div>
+        <form class="card grid cols-2" id="logForm">
+          <p class="muted small" style="grid-column:1/-1;margin:0" data-i18n="log_help"></p>
+          <label class="field"><span data-i18n="log_date">Date</span><input type="date" name="date" required /></label>
+          <label class="field"><span data-i18n="log_category">Category</span><input type="text" name="category" maxlength="120" required list="catList" /></label>
+          <label class="field" style="grid-column:1/-1"><span data-i18n="log_event">Completed action</span><textarea name="event" rows="3" maxlength="1200" required></textarea></label>
+          <label class="field" style="grid-column:1/-1"><span data-i18n="log_evidence">Evidence</span><input type="text" name="evidence" maxlength="400" /></label>
+          <div><button class="pill mint" type="submit" data-i18n="log_submit">Append entry</button></div>
+          <datalist id="catList"></datalist>
+        </form>
+      </section>
+
+      <!-- Staff access -->
+      <section id="staffPane" class="hidden">
+        <div class="toolbar"><h2 data-i18n="staff_heading">Staff Google accounts</h2></div>
+        <div class="card grid">
+          <p class="muted small" style="margin:0" data-i18n="staff_help"></p>
+          <form id="staffForm" class="grid cols-3" style="align-items:end">
+            <label class="field"><span data-i18n="staff_email">Google account email</span><input type="email" name="email" required /></label>
+            <label class="field"><span data-i18n="staff_name">Name</span><input type="text" name="name" maxlength="120" /></label>
+            <div><button class="pill mint" type="submit" data-i18n="staff_add">Grant access</button></div>
+          </form>
+          <div class="scroll-x"><table class="list" id="staffTable"></table></div>
+        </div>
+      </section>
+
+      <!-- Audit & backups -->
+      <section id="auditPane" class="hidden">
+        <div class="toolbar"><h2 data-i18n="lint_heading">Wiki health check</h2><span class="status" id="lintSummary"></span></div>
+        <div class="card scroll-x" style="margin-bottom:16px"><table class="list" id="radarTable"></table><table class="list" id="lintTable" style="margin-top:12px"></table></div>
+        <div class="toolbar"><h2 data-i18n="backup_heading">Nightly Google Drive backups</h2></div>
+        <div class="card scroll-x" style="margin-bottom:16px"><table class="list" id="backupTable"></table></div>
+        <div class="toolbar"><h2 data-i18n="audit_heading">Recent activity</h2></div>
+        <div class="card scroll-x"><table class="list" id="auditTable"></table></div>
+      </section>
+
+      <!-- New document -->
+      <section id="newPane" class="hidden">
+        <div class="toolbar"><h2 data-i18n="new_heading">Create a document</h2></div>
+        <form class="card grid cols-2" id="newForm">
+          <label class="field"><span data-i18n="new_slug">ID</span><input name="slug" pattern="[A-Za-z0-9][A-Za-z0-9_-]{1,80}" required /></label>
+          <label class="field"><span data-i18n="new_title">Title</span><input name="title" maxlength="200" required /></label>
+          <label class="field"><span data-i18n="new_audience">Audience</span>
+            <select name="audience"><option value="brain" data-i18n="aud_brain">Corporate brain</option><option value="staff" data-i18n="aud_staff">Staff resource</option></select></label>
+          <label class="field"><span data-i18n="new_kind">Format</span>
+            <select name="kind"><option value="markdown">Markdown</option><option value="json">JSON</option></select></label>
+          <div><button class="pill mint" type="submit" data-i18n="create">Create</button></div>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="/portal/assets/portal-brain.js?v=20261218a"></script>
+</body>
+</html>

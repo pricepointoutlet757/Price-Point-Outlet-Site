@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow, noarchive" />
+  <title>Employee Portal · Price Point Outlet</title>
+  <link rel="icon" href="/assets/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Paytone+One&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/portal/assets/portal.css?v=20261218a" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="logo" href="/" aria-label="Price Point Outlet home"><img src="/assets/logo.svg" alt="Price Point Outlet" width="160" height="70" /></a>
+    <span class="title" data-i18n="portal_title">Employee Portal</span>
+    <span class="spacer"></span>
+    <span class="who" id="who"></span>
+    <button class="pill ghost" id="langBtn" type="button" data-i18n="lang_toggle">Español</button>
+    <a class="pill ghost" href="/cdn-cgi/access/logout" data-i18n="sign_out">Sign out</a>
+  </header>
+
+  <main class="wrap grid" id="main">
+    <section class="hero">
+      <h1 data-i18n="hub_hello">Welcome to the team portal</h1>
+      <p data-i18n="hub_sub">Find store procedures, onboarding steps, and your schedule resources here.</p>
+    </section>
+
+    <a class="card tile hidden" id="brainTile" href="/portal/brain/">
+      <span class="badge brain" data-i18n="brain_title">Corporate Brain</span>
+      <strong data-i18n="hub_open_brain">Open Corporate Brain</strong>
+      <span class="muted small" data-i18n="hub_open_brain_sub">Wiki, facts, activity log, staff access, and backups (owners only).</span>
+    </a>
+
+    <div class="grid cols-2">
+      <section class="card" aria-labelledby="resHead">
+        <h2 id="resHead" data-i18n="hub_resources">Staff resources</h2>
+        <div id="docList"><p class="muted" data-i18n="loading">Loading…</p></div>
+      </section>
+      <section class="card" aria-labelledby="quickHead">
+        <h2 id="quickHead" data-i18n="hub_quick">Quick links</h2>
+        <p class="small" data-i18n="hub_hours">Store hours: Thu–Sat 10a–6p · Sun 10a–5p · Mon–Wed closed (warehouse intake)</p>
+        <p><a class="pill outline" href="/visit" data-i18n="hub_visit">Store address &amp; map</a></p>
+        <p><a class="pill outline" href="/jobs" data-i18n="hub_jobs">Job openings page</a></p>
+      </section>
+    </div>
+
+    <article class="card hidden" id="docView" aria-live="polite">
+      <div class="toolbar">
+        <button class="pill outline" type="button" id="backBtn" data-i18n="back_list">Back to list</button>
+        <span class="status" id="docMeta"></span>
+      </div>
+      <div class="md" id="docBody"></div>
+    </article>
+  </main>
+
+  <script type="module" src="/portal/assets/portal-hub.js?v=20261218a"></script>
+</body>
+</html>

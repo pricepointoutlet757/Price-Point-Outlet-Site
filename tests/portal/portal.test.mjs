@@ -1,0 +1,83 @@
+// Tier 5 CI tests for the Corporate Brain lint engine, renderer, and auth helpers (node --test, zero deps).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { lintDocument, lintCorpus, scanSecrets, parseActivityLog, deadlineRadar } from '../../portal/assets/brain-lint.js';
+import { renderMarkdown } from '../../portal/assets/markdown.js';
+import { parseEmailList, isBrainPath } from '../../portal-backend/auth.js';
+
+const LOG = (rows) => `# 07\n<!-- ACTIVITY_LOG_TABLE_START -->\n| Date | C | E | V |\n| :--- | :--- | :--- | :--- |\n${rows.map((d) => `| **\`${d}\`** | Cat | Event | Ref |`).join('\n')}\n<!-- ACTIVITY_LOG_TABLE_END -->\n`;
+
+test('secrets: blocks SSN, tokens, private keys; allows corporate FEIN', () => {
+  assert.equal(scanSecrets('SSN 123-45-6789')[0].id, 'SSN');
+  assert.equal(scanSecrets('FEIN 82-2440326').length, 0);
+  assert.equal(scanSecrets('ST-4 10-822440326F-001').length, 0);
+  assert.equal(scanSecrets('ST-4 10-123456789F').some((h) => h.id === 'SSN_ST4'), true);
+  assert.equal(scanSecrets('GOCSPX-abcdefghijklmnop')[0].id, 'GOOGLE_SECRET');
+  assert.equal(scanSecrets('-----BEGIN PRIVATE KEY-----')[0].id, 'PRIVATE_KEY');
+  assert.equal(scanSecrets('Phone (757) 504-4436, date 2026-12-18').length, 0);
+});
+
+test('lint: JSON docs must parse; facts schema enforced', () => {
+  assert.equal(lintDocument({ slug: 'x', kind: 'json', content: '{bad' }).errors[0].rule, 'JSON');
+  const r = lintDocument({ slug: 'canonical-facts', kind: 'json', content: '{"lastVerified":"2026-12-18"}' });
+  assert.ok(r.errors.some((e) => e.rule === 'FACTS_SCHEMA'));
+});
+
+test('lint: activity log markers and chronological order', () => {
+  assert.equal(parseActivityLog(LOG(['2026-12-01', '2026-12-02'])).newest, '2026-12-02');
+  const bad = lintDocument({ slug: '07_CORPORATE_TIMELINE_AND_ACTIVITY_LOG', kind: 'markdown', content: LOG(['2026-12-05', '2026-12-01']) });
+  assert.ok(bad.errors.some((e) => e.rule === 'LOG_ORDER'));
+  const noMarker = lintDocument({ slug: '07_CORPORATE_TIMELINE_AND_ACTIVITY_LOG', kind: 'markdown', content: '# 07\n' });
+  assert.ok(noMarker.errors.some((e) => e.rule === 'LOG_MARKERS'));
+});
+
+test('lint: broken internal links warn, never block', () => {
+  const r = lintDocument({ slug: 'a', kind: 'markdown', content: '# A\n[x](MISSING.md)' }, { knownSlugs: new Set(['a']) });
+  assert.equal(r.errors.length, 0);
+  assert.equal(r.warnings[0].rule, 'LINK');
+});
+
+test('radar: overdue, warning window, done', () => {
+  const now = new Date('2026-12-18T15:00:00Z');
+  const items = deadlineRadar({ expirationsAndDeadlines: [
+    { id: 'a', title: 'Past', dueDate: '2026-12-01' },
+    { id: 'b', title: 'Soon', dueDate: '2026-12-25', warningDays: 30 },
+    { id: 'c', title: 'Filed', dueDate: '2026-12-01', status: 'Filed' }
+  ] }, now);
+  assert.deepEqual(items.map((i) => i.state), ['OVERDUE', 'DONE', 'WARN']);
+});
+
+test('corpus: freshness warning when lastVerified lags newest log row', () => {
+  const docs = [
+    { slug: 'canonical-facts', kind: 'json', content: JSON.stringify({ lastVerified: '2026-12-01', entity: {}, registrations: {}, expirationsAndDeadlines: [] }) },
+    { slug: '07_CORPORATE_TIMELINE_AND_ACTIVITY_LOG', kind: 'markdown', content: LOG(['2026-12-10']) }
+  ];
+  const r = lintCorpus(docs, new Date('2026-12-18T12:00:00Z'));
+  assert.equal(r.errors.length, 0);
+  assert.ok(r.warnings.some((w) => w.rule === 'FRESHNESS'));
+});
+
+test('renderer: escapes HTML and unsafe links (XSS)', () => {
+  const html = renderMarkdown('<script>alert(1)</script>\n\n[x](javascript:alert(1)) [y](https://ok.example)');
+  assert.ok(!html.includes('<script>'));
+  assert.ok(!html.includes('javascript:'));
+  assert.ok(html.includes('href="https://ok.example"'));
+  assert.ok(html.includes('rel="noopener noreferrer"'));
+});
+
+test('renderer: tables, alerts, <br> in cells, task lists, bold code', () => {
+  const html = renderMarkdown('| A | B |\n| :--- | ---: |\n| `x|y` | **`$67,481.00`**<br>2 |\n\n> [!WARNING] Careful\n\n- [x] done');
+  assert.ok(html.includes('<table>'));
+  assert.ok(html.includes('<code>x|y</code>'));
+  assert.ok(html.includes('<strong><code>$67,481.00</code></strong><br>2'));
+  assert.ok(html.includes('md-alert-warning'));
+  assert.ok(html.includes('checked'));
+});
+
+test('auth helpers: email list parsing and brain path matching', () => {
+  assert.deepEqual(parseEmailList(' A@x.com, bad, b@y.org '), ['a@x.com', 'b@y.org']);
+  assert.equal(isBrainPath('/portal/brain/'), true);
+  assert.equal(isBrainPath('/api/portal/brain/docs'), true);
+  assert.equal(isBrainPath('/portal/brainy'), false);
+  assert.equal(isBrainPath('/portal/'), false);
+});
