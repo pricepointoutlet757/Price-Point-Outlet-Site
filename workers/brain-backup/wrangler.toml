@@ -10,6 +10,7 @@ preview_urls = false
 
 [triggers]
 crons = [
+  "0 * * * *",    # Hourly -> Zero-AI Gmail inbox intake (SWaM, SAM/CAGE, SBA, eVA, Grants, CPA, HRWC/JCC)
   "0 7 * * *",    # Nightly 07:00 UTC (2:00 AM EST / 3:00 AM EDT) -> Drive backup + Tier 3 lint
   "0 13 * * MON"  # Mondays 13:00 UTC (8:00 AM EST / 9:00 AM EDT) -> Weekly Corporate Brain review email
 ]

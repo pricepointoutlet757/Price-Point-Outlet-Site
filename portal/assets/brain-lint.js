@@ -140,11 +140,20 @@ export function deadlineRadar(facts, now = new Date()) {
 /** Corpus-wide lint (nightly Worker + local parity). */
 export function lintCorpus(docs, now = new Date()) {
   const knownSlugs = new Set(docs.map((d) => d.slug));
-  const report = { errors: [], warnings: [], radar: [], stats: { docs: docs.length } };
+  const today = todayEastern(now);
+  const report = { errors: [], warnings: [], radar: [], staleDocs: [], stats: { docs: docs.length } };
   for (const d of docs) {
     const r = lintDocument(d, { knownSlugs, now });
     r.errors.forEach((e) => report.errors.push({ slug: d.slug, ...e }));
     r.warnings.forEach((w) => report.warnings.push({ slug: d.slug, ...w }));
+    // Freshness check: flag core brain docs untouched for > 90 days.
+    if (d.updated_at && (/^0\d_/.test(d.slug) || d.slug === FACTS_SLUG)) {
+      const age = daysBetween(String(d.updated_at).slice(0, 10), today);
+      if (age > 90) {
+        report.staleDocs.push({ slug: d.slug, updated_at: String(d.updated_at).slice(0, 10), ageDays: age });
+        report.warnings.push({ slug: d.slug, rule: 'STALE_DOC', msg: `Not updated in ${age} days (last edit ${String(d.updated_at).slice(0, 10)})` });
+      }
+    }
   }
   const factsDoc = docs.find((d) => d.slug === FACTS_SLUG);
   const logDoc = docs.find((d) => d.slug === ACTIVITY_SLUG);

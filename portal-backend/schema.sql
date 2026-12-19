@@ -115,3 +115,33 @@ CREATE TABLE IF NOT EXISTS accounts_map (
   updated_by       TEXT NOT NULL DEFAULT 'system'
 );
 CREATE INDEX IF NOT EXISTS idx_accounts_cat ON accounts_map(category, service);
+
+CREATE TABLE IF NOT EXISTS inbox_queue (
+  gmail_id           TEXT PRIMARY KEY,            -- Gmail message ID (deduplication key)
+  thread_id          TEXT NOT NULL DEFAULT '',
+  received_at        TEXT NOT NULL,               -- YYYY-MM-DD
+  sender             TEXT NOT NULL DEFAULT '',
+  subject            TEXT NOT NULL DEFAULT '',
+  snippet            TEXT NOT NULL DEFAULT '',
+  matched_rule       TEXT NOT NULL DEFAULT '',
+  suggested_category TEXT NOT NULL DEFAULT '',
+  status             TEXT NOT NULL DEFAULT 'PENDING', -- PENDING | APPROVED | DISMISSED
+  created_at         TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now')),
+  resolved_at        TEXT NOT NULL DEFAULT '',
+  resolved_by        TEXT NOT NULL DEFAULT ''
+);
+CREATE INDEX IF NOT EXISTS idx_inbox_status ON inbox_queue(status, received_at DESC);
+
+CREATE TABLE IF NOT EXISTS monthly_metrics (
+  month           TEXT PRIMARY KEY,               -- YYYY-MM (e.g. '2026-11')
+  net_store_sales REAL NOT NULL DEFAULT 0,
+  other_revenue   REAL NOT NULL DEFAULT 0,
+  cogs            REAL NOT NULL DEFAULT 0,
+  opex            REAL NOT NULL DEFAULT 0,
+  truckloads      INTEGER NOT NULL DEFAULT 0,
+  cash_eoy        REAL NOT NULL DEFAULT 0,
+  heloc_balance   REAL NOT NULL DEFAULT 0,
+  notes           TEXT NOT NULL DEFAULT '',
+  updated_at      TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now')),
+  updated_by      TEXT NOT NULL DEFAULT 'system'
+);

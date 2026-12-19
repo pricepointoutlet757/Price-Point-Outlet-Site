@@ -13,6 +13,8 @@
  *   GET  /brain/decisions | POST /brain/decisions | PUT /brain/decisions/:id
  *   GET  /brain/contacts | POST /brain/contacts | PUT /brain/contacts/:id | DELETE /brain/contacts/:id
  *   GET  /brain/accounts | POST /brain/accounts | PUT /brain/accounts/:id | DELETE /brain/accounts/:id
+ *   GET  /brain/inbox | POST /brain/inbox/:gmailId/approve | POST /brain/inbox/:gmailId/dismiss
+ *   GET  /brain/metrics | POST /brain/metrics | DELETE /brain/metrics/:month
  *   GET  /brain/docs/:slug                read document
  *   PUT  /brain/docs/:slug                save {content, revision, title?}  (409 on stale revision)
  *   POST /brain/docs                      create {slug, title, audience, kind}
@@ -574,13 +576,88 @@ export async function onRequest(context) {
     }
   }
 
+  // ---------- Admin: Hourly Gmail Inbox Intake Queue (inbox_queue) ----------
+  if (seg[1] === 'inbox') {
+    if (seg.length === 2 && method === 'GET') {
+      const { results } = await db.prepare(
+        "SELECT * FROM inbox_queue ORDER BY CASE status WHEN 'PENDING' THEN 1 ELSE 2 END, received_at DESC, created_at DESC LIMIT 100"
+      ).all();
+      return json({ ok: true, items: results });
+    }
+    const gid = decodeURIComponent(seg[2] || '');
+    if (seg.length === 4 && seg[3] === 'approve' && method === 'POST') {
+      const item = await db.prepare('SELECT * FROM inbox_queue WHERE gmail_id = ?1').bind(gid).first();
+      if (!item) return fail(404, 'not_found');
+      const body = await readJson(request);
+      const category = String(body?.category || item.suggested_category || 'Inbox Intake').trim();
+      const event = String(body?.event || `${item.subject} (from ${item.sender})${item.snippet ? ` — ${item.snippet.slice(0, 180)}` : ''}`).trim();
+      const evidence = String(body?.evidence || `Gmail [${gid}]`).trim();
+      const logRes = await appendChapter07Row(db, user, { date: todayEastern(), category, event, evidence });
+      if (logRes.error) return fail(logRes.status || 400, logRes.error, logRes.extra || {});
+      const now = new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
+      await db.prepare("UPDATE inbox_queue SET status='APPROVED', resolved_at=?1, resolved_by=?2 WHERE gmail_id=?3")
+        .bind(now, user.email, gid).run();
+      await audit(db, user.email, 'inbox.approve', gid);
+      return json({ ok: true, row: logRes.row });
+    }
+    if (seg.length === 4 && seg[3] === 'dismiss' && method === 'POST') {
+      const now = new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
+      await db.prepare("UPDATE inbox_queue SET status='DISMISSED', resolved_at=?1, resolved_by=?2 WHERE gmail_id=?3")
+        .bind(now, user.email, gid).run();
+      await audit(db, user.email, 'inbox.dismiss', gid);
+      return json({ ok: true });
+    }
+  }
+
+  // ---------- Admin: Monthly Numbers & Traction Dashboard (monthly_metrics) ----------
+  if (seg[1] === 'metrics') {
+    if (seg.length === 2 && method === 'GET') {
+      const { results } = await db.prepare('SELECT * FROM monthly_metrics ORDER BY month ASC').all();
+      return json({ ok: true, metrics: results });
+    }
+    if (seg.length === 2 && method === 'POST') {
+      const body = await readJson(request);
+      const month = String(body?.month || '').trim();
+      if (!/^\d{4}-\d{2}$/.test(month)) return fail(400, 'invalid_month_YYYY_MM');
+      const num = (v) => { const n = Number(v || 0); return Number.isFinite(n) ? Math.round(n * 100) / 100 : 0; };
+      const netSales = num(body?.net_store_sales);
+      const otherRev = num(body?.other_revenue);
+      const cogs = num(body?.cogs);
+      const opex = num(body?.opex);
+      const truckloads = Math.max(0, Math.round(Number(body?.truckloads || 0) || 0));
+      const cash = num(body?.cash_eoy);
+      const heloc = num(body?.heloc_balance);
+      const notes = String(body?.notes || '').trim().slice(0, 1000);
+      const hit = scanForbidden(notes);
+      if (hit) return fail(422, `blocked_sensitive_data: ${hit}`);
+      const now = new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
+      await db.prepare(
+        `INSERT INTO monthly_metrics (month, net_store_sales, other_revenue, cogs, opex, truckloads, cash_eoy, heloc_balance, notes, updated_at, updated_by)
+         VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11)
+         ON CONFLICT(month) DO UPDATE SET
+           net_store_sales=excluded.net_store_sales, other_revenue=excluded.other_revenue, cogs=excluded.cogs,
+           opex=excluded.opex, truckloads=excluded.truckloads, cash_eoy=excluded.cash_eoy,
+           heloc_balance=excluded.heloc_balance, notes=excluded.notes, updated_at=excluded.updated_at, updated_by=excluded.updated_by`
+      ).bind(month, netSales, otherRev, cogs, opex, truckloads, cash, heloc, notes, now, user.email).run();
+      await audit(db, user.email, 'metrics.upsert', month);
+      const row = await db.prepare('SELECT * FROM monthly_metrics WHERE month = ?1').bind(month).first();
+      return json({ ok: true, metric: row });
+    }
+    if (seg.length === 3 && method === 'DELETE') {
+      const month = decodeURIComponent(seg[2] || '');
+      await db.prepare('DELETE FROM monthly_metrics WHERE month = ?1').bind(month).run();
+      await audit(db, user.email, 'metrics.delete', month);
+      return json({ ok: true });
+    }
+  }
+
   if (route === 'brain/audit' && method === 'GET') {
     const { results } = await db.prepare('SELECT at, email, action, target FROM audit_log ORDER BY id DESC LIMIT 100').all();
     return json({ ok: true, entries: results });
   }
 
   if (route === 'brain/lint' && method === 'GET') {
-    const { results } = await db.prepare('SELECT slug, kind, content FROM documents').all();
+    const { results } = await db.prepare('SELECT slug, kind, content, updated_at FROM documents').all();
     return json({ ok: true, report: lintCorpus(results) });
   }
 

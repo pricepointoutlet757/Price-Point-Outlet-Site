@@ -13,6 +13,7 @@
  *   node scripts/brain-sync.mjs --seed              First-time import: --schema + insert every local doc + staff starters + todos/decisions
  *   node scripts/brain-sync.mjs --seed-phase2       Apply schema + import TODO-01..17 and starter decisions (skips existing IDs)
  *   node scripts/brain-sync.mjs --seed-phase3       Apply schema + seed verified contacts, accounts map, and 4 skeleton chapters
+ *   node scripts/brain-sync.mjs --seed-phase4       Apply schema + seed verified 2026 monthly metrics baseline
  *   add --force to override conflict guards · --dry-run to print SQL · --local to target the wrangler preview DB
  *
  * Requires: wrangler OAuth login (npx wrangler login). Override CLI with WRANGLER_CMD="npx -y wrangler@4.45.0".
@@ -475,6 +476,31 @@ function cmdSeedPhase3() {
   console.log(`✔ Seeded ${nCon} contact(s), ${nAcc} account(s), and ${nDoc} skeleton chapter(s)`);
 }
 
+const PHASE4_METRICS = [
+  { month: '2026-10', net_store_sales: 388451.66, other_revenue: 14042.11, cogs: 304705.66, opex: 78187.59, truckloads: 18, cash_eoy: 0, heloc_balance: 0, notes: 'Cumulative 10-month proven reconciled baseline (Jan 1 – Oct 31, 2026; $38,845.17/mo avg; $59,600.52 net income incl. $40K flood insurance).' },
+  { month: '2026-11', net_store_sales: 75260.41, other_revenue: 0, cogs: 0, opex: 0, truckloads: 0, cash_eoy: 50121.57, heloc_balance: 25000, notes: 'Record Nov POS net store sales (+93.7% vs Jan–Oct avg); $82,305.61 BayPort deposits; HELOC paid down ~58% from $60,330.' },
+  { month: '2026-12', net_store_sales: 40345.73, other_revenue: 0, cogs: 0, opex: 0, truckloads: 0, cash_eoy: 0, heloc_balance: 25000, notes: 'Partial realized Dec 1–14 POS net sales ($78,091.46 full-Dec pace); update on 12/31/2026 year-end close.' }
+];
+
+function cmdSeedPhase4() {
+  cmdSchema();
+  const existing = DRY ? new Set() : new Set(query('SELECT month FROM monthly_metrics').map((r) => r.month));
+  const stmts = [];
+  let added = 0;
+  for (const m of PHASE4_METRICS) {
+    if (existing.has(m.month)) continue;
+    stmts.push(
+      `INSERT OR IGNORE INTO monthly_metrics (month, net_store_sales, other_revenue, cogs, opex, truckloads, cash_eoy, heloc_balance, notes, updated_by) VALUES (` +
+      `${sq(m.month)}, ${m.net_store_sales}, ${m.other_revenue}, ${m.cogs}, ${m.opex}, ${m.truckloads}, ${m.cash_eoy}, ${m.heloc_balance}, ${sq(m.notes)}, ${sq(ACTOR)});`
+    );
+    added++;
+  }
+  if (!stmts.length) { console.log('Phase 4 already seeded: monthly metrics baseline exists.'); return; }
+  stmts.push(`INSERT INTO audit_log (email, action, target) VALUES (${sq(ACTOR)}, 'phase4.seed', ${sq(`${added} monthly metric baseline rows`)});`);
+  execFile(stmts.join('\n'), 'seed-phase4');
+  console.log(`✔ Seeded ${added} monthly metric row(s)`);
+}
+
 function cmdSeed() {
   runLocalLint();
   cmdSchema();
@@ -500,6 +526,7 @@ function cmdSeed() {
   console.log(`✔ Seeded ${toInsert.length} document(s)`);
   cmdSeedPhase2();
   cmdSeedPhase3();
+  cmdSeedPhase4();
 }
 
 function cmdStatus() {
@@ -573,6 +600,7 @@ try {
   else if (args.has('--seed')) cmdSeed();
   else if (args.has('--seed-phase2')) cmdSeedPhase2();
   else if (args.has('--seed-phase3')) cmdSeedPhase3();
+  else if (args.has('--seed-phase4')) cmdSeedPhase4();
   else if (args.has('--status')) cmdStatus();
   else if (args.has('--pull')) cmdPull();
   else if (args.has('--push')) cmdPush();

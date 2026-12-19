@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import { lintDocument, lintCorpus, scanSecrets, parseActivityLog, deadlineRadar } from '../../portal/assets/brain-lint.js';
 import { renderMarkdown } from '../../portal/assets/markdown.js';
 import { parseEmailList, isBrainPath } from '../../portal-backend/auth.js';
-import { renderTodosMarkdown, renderDecisionsMarkdown, renderContactsMarkdown, renderAccountsMarkdown, buildWeeklyReviewHtml } from '../../workers/brain-backup/src/index.js';
+import { renderTodosMarkdown, renderDecisionsMarkdown, renderContactsMarkdown, renderAccountsMarkdown, renderMetricsMarkdown, buildWeeklyReviewHtml } from '../../workers/brain-backup/src/index.js';
+import { buildGmailQuery, matchInboxRule, parseEmailDate } from '../../portal/assets/inbox-rules.js';
 
 const LOG = (rows) => `# 07\n<!-- ACTIVITY_LOG_TABLE_START -->\n| Date | C | E | V |\n| :--- | :--- | :--- | :--- |\n${rows.map((d) => `| **\`${d}\`** | Cat | Event | Ref |`).join('\n')}\n<!-- ACTIVITY_LOG_TABLE_END -->\n`;
 
@@ -105,4 +106,20 @@ test('phase 3: contacts and accounts map Drive exports render cleanly', () => {
   const am = renderAccountsMarkdown([{ id: 'ACC-001', category: 'Cloud/Web', service: 'Cloudflare', login_identifier: 'Primary Store Google Account', mfa_holder: 'Amanda Fekete', recovery_method: 'Backup codes' }]);
   assert.ok(cm.includes('CON-001') && cm.includes('T & K Accounting'));
   assert.ok(am.includes('ACC-001') && am.includes('No passwords or secrets stored'));
+});
+
+test('phase 4: zero-AI inbox rules, freshness radar, and metrics Drive export', () => {
+  assert.equal(matchInboxRule('SBSD <noreply@sbsd.virginia.gov>').id, 'VA_SWAM');
+  assert.equal(matchInboxRule('CAGEReview@dla.mil').id, 'FED_SAM_CAGE');
+  assert.equal(matchInboxRule('Crystal <Crystal@t-kaccounting.com>').id, 'TAX_CPA');
+  assert.equal(matchInboxRule('random@example.com'), null);
+  assert.ok(buildGmailQuery(7).includes('from:sbsd.virginia.gov'));
+  assert.equal(parseEmailDate('Thu, 18 Dec 2026 19:00:00 -0500'), '2026-12-18');
+  const stale = lintCorpus([
+    { slug: '01_ENTITY', kind: 'markdown', content: '# 01\n', updated_at: '2026-01-01T00:00:00Z' },
+    { slug: 'canonical-facts', kind: 'json', content: JSON.stringify({ lastVerified: '2026-12-18', entity: {}, registrations: {}, expirationsAndDeadlines: [] }), updated_at: '2026-12-18T00:00:00Z' },
+    { slug: '07_CORPORATE_TIMELINE_AND_ACTIVITY_LOG', kind: 'markdown', content: LOG(['2026-12-18']), updated_at: '2026-12-18T00:00:00Z' }
+  ], new Date('2026-12-18T12:00:00Z'));
+  assert.ok(stale.staleDocs.some((s) => s.slug === '01_ENTITY'));
+  assert.ok(renderMetricsMarkdown([{ month: '2026-11', net_store_sales: 75260.41, other_revenue: 0, truckloads: 0, cash_eoy: 50121.57, heloc_balance: 25000, notes: 'Nov' }]).includes('75,260.41'));
 });

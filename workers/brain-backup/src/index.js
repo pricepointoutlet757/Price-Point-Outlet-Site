@@ -13,6 +13,7 @@
  */
 import { renderMarkdown, escapeHtml } from '../../../portal/assets/markdown.js';
 import { lintCorpus } from '../../../portal/assets/brain-lint.js';
+import { buildGmailQuery, matchInboxRule, parseEmailDate } from '../../../portal/assets/inbox-rules.js';
 
 const WIKI_FOLDER = '00_CORPORATE_WIKI';
 const STAFF_FOLDER = '_Staff_Resources';
@@ -145,6 +146,51 @@ export function renderAccountsMarkdown(accounts) {
   return `# 11 — Accounts, Access & Continuity Map\n\nAuto-exported from Cloudflare D1 (\`ppo-corporate-brain\`). **No passwords or secrets stored.** Edit live at \`https://pricepointoutlet.us/portal/brain/#tool=accounts\`.\n\n| ID | Category | Service | Login Identifier | 2FA Holder | Recovery Method |\n| :--- | :--- | :--- | :--- | :--- | :--- |\n${rows || '| — | — | No accounts recorded | — | — | — |'}\n`;
 }
 
+export function renderMetricsMarkdown(metrics) {
+  const usd = (n) => `$${Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const rows = (metrics || []).map((m) =>
+    `| \`${m.month}\` | ${usd(m.net_store_sales)} | ${usd(m.other_revenue)} | ${m.truckloads} | ${m.cash_eoy ? usd(m.cash_eoy) : '—'} | ${m.heloc_balance ? usd(m.heloc_balance) : '—'} | ${m.notes || '—'} |`
+  ).join('\n');
+  return `# 12 — Monthly Financial & Operations Dashboard\n\nAuto-exported from Cloudflare D1 (\`ppo-corporate-brain\`). Edit live at \`https://pricepointoutlet.us/portal/brain/#tool=metrics\`.\n\n| Month | Net Store Sales | Other Rev | Truckloads | Ending Cash | HELOC Balance | Notes |\n| :--- | ---: | ---: | ---: | ---: | ---: | :--- |\n${rows || '| — | — | — | — | — | — | No monthly metrics yet |'}\n`;
+}
+
+export async function runInboxIntake(env) {
+  if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET || !env.GDRIVE_REFRESH_TOKEN) {
+    return 'INBOX SKIPPED: Google OAuth secrets not configured';
+  }
+  const token = await getAccessToken(env, env.GDRIVE_REFRESH_TOKEN);
+  const auth = { Authorization: `Bearer ${token}` };
+  const q = buildGmailQuery(7);
+  const listRes = await fetch(`https://gmail.googleapis.com/gmail/v1/users/me/messages?q=${encodeURIComponent(q)}&maxResults=25`, { headers: auth });
+  const listJson = await listRes.json().catch(() => ({}));
+  if (!listRes.ok) throw new Error(`Gmail list failed (HTTP ${listRes.status}): ${redact(listJson.error?.message)}`);
+
+  const msgs = listJson.messages || [];
+  let added = 0;
+  for (const m of msgs) {
+    const exists = await env.BRAIN_DB.prepare('SELECT 1 FROM inbox_queue WHERE gmail_id = ?1').bind(m.id).first();
+    if (exists) continue;
+    const msgRes = await fetch(
+      `https://gmail.googleapis.com/gmail/v1/users/me/messages/${encodeURIComponent(m.id)}?format=metadata&metadataHeaders=From&metadataHeaders=Subject&metadataHeaders=Date`,
+      { headers: auth }
+    );
+    if (!msgRes.ok) continue;
+    const msg = await msgRes.json();
+    const hdr = (name) => ((msg.payload?.headers || []).find((h) => String(h.name).toLowerCase() === name) || {}).value || '';
+    const from = hdr('from');
+    const rule = matchInboxRule(from);
+    if (!rule) continue;
+    const receivedAt = parseEmailDate(hdr('date'));
+    const subject = String(hdr('subject') || '(No subject)').slice(0, 300);
+    const snippet = String(msg.snippet || '').slice(0, 500);
+    await env.BRAIN_DB.prepare(
+      'INSERT OR IGNORE INTO inbox_queue (gmail_id, thread_id, received_at, sender, subject, snippet, matched_rule, suggested_category) VALUES (?1,?2,?3,?4,?5,?6,?7,?8)'
+    ).bind(m.id, msg.threadId || '', receivedAt, from.slice(0, 220), subject, snippet, rule.id, rule.category).run();
+    added++;
+  }
+  return `INBOX SCAN: ${msgs.length} matched recent message(s), ${added} new queued`;
+}
+
 export function buildWeeklyReviewHtml({ date, lint, todos, decisions }) {
   const activeTodos = (todos || []).filter((t) => t.status !== 'DONE');
   const highTodos = activeTodos.filter((t) => t.priority === 'HIGH');
@@ -193,15 +239,19 @@ export async function sendWeeklyReview(env) {
     return 'SKIPPED: GMAIL_REFRESH_TOKEN or REVIEW_EMAIL_TO secret not configured';
   }
   const db = env.BRAIN_DB;
-  const { results: docs } = await db.prepare('SELECT slug, kind, content FROM documents').all();
+  const { results: docs } = await db.prepare('SELECT slug, kind, content, updated_at FROM documents').all();
   let todos = [];
   let decisions = [];
   let contacts = [];
   let accounts = [];
+  let metrics = [];
+  let inbox = [];
   try { todos = (await db.prepare('SELECT * FROM todos ORDER BY id').all()).results || []; } catch { /* optional */ }
   try { decisions = (await db.prepare('SELECT * FROM decisions ORDER BY date DESC, id DESC').all()).results || []; } catch { /* optional */ }
   try { contacts = (await db.prepare('SELECT * FROM contacts ORDER BY status, category, name').all()).results || []; } catch { /* optional */ }
   try { accounts = (await db.prepare('SELECT * FROM accounts_map ORDER BY category, service').all()).results || []; } catch { /* optional */ }
+  try { metrics = (await db.prepare('SELECT * FROM monthly_metrics ORDER BY month ASC').all()).results || []; } catch { /* optional */ }
+  try { inbox = (await db.prepare('SELECT * FROM inbox_queue ORDER BY received_at DESC LIMIT 200').all()).results || []; } catch { /* optional */ }
 
   const date = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date());
   const lint = lintCorpus(docs);
@@ -242,10 +292,14 @@ export async function runBackup(env) {
   let decisions = [];
   let contacts = [];
   let accounts = [];
+  let metrics = [];
+  let inbox = [];
   try { todos = (await db.prepare('SELECT * FROM todos ORDER BY id').all()).results || []; } catch { /* optional */ }
   try { decisions = (await db.prepare('SELECT * FROM decisions ORDER BY date DESC, id DESC').all()).results || []; } catch { /* optional */ }
   try { contacts = (await db.prepare('SELECT * FROM contacts ORDER BY status, category, name').all()).results || []; } catch { /* optional */ }
   try { accounts = (await db.prepare('SELECT * FROM accounts_map ORDER BY category, service').all()).results || []; } catch { /* optional */ }
+  try { metrics = (await db.prepare('SELECT * FROM monthly_metrics ORDER BY month ASC').all()).results || []; } catch { /* optional */ }
+  try { inbox = (await db.prepare('SELECT * FROM inbox_queue ORDER BY received_at DESC LIMIT 200').all()).results || []; } catch { /* optional */ }
 
   // Tier 3 lint: full-corpus integrity + deadline radar. Backup always runs (safety first); lint is reported.
   const lint = lintCorpus(docs);
@@ -279,11 +333,13 @@ export async function runBackup(env) {
   counts[await drive.upsert(wikiId, '10 — Contacts & Relationship Directory', DOC_MIME, 'text/html', docHtml('10 — Contacts & Relationship Directory', renderContactsMarkdown(contacts), conFooter))]++;
   const accFooter = `Nightly backup from the Price Point Outlet Corporate Brain (Cloudflare D1) · ${accounts.length} service(s) · backed up ${stamp}`;
   counts[await drive.upsert(wikiId, '11 — Accounts, Access & Continuity Map', DOC_MIME, 'text/html', docHtml('11 — Accounts, Access & Continuity Map', renderAccountsMarkdown(accounts), accFooter))]++;
+  const metFooter = `Nightly backup from the Price Point Outlet Corporate Brain (Cloudflare D1) · ${metrics.length} month(s) · backed up ${stamp}`;
+  counts[await drive.upsert(wikiId, '12 — Monthly Financial & Operations Dashboard', DOC_MIME, 'text/html', docHtml('12 — Monthly Financial & Operations Dashboard', renderMetricsMarkdown(metrics), metFooter))]++;
 
-  // Full restore snapshot (documents + staff + todos + decisions + contacts + accounts), rotated.
+  // Full restore snapshot (documents + staff + todos + decisions + contacts + accounts + metrics + inbox), rotated.
   const snapId = await drive.ensureFolder(wikiId, SNAPSHOT_FOLDER);
   const day = stamp.slice(0, 10);
-  const snapshot = JSON.stringify({ exportedAt: stamp, source: 'ppo-corporate-brain', documents: docs, staff, todos, decisions, contacts, accounts }, null, 1);
+  const snapshot = JSON.stringify({ exportedAt: stamp, source: 'ppo-corporate-brain', documents: docs, staff, todos, decisions, contacts, accounts, metrics, inbox }, null, 1);
   await drive.upsert(snapId, `brain-snapshot-${day}.json`, 'application/json', 'application/json', snapshot);
   const snaps = (await drive.listChildren(snapId)).filter((f) => /^brain-snapshot-\d{4}-\d{2}-\d{2}\.json$/.test(f.name)).sort((a, b) => a.name.localeCompare(b.name));
   let rotated = 0;
@@ -304,6 +360,11 @@ export default {
   async scheduled(event, env, ctx) {
     ctx.waitUntil((async () => {
       try {
+        if (event.cron === '0 * * * *') {
+          const summary = await runInboxIntake(env);
+          if (!summary.includes('0 new queued')) await record(env, true, summary);
+          return;
+        }
         if (event.cron === '0 13 * * MON') {
           const summary = await sendWeeklyReview(env);
           await record(env, true, summary);

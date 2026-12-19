@@ -3,7 +3,7 @@ import { renderMarkdown } from './markdown.js';
 import { lintDocument } from './brain-lint.js';
 
 const $ = (id) => document.getElementById(id);
-const PANES = ['docPane', 'tasksPane', 'decisionsPane', 'contactsPane', 'accountsPane', 'logPane', 'staffPane', 'auditPane', 'newPane'];
+const PANES = ['docPane', 'tasksPane', 'decisionsPane', 'contactsPane', 'accountsPane', 'inboxPane', 'metricsPane', 'logPane', 'staffPane', 'auditPane', 'newPane'];
 
 const state = {
   me: null,
@@ -498,6 +498,104 @@ function openAccForm(item = null) {
   f.service.focus();
 }
 
+async function loadInbox() {
+  const { items } = await api('brain/inbox');
+  const pending = (items || []).filter((x) => x.status === 'PENDING');
+  $('inbSummary').textContent = `${pending.length} pending · ${(items || []).length} total`;
+  const box = $('inbList');
+  if (!items || !items.length) { box.innerHTML = `<p class="muted">${esc(t('inb_empty'))}</p>`; return; }
+  box.innerHTML = items.map((x) => `<article class="item-card">
+    <div class="item-head">
+      <span class="badge s-${x.status === 'PENDING' ? 'IN_PROGRESS' : x.status === 'APPROVED' ? 'DONE' : 'SHELVED'}">${esc(x.status)}</span>
+      <span class="badge brain">${esc(x.suggested_category || x.matched_rule)}</span>
+      <span class="small muted">${esc(x.received_at)}</span>
+      <span class="small muted" style="margin-left:auto">Gmail [${esc(x.gmail_id)}]</span>
+    </div>
+    <strong>${esc(x.subject || '(No subject)')}</strong>
+    <div class="small muted">${esc(x.sender)}</div>
+    ${x.snippet ? `<div class="small">${esc(x.snippet)}</div>` : ''}
+    ${x.status === 'PENDING' ? `<div class="item-actions">
+      <button class="pill mint" type="button" data-inb-approve="${esc(x.gmail_id)}">${esc(t('inb_approve'))}</button>
+      <button class="pill outline" type="button" data-inb-task="${esc(x.gmail_id)}">${esc(t('inb_task'))}</button>
+      <button class="pill outline" type="button" data-inb-dismiss="${esc(x.gmail_id)}">${esc(t('inb_dismiss'))}</button>
+    </div>` : ''}
+  </article>`).join('');
+  box.querySelectorAll('[data-inb-approve]').forEach((b) => b.addEventListener('click', async () => {
+    b.disabled = true;
+    try {
+      await api(`brain/inbox/${encodeURIComponent(b.dataset.inbApprove)}/approve`, { method: 'POST', body: {} });
+      state.full.delete('07_CORPORATE_TIMELINE_AND_ACTIVITY_LOG');
+      state.full.delete('canonical-facts');
+      toast(t('inb_approved'));
+      await loadInbox();
+    } catch (err) { toast(String(err.message).replace(/_/g, ' '), true); b.disabled = false; }
+  }));
+  box.querySelectorAll('[data-inb-task]').forEach((b) => b.addEventListener('click', async () => {
+    const item = items.find((x) => x.gmail_id === b.dataset.inbTask);
+    location.hash = 'tool=tasks';
+    await openTool('tasks');
+    openTaskForm({
+      id: '', title: item ? item.subject : '', domain: item ? item.suggested_category : '',
+      owner: 'Amanda Fekete', priority: 'HIGH', status: 'OPEN', due_date: '', decision_id: '',
+      evidence: item ? `Gmail [${item.gmail_id}]` : '', notes: item ? `${item.sender}: ${item.snippet}` : ''
+    });
+  }));
+  box.querySelectorAll('[data-inb-dismiss]').forEach((b) => b.addEventListener('click', async () => {
+    await api(`brain/inbox/${encodeURIComponent(b.dataset.inbDismiss)}/dismiss`, { method: 'POST', body: {} });
+    await loadInbox();
+  }));
+}
+
+const fmtUsd = (n) => Number(n || 0).toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+
+async function loadMetrics() {
+  const { metrics } = await api('brain/metrics');
+  const rows = metrics || [];
+  const totalSales = rows.reduce((a, r) => a + Number(r.net_store_sales || 0), 0);
+  const totalTrucks = rows.reduce((a, r) => a + Number(r.truckloads || 0), 0);
+  const latestCash = [...rows].reverse().find((r) => Number(r.cash_eoy) > 0);
+  const latestHeloc = [...rows].reverse().find((r) => Number(r.heloc_balance) > 0);
+  $('metKpis').innerHTML = [
+    [t('met_sales'), fmtUsd(totalSales)],
+    [t('met_trucks'), String(totalTrucks)],
+    [t('met_cash'), latestCash ? `${fmtUsd(latestCash.cash_eoy)} (${latestCash.month})` : '—'],
+    [t('met_heloc'), latestHeloc ? `${fmtUsd(latestHeloc.heloc_balance)} (${latestHeloc.month})` : '—']
+  ].map(([k, v]) => `<div class="kpi"><div class="label">${esc(k)}</div><div class="val">${esc(v)}</div></div>`).join('');
+
+  const maxSales = Math.max(1, ...rows.map((r) => Number(r.net_store_sales || 0)));
+  const chartW = Math.max(320, rows.length * 92);
+  $('metChartWrap').innerHTML = rows.length
+    ? `<div class="small muted" style="margin-bottom:8px;font-weight:700">${esc(t('met_sales'))}</div>
+       <div class="scroll-x"><svg viewBox="0 0 ${chartW} 170" width="100%" style="max-width:${chartW}px;height:170px;display:block" role="img" aria-label="Monthly Net Store Sales">
+       ${rows.map((r, i) => {
+         const h = Math.max(6, Math.round((Number(r.net_store_sales || 0) / maxSales) * 115));
+         const x = i * 92 + 16;
+         const y = 135 - h;
+         return `<rect x="${x}" y="${y}" width="58" height="${h}" rx="8" fill="#00d09c"/><text x="${x + 29}" y="${y - 5}" text-anchor="middle" font-size="11" font-weight="700" fill="#0a2540">${esc(fmtUsd(r.net_store_sales))}</text><text x="${x + 29}" y="156" text-anchor="middle" font-size="11" fill="#475569">${esc(r.month)}</text>`;
+       }).join('')}</svg></div>`
+    : `<p class="muted">${esc(t('met_empty'))}</p>`;
+
+  $('metTable').innerHTML = `<thead><tr><th>${esc(t('met_month'))}</th><th>${esc(t('met_sales'))}</th><th>${esc(t('met_trucks'))}</th><th>${esc(t('met_cash'))}</th><th>${esc(t('met_heloc'))}</th><th>${esc(t('f_notes'))}</th><th></th></tr></thead><tbody>${
+    rows.length ? [...rows].reverse().map((r) => `<tr><td><b>${esc(r.month)}</b></td><td>${esc(fmtUsd(r.net_store_sales))}</td><td>${r.truckloads}</td><td>${r.cash_eoy ? esc(fmtUsd(r.cash_eoy)) : '—'}</td><td>${r.heloc_balance ? esc(fmtUsd(r.heloc_balance)) : '—'}</td><td class="small muted">${esc(r.notes)}</td><td><button class="pill outline" type="button" data-edit-met="${esc(r.month)}">${esc(t('tasks_edit'))}</button></td></tr>`).join('')
+      : `<tr><td colspan="7" class="muted">${esc(t('met_empty'))}</td></tr>`}</tbody>`;
+  $('metTable').querySelectorAll('[data-edit-met]').forEach((b) => b.addEventListener('click', () => {
+    const r = rows.find((x) => x.month === b.dataset.editMet);
+    const f = $('metForm');
+    if (!r) return;
+    f.month.value = r.month;
+    f.net_store_sales.value = r.net_store_sales;
+    f.other_revenue.value = r.other_revenue;
+    f.cogs.value = r.cogs;
+    f.opex.value = r.opex;
+    f.truckloads.value = r.truckloads;
+    f.cash_eoy.value = r.cash_eoy;
+    f.heloc_balance.value = r.heloc_balance;
+    f.notes.value = r.notes || '';
+    f.classList.remove('hidden');
+    f.net_store_sales.focus();
+  }));
+}
+
 async function openTool(tool) {
   setActiveNav(tool);
   if (tool === 'tasks') {
@@ -517,6 +615,13 @@ async function openTool(tool) {
     showPane('accountsPane');
     $('accForm').classList.add('hidden');
     await loadAccounts();
+  } else if (tool === 'inbox') {
+    showPane('inboxPane');
+    await loadInbox();
+  } else if (tool === 'metrics') {
+    showPane('metricsPane');
+    $('metForm').classList.add('hidden');
+    await loadMetrics();
   } else if (tool === 'log') {
     showPane('logPane');
     const f = $('logForm');
@@ -677,6 +782,32 @@ async function init() {
       f.classList.add('hidden');
       toast(t('acc_saved'));
       await loadAccounts();
+    } catch (err) { toast(String(err.message).replace(/_/g, ' '), true); }
+  });
+
+  $('newMetBtn').addEventListener('click', () => {
+    const f = $('metForm');
+    f.reset();
+    f.month.value = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date()).slice(0, 7);
+    f.classList.remove('hidden');
+    f.month.focus();
+  });
+  $('cancelMetBtn').addEventListener('click', () => $('metForm').classList.add('hidden'));
+  $('metForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = e.target;
+    try {
+      await api('brain/metrics', {
+        method: 'POST',
+        body: {
+          month: f.month.value, net_store_sales: f.net_store_sales.value, other_revenue: f.other_revenue.value,
+          cogs: f.cogs.value, opex: f.opex.value, truckloads: f.truckloads.value,
+          cash_eoy: f.cash_eoy.value, heloc_balance: f.heloc_balance.value, notes: f.notes.value
+        }
+      });
+      f.classList.add('hidden');
+      toast(t('met_saved'));
+      await loadMetrics();
     } catch (err) { toast(String(err.message).replace(/_/g, ' '), true); }
   });
 

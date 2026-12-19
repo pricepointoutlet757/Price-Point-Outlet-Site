@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Paytone+One&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/portal/assets/portal.css?v=20261218c" />
+  <link rel="stylesheet" href="/portal/assets/portal.css?v=20261218d" />
 </head>
 <body>
   <header class="topbar">
@@ -37,6 +37,8 @@
         <button class="navbtn" type="button" data-tool="decisions">🧭 <span data-i18n="tool_decisions">Decisions</span></button>
         <button class="navbtn" type="button" data-tool="contacts">📇 <span data-i18n="tool_contacts">Contacts</span></button>
         <button class="navbtn" type="button" data-tool="accounts">🔑 <span data-i18n="tool_accounts">Accounts map</span></button>
+        <button class="navbtn" type="button" data-tool="inbox">📥 <span data-i18n="tool_inbox">Inbox intake</span></button>
+        <button class="navbtn" type="button" data-tool="metrics">📊 <span data-i18n="tool_metrics">Monthly numbers</span></button>
         <button class="navbtn" type="button" data-tool="log">✍️ <span data-i18n="tool_log">Log activity</span></button>
         <button class="navbtn" type="button" data-tool="staff">👥 <span data-i18n="tool_staff">Staff access</span></button>
         <button class="navbtn" type="button" data-tool="audit">🛡️ <span data-i18n="tool_audit">Audit &amp; backups</span></button>
@@ -193,6 +195,42 @@
         <div id="accList" class="grid"></div>
       </section>
 
+      <!-- Inbox intake queue -->
+      <section id="inboxPane" class="hidden">
+        <div class="toolbar">
+          <h2 data-i18n="inb_heading">Hourly Gmail inbox intake queue</h2>
+          <span class="status" id="inbSummary"></span>
+        </div>
+        <p class="muted small" style="margin:0 0 12px" data-i18n="inb_help"></p>
+        <div id="inbList" class="grid"></div>
+      </section>
+
+      <!-- Monthly numbers dashboard -->
+      <section id="metricsPane" class="hidden">
+        <div class="toolbar">
+          <h2 data-i18n="met_heading">Monthly numbers &amp; traction dashboard</h2>
+          <button class="pill mint" type="button" id="newMetBtn" data-i18n="met_add">Add / update month</button>
+        </div>
+        <div id="metKpis" class="kpi-grid"></div>
+        <div class="card" id="metChartWrap" style="margin-bottom:14px"></div>
+        <form class="card grid cols-3 hidden" id="metForm" style="margin-bottom:14px">
+          <label class="field"><span data-i18n="met_month">Month (YYYY-MM)</span><input name="month" pattern="\d{4}-\d{2}" placeholder="2027-01" required /></label>
+          <label class="field"><span data-i18n="met_sales">Net store sales ($)</span><input type="number" step="0.01" name="net_store_sales" value="0" /></label>
+          <label class="field"><span data-i18n="met_other">Other revenue ($)</span><input type="number" step="0.01" name="other_revenue" value="0" /></label>
+          <label class="field"><span data-i18n="met_cogs">COGS ($)</span><input type="number" step="0.01" name="cogs" value="0" /></label>
+          <label class="field"><span data-i18n="met_opex">OpEx ($)</span><input type="number" step="0.01" name="opex" value="0" /></label>
+          <label class="field"><span data-i18n="met_trucks">Truckloads</span><input type="number" step="1" min="0" name="truckloads" value="0" /></label>
+          <label class="field"><span data-i18n="met_cash">Ending cash ($)</span><input type="number" step="0.01" name="cash_eoy" value="0" /></label>
+          <label class="field"><span data-i18n="met_heloc">HELOC balance ($)</span><input type="number" step="0.01" name="heloc_balance" value="0" /></label>
+          <label class="field" style="grid-column:1/-1"><span data-i18n="f_notes">Notes</span><input name="notes" maxlength="1000" /></label>
+          <div class="item-actions" style="grid-column:1/-1">
+            <button class="pill mint" type="submit" data-i18n="save">Save</button>
+            <button class="pill outline" type="button" id="cancelMetBtn" data-i18n="cancel">Cancel</button>
+          </div>
+        </form>
+        <div class="card scroll-x"><table class="list" id="metTable"></table></div>
+      </section>
+
       <!-- Log activity -->
       <section id="logPane" class="hidden">
         <div class="toolbar"><h2 data-i18n="log_heading">Append to Chapter 07 activity log</h2></div>
@@ -247,6 +285,6 @@
     </main>
   </div>
 
-  <script type="module" src="/portal/assets/portal-brain.js?v=20261218c"></script>
+  <script type="module" src="/portal/assets/portal-brain.js?v=20261218d"></script>
 </body>
 </html>
