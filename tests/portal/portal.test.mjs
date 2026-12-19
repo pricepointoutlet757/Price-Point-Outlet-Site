@@ -9,6 +9,7 @@ import { buildDriveLinkIndex, autoLinkDriveHtml, linkifyEvidenceText } from '../
 import { buildGbpCalendarDays } from '../../portal/assets/gbp-hours.js';
 import { renderTodosMarkdown, renderDecisionsMarkdown, renderContactsMarkdown, renderAccountsMarkdown, renderMetricsMarkdown, buildWeeklyReviewHtml } from '../../workers/brain-backup/src/index.js';
 import { buildGmailQuery, matchInboxRule, parseEmailDate } from '../../portal/assets/inbox-rules.js';
+import { isTier1InboxAlert, buildTier1AlertHtml, buildDeadlineEvents, parsePpoBooksCsv, parseOnboardingSheets, normalizeStartDateIso } from '../../portal/assets/brain-automations.js';
 
 const LOG = (rows) => `# 07\n<!-- ACTIVITY_LOG_TABLE_START -->\n| Date | C | E | V |\n| :--- | :--- | :--- | :--- |\n${rows.map((d) => `| **\`${d}\`** | Cat | Event | Ref |`).join('\n')}\n<!-- ACTIVITY_LOG_TABLE_END -->\n`;
 
@@ -175,4 +176,36 @@ test('gbp-hours: builds open days and overrides with GBP special hours', () => {
   assert.equal(days.get('2026-12-25').title, 'Store Closed (GBP Special Hours)');
   assert.equal(days.has('2026-12-26'), false); // Saturday omitted in fixture
   assert.equal(days.get('2026-12-27').title, 'Store Open: 10a–5p');
+});
+
+test('brain-automations: Tier-1 alerts, deadline calendar builder, PPO Books CSV, onboarding sheets', () => {
+  assert.equal(isTier1InboxAlert({ id: 'GRANTS' }), true);
+  assert.equal(isTier1InboxAlert({ id: 'GOOGLE_GSC' }), false);
+  const alertHtml = buildTier1AlertHtml([{ category: 'Grants', sender: 'a@mainstreet.org', subject: 'Window <Open>', snippet: 'Apply now', threadId: 't1' }]);
+  assert.ok(alertHtml.includes('Window &lt;Open&gt;'));
+  assert.ok(alertHtml.includes('mail.google.com'));
+
+  const dlEvents = buildDeadlineEvents({
+    factsJson: JSON.stringify({ deadlines: [{ id: 'f941', name: 'Q4 Form 941', date: '2027-01-31' }, { id: 'done', name: 'Old', date: '2026-01-01', status: 'DONE' }] }),
+    todos: [
+      { id: 'TODO-18', title: 'Grant Plan: Execute Q1', priority: 'MEDIUM', status: 'OPEN', due_date: '2027-01-31' },
+      { id: 'TODO-01', title: 'Done Task', status: 'DONE', due_date: '2026-12-17' }
+    ]
+  });
+  assert.equal(dlEvents.size, 2);
+  assert.equal(dlEvents.get('radar:f941').endDate, '2027-02-01');
+  assert.ok(dlEvents.get('todo:TODO-18').title.includes('TODO-18'));
+
+  const books = parsePpoBooksCsv('Meta row\nMonth,Status,Gross receipts,Sales before tax,Card fees,Unexplained,Open items,Sales tax return due\n2026-11,READY,"$80,506.15","$75,260.41","$1,460.07",0,2,2026-12-20\n2026 total,,"$546,565.63","$508,613.73","$8,741.11",2,61,\n');
+  assert.equal(books.length, 1);
+  assert.equal(books[0].month, '2026-11');
+  assert.equal(books[0].netStoreSales, 75260.41);
+
+  const hires = parseOnboardingSheets({
+    intakeCsv: 'Timestamp,Full Legal Name,Email Address,Phone Number\n2027-01-05,Jane Doe,jane@example.com,757-555-0100\n',
+    offerCsv: 'Timestamp,Candidate Email,Position Title,Employment Status,Hourly Pay Rate,Target Start Date\n2027-01-05,jane@example.com,Warehouse Associate,Full-Time,$16.50,01/15/2027\n'
+  });
+  assert.equal(hires.length, 1);
+  assert.equal(hires[0].rate, '16.50');
+  assert.equal(normalizeStartDateIso(hires[0].startDate, '2027-01-05'), '2027-01-15');
 });

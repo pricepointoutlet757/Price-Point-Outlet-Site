@@ -18,6 +18,9 @@ crons = [
 
 [vars]
 DRIVE_ROOT_FOLDER_ID = "1MWKUsupezpNU6hwb4F77g4UJla_b9nr4"  # S-CORP Repository (corporate Google Drive)
+PPO_BOOKS_SHEET_ID = "1D0mc0cavc1MYeaHMmqpoKs1Z4ICmpixvrSvjZE_kK_k"  # PPO Books Master ledger
+ONBOARDING_INTAKE_SHEET_ID = "1mCk73bbCs85llGAUsmZ8KOLXzuqRUKgRL0XFf081ML4"  # Employee Intake Form responses
+ONBOARDING_OFFER_SHEET_ID = "1P6MpGFYAqA_TvwbBpVEYH1PRm4HTR5jnACI48_pVYeQ"   # Owner Offer Trigger responses
 
 [[d1_databases]]
 binding = "BRAIN_DB"

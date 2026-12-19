@@ -16,6 +16,15 @@ import { lintCorpus, scanSecrets } from '../../../portal/assets/brain-lint.js';
 import { buildGmailQuery, matchInboxRule, parseEmailDate } from '../../../portal/assets/inbox-rules.js';
 import { DRIVE_INDEX_SLUG, buildDriveLinkIndex, autoLinkDriveHtml } from '../../../portal/assets/drive-links.js';
 import { buildGbpCalendarDays } from '../../../portal/assets/gbp-hours.js';
+import {
+  isTier1InboxAlert,
+  buildTier1AlertHtml,
+  buildDeadlineEvents,
+  parsePpoBooksCsv,
+  parseOnboardingSheets,
+  normalizeStartDateIso,
+  addDaysIso
+} from '../../../portal/assets/brain-automations.js';
 
 const WIKI_FOLDER = '00_CORPORATE_WIKI';
 const STAFF_FOLDER = '_Staff_Resources';
@@ -273,6 +282,7 @@ export async function runInboxIntake(env) {
 
   const msgs = listJson.messages || [];
   let added = 0;
+  const urgentNew = [];
   for (const m of msgs) {
     const exists = await env.BRAIN_DB.prepare('SELECT 1 FROM inbox_queue WHERE gmail_id = ?1').bind(m.id).first();
     if (exists) continue;
@@ -293,8 +303,201 @@ export async function runInboxIntake(env) {
       'INSERT OR IGNORE INTO inbox_queue (gmail_id, thread_id, received_at, sender, subject, snippet, matched_rule, suggested_category) VALUES (?1,?2,?3,?4,?5,?6,?7,?8)'
     ).bind(m.id, msg.threadId || '', receivedAt, from.slice(0, 220), subject, snippet, rule.id, rule.category).run();
     added++;
+    if (isTier1InboxAlert(rule)) {
+      urgentNew.push({ gmailId: m.id, threadId: msg.threadId || m.id, sender: from.slice(0, 140), subject, snippet, category: rule.category });
+    }
   }
-  return `INBOX SCAN: ${msgs.length} matched recent message(s), ${added} new queued`;
+  let alertNote = '';
+  if (urgentNew.length > 0) {
+    try {
+      const sent = await sendGmailHtml(env, {
+        subject: `[PPO URGENT] ${urgentNew.length} Tier-1 alert(s): ${urgentNew[0].category} — ${urgentNew[0].subject.slice(0, 80)}`,
+        html: buildTier1AlertHtml(urgentNew)
+      });
+      alertNote = sent ? ` · ${urgentNew.length} Tier-1 alert emailed` : '';
+    } catch (e) {
+      alertNote = ` · alert failed: ${redact(e.message)}`;
+    }
+  }
+  return `INBOX SCAN: ${msgs.length} matched recent message(s), ${added} new queued${alertNote}`;
+}
+
+export async function runDeadlineCalendarSync(env) {
+  const calRefresh = String(env.GCAL_REFRESH_TOKEN || '').trim();
+  if (!calRefresh || !env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET) {
+    return 'DEADLINE->CAL SKIPPED: Calendar secrets not configured';
+  }
+  let cals = [];
+  try { cals = JSON.parse(env.GCAL_CALENDAR_IDS || '[]'); } catch { /* ignore */ }
+  const targetCal = cals.find((c) => c.primary || /^pricepointoutlet$/i.test(String(c.name || '').trim())) || { id: 'primary', name: 'PricePointOutlet' };
+
+  const factsRow = await env.BRAIN_DB.prepare("SELECT content FROM documents WHERE slug = 'canonical-facts'").first();
+  let todos = [];
+  try { todos = (await env.BRAIN_DB.prepare('SELECT id, title, domain, priority, status, due_date, evidence FROM todos ORDER BY id').all()).results || []; } catch { /* ignore */ }
+
+  const desired = buildDeadlineEvents({ factsJson: factsRow?.content || '{}', todos });
+  const calToken = await getAccessToken(env, calRefresh);
+  const calAuth = { Authorization: `Bearer ${calToken}` };
+  const calBase = `https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(targetCal.id)}/events`;
+
+  const listUrl = new URL(calBase);
+  listUrl.searchParams.set('privateExtendedProperty', 'ppoDeadline=1');
+  listUrl.searchParams.set('maxResults', '250');
+  const existingRes = await fetch(listUrl.toString(), { headers: calAuth });
+  const existingJson = await existingRes.json().catch(() => ({}));
+  if (!existingRes.ok) throw new Error(`Deadline calendar list failed (HTTP ${existingRes.status}): ${redact(existingJson.error?.message)}`);
+
+  const existingByKey = new Map();
+  for (const ev of (existingJson.items || [])) {
+    if (ev.status === 'cancelled') continue;
+    const k = ev.extendedProperties?.private?.key;
+    if (k) existingByKey.set(k, ev);
+  }
+
+  let created = 0;
+  let updated = 0;
+  let deleted = 0;
+
+  for (const [key, spec] of desired.entries()) {
+    const cur = existingByKey.get(key);
+    const body = {
+      summary: spec.title,
+      description: spec.description,
+      start: { date: spec.date },
+      end: { date: spec.endDate },
+      transparency: 'transparent',
+      reminders: {
+        useDefault: false,
+        overrides: [
+          { method: 'popup', minutes: 10080 }, // 7 days before
+          { method: 'email', minutes: 43200 }  // 30 days before
+        ]
+      },
+      extendedProperties: { private: { ppoDeadline: '1', key } }
+    };
+    if (cur) {
+      existingByKey.delete(key);
+      if (cur.summary === spec.title && cur.start?.date === spec.date && cur.end?.date === spec.endDate) continue;
+      const r = await fetch(`${calBase}/${encodeURIComponent(cur.id)}`, {
+        method: 'PATCH',
+        headers: { ...calAuth, 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      if (r.ok) updated++;
+    } else {
+      const r = await fetch(calBase, {
+        method: 'POST',
+        headers: { ...calAuth, 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      if (r.ok) created++;
+    }
+  }
+
+  for (const stale of existingByKey.values()) {
+    const r = await fetch(`${calBase}/${encodeURIComponent(stale.id)}`, { method: 'DELETE', headers: calAuth });
+    if (r.ok || r.status === 410) deleted++;
+  }
+
+  return `DEADLINE->CAL (${targetCal.name}): ${desired.size} synced (${created} created, ${updated} updated, ${deleted} cleaned)`;
+}
+
+export async function runPpoBooksSync(env) {
+  const sheetId = String(env.PPO_BOOKS_SHEET_ID || '').trim();
+  if (!sheetId || !env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET || !env.GDRIVE_REFRESH_TOKEN) {
+    return 'PPO_BOOKS SKIPPED: sheet or Drive OAuth not configured';
+  }
+  const token = await getAccessToken(env, env.GDRIVE_REFRESH_TOKEN);
+  const csvRes = await fetch(`${DRIVE}/files/${encodeURIComponent(sheetId)}/export?mimeType=text/csv`, {
+    headers: { Authorization: `Bearer ${token}` }
+  });
+  if (!csvRes.ok) throw new Error(`PPO Books CSV export failed (HTTP ${csvRes.status})`);
+  const parsed = parsePpoBooksCsv(await csvRes.text());
+  if (!parsed.length) return 'PPO_BOOKS: 0 monthly rows parsed';
+
+  let synced = 0;
+  for (const m of parsed) {
+    const cur = await env.BRAIN_DB.prepare('SELECT * FROM monthly_metrics WHERE month = ?1').bind(m.month).first();
+    const note = `PPO Books (${m.status}): Gross $${m.grossReceipts.toLocaleString('en-US', { minimumFractionDigits: 2 })} · Card fees $${m.cardFees.toLocaleString('en-US', { minimumFractionDigits: 2 })} · Unexplained: ${m.unexplained}`;
+    if (cur) {
+      await env.BRAIN_DB.prepare(
+        `UPDATE monthly_metrics SET net_store_sales = ?1, notes = ?2, updated_at = strftime('%Y-%m-%dT%H:%M:%SZ','now'), updated_by = 'worker:ppo-books' WHERE month = ?3`
+      ).bind(m.netStoreSales, note, m.month).run();
+    } else {
+      await env.BRAIN_DB.prepare(
+        `INSERT INTO monthly_metrics (month, net_store_sales, other_revenue, cogs, opex, truckloads, cash_eoy, heloc_balance, notes, updated_by) VALUES (?1,?2,0,0,0,0,0,0,?3,'worker:ppo-books')`
+      ).bind(m.month, m.netStoreSales, note).run();
+    }
+    synced++;
+  }
+  const latest = parsed[parsed.length - 1];
+  return `PPO_BOOKS SYNC: ${synced} month(s) updated (latest ${latest.month}: $${latest.netStoreSales.toLocaleString('en-US', { minimumFractionDigits: 2 })} net store sales)`;
+}
+
+export async function runOnboardingWatcher(env) {
+  const intakeId = String(env.ONBOARDING_INTAKE_SHEET_ID || '').trim();
+  const offerId = String(env.ONBOARDING_OFFER_SHEET_ID || '').trim();
+  if (!intakeId || !env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET || !env.GDRIVE_REFRESH_TOKEN) {
+    return 'ONBOARDING SKIPPED: sheet or Drive OAuth not configured';
+  }
+  const token = await getAccessToken(env, env.GDRIVE_REFRESH_TOKEN);
+  const auth = { Authorization: `Bearer ${token}` };
+  const intakeRes = await fetch(`${DRIVE}/files/${encodeURIComponent(intakeId)}/export?mimeType=text/csv`, { headers: auth });
+  if (!intakeRes.ok) throw new Error(`Onboarding intake CSV failed (HTTP ${intakeRes.status})`);
+  const intakeCsv = await intakeRes.text();
+  let offerCsv = '';
+  if (offerId) {
+    const oRes = await fetch(`${DRIVE}/files/${encodeURIComponent(offerId)}/export?mimeType=text/csv`, { headers: auth });
+    if (oRes.ok) offerCsv = await oRes.text();
+  }
+
+  const candidates = parseOnboardingSheets({ intakeCsv, offerCsv });
+  const todayIso = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date());
+  let newHires = 0;
+
+  for (const c of candidates) {
+    const markerId = `hire:${c.email}`;
+    const seen = await env.BRAIN_DB.prepare('SELECT 1 FROM inbox_queue WHERE gmail_id = ?1').bind(markerId).first();
+    if (seen) continue;
+    // Skip internal test email from initial setup
+    if (c.email === 'joefek@gmail.com') {
+      await env.BRAIN_DB.prepare(
+        "INSERT OR IGNORE INTO inbox_queue (gmail_id, thread_id, received_at, sender, subject, snippet, matched_rule, suggested_category, status) VALUES (?1,'',?2,?3,?4,?5,'ONBOARDING','HR & Governance','DISMISSED')"
+      ).bind(markerId, todayIso, c.email, `Test intake: ${c.fullName}`, 'Initial setup test submission').run();
+      continue;
+    }
+
+    const startIso = normalizeStartDateIso(c.startDate, todayIso);
+    const due20 = addDaysIso(startIso, 20);
+    const due28 = addDaysIso(startIso, 28);
+    const tag = c.fullName.replace(/[^A-Za-z0-9]/g, '').slice(0, 8).toUpperCase() || 'NEW';
+
+    await env.BRAIN_DB.prepare(
+      "INSERT OR IGNORE INTO inbox_queue (gmail_id, thread_id, received_at, sender, subject, snippet, matched_rule, suggested_category) VALUES (?1,'',?2,?3,?4,?5,'ONBOARDING','HR & Governance')"
+    ).bind(markerId, todayIso, `${c.fullName} <${c.email}>`, `New-Hire Intake Submitted: ${c.fullName} (${c.position})`, `Start: ${startIso} · Rate: $${c.rate || 'TBD'}/hr · Status: ${c.employmentStatus}`).run();
+
+    await env.BRAIN_DB.prepare(
+      "INSERT OR IGNORE INTO todos (id, title, domain, priority, status, owner, due_date, decision_id, evidence, notes, updated_by) VALUES (?1,?2,'HR & Governance','HIGH','OPEN','Amanda Fekete',?3,'DEC-003','va-newhire.com',?4,'worker:onboarding')"
+    ).bind(`HIRE-VA-${tag}`, `File 20-Day Virginia New-Hire Report for ${c.fullName} (Start ${startIso})`, due20, `Mandatory va-newhire.com report within 20 days of hire. Candidate: ${c.email}`).run();
+
+    await env.BRAIN_DB.prepare(
+      "INSERT OR IGNORE INTO todos (id, title, domain, priority, status, owner, due_date, decision_id, evidence, notes, updated_by) VALUES (?1,?2,'HR & Governance','HIGH','OPEN','Amanda Fekete',?3,'DEC-003','virginiaworks.gov (WOTC)',?4,'worker:onboarding')"
+    ).bind(`HIRE-WOTC-${tag}`, `Submit 28-Day Federal WOTC (Form 8850 + ETA 9061) for ${c.fullName}`, due28, `Ensure IRS Form 8850 Page 1 signed on/before offer date. Submit to Virginia Works within 28 days of ${startIso}.`).run();
+
+    try {
+      await sendGmailHtml(env, {
+        subject: `[PPO NEW HIRE] Onboarding Intake Received: ${c.fullName} (${c.position})`,
+        html: buildTier1AlertHtml([{
+          category: 'HR & New-Hire Onboarding',
+          sender: `${c.fullName} <${c.email}>`,
+          subject: `${c.position} · ${c.employmentStatus} · Start ${startIso} · $${c.rate || 'TBD'}/hr`,
+          snippet: `Auto-created D1 compliance tasks HIRE-VA-${tag} (due ${due20}) & HIRE-WOTC-${tag} (due ${due28}). Run SignWell Template #457345 or generate-hire-packet.mjs --email ${c.email}.`
+        }])
+      });
+    } catch { /* non-fatal */ }
+    newHires++;
+  }
+  return `ONBOARDING WATCH: ${candidates.length} intake row(s) checked, ${newHires} new hire(s) processed`;
 }
 
 export function buildWeeklyReviewHtml({ date, lint, todos, decisions }) {
@@ -338,6 +541,29 @@ function toBase64Url(str) {
   return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
+async function sendGmailHtml(env, { to, subject, html }) {
+  const recipient = String(to || env.REVIEW_EMAIL_TO || '').trim();
+  const refresh = String(env.GMAIL_REFRESH_TOKEN || '').trim();
+  if (!recipient || !refresh || !env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET) return null;
+  const mime = [
+    `To: ${recipient}`,
+    `Subject: ${subject}`,
+    'MIME-Version: 1.0',
+    'Content-Type: text/html; charset=UTF-8',
+    '',
+    html
+  ].join('\r\n');
+  const accessToken = await getAccessToken(env, refresh);
+  const res = await fetch('https://gmail.googleapis.com/gmail/v1/users/me/messages/send', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ raw: toBase64Url(mime) })
+  });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(`Gmail send failed (HTTP ${res.status}): ${redact(json.error?.message)}`);
+  return json;
+}
+
 export async function sendWeeklyReview(env) {
   const to = String(env.REVIEW_EMAIL_TO || '').trim();
   const refresh = String(env.GMAIL_REFRESH_TOKEN || '').trim();
@@ -363,24 +589,8 @@ export async function sendWeeklyReview(env) {
   const lint = lintCorpus(docs);
   const html = buildWeeklyReviewHtml({ date, lint, todos, decisions });
   const subject = `PPO Corporate Brain Weekly Review (${date}) — ${lint.errors.length} err, ${todos.filter((t) => t.status !== 'DONE').length} active tasks`;
-  const mime = [
-    `To: ${to}`,
-    `Subject: ${subject}`,
-    'MIME-Version: 1.0',
-    'Content-Type: text/html; charset=UTF-8',
-    '',
-    html
-  ].join('\r\n');
-
-  const accessToken = await getAccessToken(env, refresh);
-  const res = await fetch('https://gmail.googleapis.com/gmail/v1/users/me/messages/send', {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ raw: toBase64Url(mime) })
-  });
-  const json = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(`Gmail send failed (HTTP ${res.status}): ${redact(json.error?.message)}`);
-  return `WEEKLY EMAIL SENT (${date}) · msg ${json.id || 'ok'} · ${todos.filter((t) => t.status !== 'DONE').length} active tasks`;
+  const json = await sendGmailHtml(env, { to, subject, html });
+  return `WEEKLY EMAIL SENT (${date}) · msg ${json?.id || 'ok'} · ${todos.filter((t) => t.status !== 'DONE').length} active tasks`;
 }
 
 export async function runBackup(env) {
@@ -477,13 +687,21 @@ export default {
     ctx.waitUntil((async () => {
       try {
         if (event.cron === '0 * * * *') {
-          const summary = await runInboxIntake(env);
-          if (!summary.includes('0 new queued')) await record(env, true, summary);
+          const [inboxSummary, hireSummary] = await Promise.all([
+            runInboxIntake(env),
+            runOnboardingWatcher(env).catch((e) => `ONBOARDING WARN: ${redact(e.message)}`)
+          ]);
+          if (!inboxSummary.includes('0 new queued') || !hireSummary.includes('0 new hire(s)')) {
+            await record(env, true, `${inboxSummary} | ${hireSummary}`);
+          }
           return;
         }
         if (event.cron === '0 11 * * *') {
-          const summary = await runGbpCalendarSync(env);
-          await record(env, true, summary);
+          const [gbpSummary, dlSummary] = await Promise.all([
+            runGbpCalendarSync(env),
+            runDeadlineCalendarSync(env)
+          ]);
+          await record(env, true, `${gbpSummary} | ${dlSummary}`);
           return;
         }
         if (event.cron === '0 13 * * MON') {
@@ -491,8 +709,9 @@ export default {
           await record(env, true, summary);
           return;
         }
+        const booksSummary = await runPpoBooksSync(env).catch((e) => `PPO_BOOKS WARN: ${redact(e.message)}`);
         const { summary, lint } = await runBackup(env);
-        await record(env, true, summary, lint);
+        await record(env, true, `${booksSummary} | ${summary}`, lint);
       } catch (err) {
         await record(env, false, `FAILED (${event.cron || 'manual'}): ${err.message}`);
         throw err;
