@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { lintDocument, lintCorpus, scanSecrets, parseActivityLog, deadlineRadar } from '../../portal/assets/brain-lint.js';
 import { renderMarkdown } from '../../portal/assets/markdown.js';
 import { parseEmailList, isBrainPath } from '../../portal-backend/auth.js';
-import { renderTodosMarkdown, renderDecisionsMarkdown, buildWeeklyReviewHtml } from '../../workers/brain-backup/src/index.js';
+import { renderTodosMarkdown, renderDecisionsMarkdown, renderContactsMarkdown, renderAccountsMarkdown, buildWeeklyReviewHtml } from '../../workers/brain-backup/src/index.js';
 
 const LOG = (rows) => `# 07\n<!-- ACTIVITY_LOG_TABLE_START -->\n| Date | C | E | V |\n| :--- | :--- | :--- | :--- |\n${rows.map((d) => `| **\`${d}\`** | Cat | Event | Ref |`).join('\n')}\n<!-- ACTIVITY_LOG_TABLE_END -->\n`;
 
@@ -98,4 +98,11 @@ test('phase 2: task/decision Drive exports and Monday review HTML escape unsafe 
   assert.ok(html.includes('TODO-01'));
   assert.ok(html.includes('DEC-001'));
   assert.ok(html.includes('Passport'));
+});
+
+test('phase 3: contacts and accounts map Drive exports render cleanly', () => {
+  const cm = renderContactsMarkdown([{ id: 'CON-001', category: 'Accounting/CPA', name: 'Crystal Fountain', organization: 'T & K Accounting', email: 'Crystal@t-kaccounting.com', phone: '(757) 345-6690', last_contact: '2026-12-18' }]);
+  const am = renderAccountsMarkdown([{ id: 'ACC-001', category: 'Cloud/Web', service: 'Cloudflare', login_identifier: 'Primary Store Google Account', mfa_holder: 'Amanda Fekete', recovery_method: 'Backup codes' }]);
+  assert.ok(cm.includes('CON-001') && cm.includes('T & K Accounting'));
+  assert.ok(am.includes('ACC-001') && am.includes('No passwords or secrets stored'));
 });

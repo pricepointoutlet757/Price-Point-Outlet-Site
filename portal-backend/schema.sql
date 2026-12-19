@@ -83,3 +83,35 @@ CREATE TABLE IF NOT EXISTS decisions (
   updated_by          TEXT NOT NULL DEFAULT 'system'
 );
 CREATE INDEX IF NOT EXISTS idx_decisions_date ON decisions(date DESC);
+
+CREATE TABLE IF NOT EXISTS contacts (
+  id            TEXT PRIMARY KEY,                 -- e.g. 'CON-001'
+  name          TEXT NOT NULL,
+  organization  TEXT NOT NULL DEFAULT '',
+  category      TEXT NOT NULL DEFAULT 'Other',    -- Accounting/CPA | Banking | Insurance | Landlord | Economic Dev | Workforce | Grants | B2G/State | Charitable | Supplier/Freight | Other
+  email         TEXT NOT NULL DEFAULT '',
+  phone         TEXT NOT NULL DEFAULT '',
+  address       TEXT NOT NULL DEFAULT '',
+  status        TEXT NOT NULL DEFAULT 'ACTIVE',   -- ACTIVE | INACTIVE
+  last_contact  TEXT NOT NULL DEFAULT '',         -- YYYY-MM-DD or ''
+  notes         TEXT NOT NULL DEFAULT '',
+  created_at    TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now')),
+  updated_at    TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now')),
+  updated_by    TEXT NOT NULL DEFAULT 'system'
+);
+CREATE INDEX IF NOT EXISTS idx_contacts_cat ON contacts(status, category, name);
+
+CREATE TABLE IF NOT EXISTS accounts_map (
+  id               TEXT PRIMARY KEY,              -- e.g. 'ACC-001'
+  service          TEXT NOT NULL,
+  category         TEXT NOT NULL DEFAULT 'Other', -- Cloud/Web | Email/Workspace | Banking/POS | Tax/State | B2G/Federal | Social/Marketing | Insurance/Lease | Other
+  login_identifier TEXT NOT NULL DEFAULT '',      -- username/email label ONLY — NEVER passwords or secrets
+  mfa_holder       TEXT NOT NULL DEFAULT 'Amanda Fekete',
+  recovery_method  TEXT NOT NULL DEFAULT '',
+  url              TEXT NOT NULL DEFAULT '',
+  notes            TEXT NOT NULL DEFAULT '',
+  created_at       TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now')),
+  updated_at       TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now')),
+  updated_by       TEXT NOT NULL DEFAULT 'system'
+);
+CREATE INDEX IF NOT EXISTS idx_accounts_cat ON accounts_map(category, service);

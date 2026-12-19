@@ -11,6 +11,8 @@
  *   GET  /brain/docs                      list all documents (metadata)
  *   GET  /brain/todos | POST /brain/todos | PUT /brain/todos/:id | DELETE /brain/todos/:id
  *   GET  /brain/decisions | POST /brain/decisions | PUT /brain/decisions/:id
+ *   GET  /brain/contacts | POST /brain/contacts | PUT /brain/contacts/:id | DELETE /brain/contacts/:id
+ *   GET  /brain/accounts | POST /brain/accounts | PUT /brain/accounts/:id | DELETE /brain/accounts/:id
  *   GET  /brain/docs/:slug                read document
  *   PUT  /brain/docs/:slug                save {content, revision, title?}  (409 on stale revision)
  *   POST /brain/docs                      create {slug, title, audience, kind}
@@ -182,9 +184,13 @@ export async function onRequest(context) {
     ).all();
     let todos = [];
     let decisions = [];
+    let contacts = [];
+    let accounts = [];
     try { todos = (await db.prepare('SELECT * FROM todos ORDER BY id').all()).results || []; } catch { /* pre-migration */ }
     try { decisions = (await db.prepare('SELECT * FROM decisions ORDER BY date DESC, id DESC').all()).results || []; } catch { /* pre-migration */ }
-    return json({ ok: true, docs, todos, decisions });
+    try { contacts = (await db.prepare('SELECT * FROM contacts ORDER BY status, category, name').all()).results || []; } catch { /* pre-migration */ }
+    try { accounts = (await db.prepare('SELECT * FROM accounts_map ORDER BY category, service').all()).results || []; } catch { /* pre-migration */ }
+    return json({ ok: true, docs, todos, decisions, contacts, accounts });
   }
 
   // ---------- Admin: documents ----------
@@ -416,6 +422,130 @@ export async function onRequest(context) {
       await audit(db, user.email, 'decision.update', `${id} -> ${status}`);
       const row = await db.prepare('SELECT * FROM decisions WHERE id = ?1').bind(id).first();
       return json({ ok: true, decision: row });
+    }
+  }
+
+  // ---------- Admin: Contacts & Relationship Directory (contacts) ----------
+  if (seg[1] === 'contacts') {
+    if (seg.length === 2 && method === 'GET') {
+      const { results } = await db.prepare('SELECT * FROM contacts ORDER BY status, category, name').all();
+      return json({ ok: true, contacts: results });
+    }
+    if (seg.length === 2 && method === 'POST') {
+      const body = await readJson(request);
+      const name = String(body?.name || '').trim().slice(0, 160);
+      if (!name) return fail(400, 'name_required');
+      const organization = String(body?.organization || '').trim().slice(0, 180);
+      const category = String(body?.category || 'Other').trim().slice(0, 60);
+      const email = String(body?.email || '').trim().slice(0, 160);
+      const phone = String(body?.phone || '').trim().slice(0, 60);
+      const address = String(body?.address || '').trim().slice(0, 260);
+      const status = body?.status === 'INACTIVE' ? 'INACTIVE' : 'ACTIVE';
+      const lastContact = String(body?.last_contact || '').trim();
+      if (lastContact && !/^\d{4}-\d{2}-\d{2}$/.test(lastContact)) return fail(400, 'invalid_last_contact');
+      const notes = String(body?.notes || '').trim().slice(0, 2000);
+      const hit = scanForbidden(`${name} ${organization} ${email} ${phone} ${address} ${notes}`);
+      if (hit) return fail(422, `blocked_sensitive_data: ${hit}`);
+      const id = await nextSequenceId(db, 'contacts', 'CON', 3);
+      await db.prepare(
+        'INSERT INTO contacts (id, name, organization, category, email, phone, address, status, last_contact, notes, updated_by) VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11)'
+      ).bind(id, name, organization, category, email, phone, address, status, lastContact, notes, user.email).run();
+      await audit(db, user.email, 'contact.create', `${id} ${name}`);
+      const row = await db.prepare('SELECT * FROM contacts WHERE id = ?1').bind(id).first();
+      return json({ ok: true, contact: row });
+    }
+    const id = decodeURIComponent(seg[2] || '');
+    if (seg.length === 3 && method === 'PUT') {
+      const existing = await db.prepare('SELECT * FROM contacts WHERE id = ?1').bind(id).first();
+      if (!existing) return fail(404, 'not_found');
+      const body = await readJson(request);
+      const name = body?.name !== undefined ? String(body.name).trim().slice(0, 160) : existing.name;
+      if (!name) return fail(400, 'name_required');
+      const organization = body?.organization !== undefined ? String(body.organization).trim().slice(0, 180) : existing.organization;
+      const category = body?.category !== undefined ? String(body.category).trim().slice(0, 60) : existing.category;
+      const email = body?.email !== undefined ? String(body.email).trim().slice(0, 160) : existing.email;
+      const phone = body?.phone !== undefined ? String(body.phone).trim().slice(0, 60) : existing.phone;
+      const address = body?.address !== undefined ? String(body.address).trim().slice(0, 260) : existing.address;
+      const status = body?.status === 'INACTIVE' ? 'INACTIVE' : body?.status === 'ACTIVE' ? 'ACTIVE' : existing.status;
+      const lastContact = body?.last_contact !== undefined ? String(body.last_contact).trim() : existing.last_contact;
+      if (lastContact && !/^\d{4}-\d{2}-\d{2}$/.test(lastContact)) return fail(400, 'invalid_last_contact');
+      const notes = body?.notes !== undefined ? String(body.notes).trim().slice(0, 2000) : existing.notes;
+      const hit = scanForbidden(`${name} ${organization} ${email} ${phone} ${address} ${notes}`);
+      if (hit) return fail(422, `blocked_sensitive_data: ${hit}`);
+      const now = new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
+      await db.prepare(
+        'UPDATE contacts SET name=?1, organization=?2, category=?3, email=?4, phone=?5, address=?6, status=?7, last_contact=?8, notes=?9, updated_at=?10, updated_by=?11 WHERE id=?12'
+      ).bind(name, organization, category, email, phone, address, status, lastContact, notes, now, user.email, id).run();
+      await audit(db, user.email, 'contact.update', `${id} ${name}`);
+      const row = await db.prepare('SELECT * FROM contacts WHERE id = ?1').bind(id).first();
+      return json({ ok: true, contact: row });
+    }
+    if (seg.length === 3 && method === 'DELETE') {
+      await db.prepare('DELETE FROM contacts WHERE id = ?1').bind(id).run();
+      await audit(db, user.email, 'contact.delete', id);
+      return json({ ok: true });
+    }
+  }
+
+  // ---------- Admin: Accounts, Access & Continuity Map (accounts_map — NO PASSWORDS) ----------
+  if (seg[1] === 'accounts') {
+    if (seg.length === 2 && method === 'GET') {
+      const { results } = await db.prepare('SELECT * FROM accounts_map ORDER BY category, service').all();
+      return json({ ok: true, accounts: results });
+    }
+    if (seg.length === 2 && method === 'POST') {
+      const body = await readJson(request);
+      const service = String(body?.service || '').trim().slice(0, 160);
+      if (!service) return fail(400, 'service_required');
+      const category = String(body?.category || 'Other').trim().slice(0, 60);
+      const loginId = String(body?.login_identifier || '').trim().slice(0, 180);
+      const mfaHolder = String(body?.mfa_holder || 'Amanda Fekete').trim().slice(0, 120);
+      const recovery = String(body?.recovery_method || '').trim().slice(0, 260);
+      const urlVal = String(body?.url || '').trim().slice(0, 300);
+      if (urlVal && !/^https?:\/\//i.test(urlVal)) return fail(400, 'invalid_url');
+      const notes = String(body?.notes || '').trim().slice(0, 2000);
+      const blob = `${service} ${loginId} ${mfaHolder} ${recovery} ${notes}`;
+      const hit = scanForbidden(blob);
+      if (hit) return fail(422, `blocked_sensitive_data: ${hit}`);
+      if (/\b(?:password|passwd|passcode|pin)\s*[:=]\s*\S+/i.test(blob)) return fail(422, 'blocked_password_in_continuity_map');
+      const id = await nextSequenceId(db, 'accounts_map', 'ACC', 3);
+      await db.prepare(
+        'INSERT INTO accounts_map (id, service, category, login_identifier, mfa_holder, recovery_method, url, notes, updated_by) VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9)'
+      ).bind(id, service, category, loginId, mfaHolder, recovery, urlVal, notes, user.email).run();
+      await audit(db, user.email, 'account.create', `${id} ${service}`);
+      const row = await db.prepare('SELECT * FROM accounts_map WHERE id = ?1').bind(id).first();
+      return json({ ok: true, account: row });
+    }
+    const id = decodeURIComponent(seg[2] || '');
+    if (seg.length === 3 && method === 'PUT') {
+      const existing = await db.prepare('SELECT * FROM accounts_map WHERE id = ?1').bind(id).first();
+      if (!existing) return fail(404, 'not_found');
+      const body = await readJson(request);
+      const service = body?.service !== undefined ? String(body.service).trim().slice(0, 160) : existing.service;
+      if (!service) return fail(400, 'service_required');
+      const category = body?.category !== undefined ? String(body.category).trim().slice(0, 60) : existing.category;
+      const loginId = body?.login_identifier !== undefined ? String(body.login_identifier).trim().slice(0, 180) : existing.login_identifier;
+      const mfaHolder = body?.mfa_holder !== undefined ? String(body.mfa_holder).trim().slice(0, 120) : existing.mfa_holder;
+      const recovery = body?.recovery_method !== undefined ? String(body.recovery_method).trim().slice(0, 260) : existing.recovery_method;
+      const urlVal = body?.url !== undefined ? String(body.url).trim().slice(0, 300) : existing.url;
+      if (urlVal && !/^https?:\/\//i.test(urlVal)) return fail(400, 'invalid_url');
+      const notes = body?.notes !== undefined ? String(body.notes).trim().slice(0, 2000) : existing.notes;
+      const blob = `${service} ${loginId} ${mfaHolder} ${recovery} ${notes}`;
+      const hit = scanForbidden(blob);
+      if (hit) return fail(422, `blocked_sensitive_data: ${hit}`);
+      if (/\b(?:password|passwd|passcode|pin)\s*[:=]\s*\S+/i.test(blob)) return fail(422, 'blocked_password_in_continuity_map');
+      const now = new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
+      await db.prepare(
+        'UPDATE accounts_map SET service=?1, category=?2, login_identifier=?3, mfa_holder=?4, recovery_method=?5, url=?6, notes=?7, updated_at=?8, updated_by=?9 WHERE id=?10'
+      ).bind(service, category, loginId, mfaHolder, recovery, urlVal, notes, now, user.email, id).run();
+      await audit(db, user.email, 'account.update', `${id} ${service}`);
+      const row = await db.prepare('SELECT * FROM accounts_map WHERE id = ?1').bind(id).first();
+      return json({ ok: true, account: row });
+    }
+    if (seg.length === 3 && method === 'DELETE') {
+      await db.prepare('DELETE FROM accounts_map WHERE id = ?1').bind(id).run();
+      await audit(db, user.email, 'account.delete', id);
+      return json({ ok: true });
     }
   }
 

@@ -3,7 +3,7 @@ import { renderMarkdown } from './markdown.js';
 import { lintDocument } from './brain-lint.js';
 
 const $ = (id) => document.getElementById(id);
-const PANES = ['docPane', 'tasksPane', 'decisionsPane', 'logPane', 'staffPane', 'auditPane', 'newPane'];
+const PANES = ['docPane', 'tasksPane', 'decisionsPane', 'contactsPane', 'accountsPane', 'logPane', 'staffPane', 'auditPane', 'newPane'];
 
 const state = {
   me: null,
@@ -11,7 +11,10 @@ const state = {
   full: new Map(),   // slug -> full doc (search index + cache)
   todos: [],
   decisions: [],
+  contacts: [],
+  accounts: [],
   taskFilter: 'ACTIVE',
+  conFilter: 'ALL',
   current: null,     // open doc
   editing: false,
   dirty: false,
@@ -195,10 +198,12 @@ async function showHistory() {
 
 /* ---------------- Search ---------------- */
 async function buildIndex() {
-  const { docs, todos = [], decisions = [] } = await api('brain/export');
+  const { docs, todos = [], decisions = [], contacts = [], accounts = [] } = await api('brain/export');
   docs.forEach((d) => state.full.set(d.slug, d));
   state.todos = todos;
   state.decisions = decisions;
+  state.contacts = contacts;
+  state.accounts = accounts;
 }
 
 function search(term) {
@@ -230,6 +235,18 @@ function search(term) {
     if (idx < 0) continue;
     hits.push({ kind: 'decision', id: x.id, title: `🧭 ${x.id}: ${x.title}`, n: 1, snip: blob.slice(Math.max(0, idx - 35), idx + term.length + 70) });
   }
+  for (const x of state.contacts) {
+    const blob = `${x.id} ${x.name} ${x.organization} ${x.category} ${x.email} ${x.phone} ${x.notes}`;
+    const idx = blob.toLowerCase().indexOf(lc);
+    if (idx < 0) continue;
+    hits.push({ kind: 'contact', id: x.id, title: `📇 ${x.name}${x.organization ? ` (${x.organization})` : ''}`, n: 1, snip: blob.slice(Math.max(0, idx - 35), idx + term.length + 70) });
+  }
+  for (const x of state.accounts) {
+    const blob = `${x.id} ${x.service} ${x.category} ${x.login_identifier} ${x.mfa_holder} ${x.notes}`;
+    const idx = blob.toLowerCase().indexOf(lc);
+    if (idx < 0) continue;
+    hits.push({ kind: 'account', id: x.id, title: `🔑 ${x.service}`, n: 1, snip: blob.slice(Math.max(0, idx - 35), idx + term.length + 70) });
+  }
   hits.sort((a, b) => b.n - a.n);
   const total = hits.reduce((a, h) => a + h.n, 0);
   out.innerHTML = hits.length
@@ -239,6 +256,8 @@ function search(term) {
   out.querySelectorAll('.res').forEach((b) => b.addEventListener('click', () => {
     if (b.dataset.kind === 'todo') { state.taskFilter = 'ALL'; return go('tool=tasks'); }
     if (b.dataset.kind === 'decision') return go('tool=decisions');
+    if (b.dataset.kind === 'contact') { state.conFilter = 'ALL'; return go('tool=contacts'); }
+    if (b.dataset.kind === 'account') return go('tool=accounts');
     state.pendingTerm = term;
     const target = `doc=${encodeURIComponent(b.dataset.target)}`;
     if (location.hash.slice(1) === target) openDoc(b.dataset.target, term);
@@ -392,6 +411,93 @@ function openDecForm(item = null) {
   f.title.focus();
 }
 
+async function loadContacts() {
+  const { contacts } = await api('brain/contacts');
+  state.contacts = contacts || [];
+  renderContacts();
+}
+
+function renderContacts() {
+  const cats = ['ALL', ...new Set(state.contacts.map((c) => c.category).filter(Boolean))];
+  $('conFilters').innerHTML = cats.map((c) =>
+    `<button class="chip" type="button" data-con-filter="${esc(c)}" aria-pressed="${String(state.conFilter === c)}">${esc(c === 'ALL' ? t('tasks_all') : c)}</button>`
+  ).join('');
+  $('conFilters').querySelectorAll('[data-con-filter]').forEach((b) => b.addEventListener('click', () => { state.conFilter = b.dataset.conFilter; renderContacts(); }));
+  $('conSummary').textContent = `${state.contacts.filter((c) => c.status === 'ACTIVE').length} active · ${state.contacts.length} total`;
+  const list = state.contacts.filter((c) => state.conFilter === 'ALL' || c.category === state.conFilter);
+  const box = $('conList');
+  if (!list.length) { box.innerHTML = `<p class="muted">${esc(t('con_empty'))}</p>`; return; }
+  box.innerHTML = list.map((c) => `<article class="item-card">
+    <div class="item-head">
+      <span class="item-id">${esc(c.id)}</span>
+      <span class="badge brain">${esc(c.category)}</span>
+      <span class="badge s-${esc(c.status === 'ACTIVE' ? 'ACTIVE' : 'SHELVED')}">${esc(c.status)}</span>
+      ${c.last_contact ? `<span class="small muted" style="margin-left:auto">📅 ${esc(c.last_contact)}</span>` : ''}
+    </div>
+    <strong>${esc(c.name)}${c.organization ? ` — ${esc(c.organization)}` : ''}</strong>
+    <div class="small">${[c.email ? `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : '', c.phone ? esc(c.phone) : '', c.address ? esc(c.address) : ''].filter(Boolean).join(' · ')}</div>
+    ${c.notes ? `<div class="small muted">${esc(c.notes)}</div>` : ''}
+    <div class="item-actions"><button class="pill outline" type="button" data-edit-con="${esc(c.id)}">${esc(t('tasks_edit'))}</button></div>
+  </article>`).join('');
+  box.querySelectorAll('[data-edit-con]').forEach((b) => b.addEventListener('click', () => openConForm(state.contacts.find((c) => c.id === b.dataset.editCon))));
+}
+
+function openConForm(item = null) {
+  const f = $('conForm');
+  f.reset();
+  f.editId.value = item ? item.id : '';
+  f.name.value = item ? item.name : '';
+  f.organization.value = item ? item.organization : '';
+  f.category.value = item ? item.category : 'Other';
+  f.status.value = item ? item.status : 'ACTIVE';
+  f.email.value = item ? item.email : '';
+  f.phone.value = item ? item.phone : '';
+  f.address.value = item ? item.address : '';
+  f.last_contact.value = item ? item.last_contact : '';
+  f.notes.value = item ? item.notes : '';
+  f.classList.remove('hidden');
+  f.name.focus();
+}
+
+async function loadAccounts() {
+  const { accounts } = await api('brain/accounts');
+  state.accounts = accounts || [];
+  renderAccounts();
+}
+
+function renderAccounts() {
+  $('accSummary').textContent = `${state.accounts.length} services`;
+  const box = $('accList');
+  if (!state.accounts.length) { box.innerHTML = `<p class="muted">${esc(t('acc_empty'))}</p>`; return; }
+  box.innerHTML = state.accounts.map((a) => `<article class="item-card">
+    <div class="item-head">
+      <span class="item-id">${esc(a.id)}</span>
+      <span class="badge brain">${esc(a.category)}</span>
+      ${a.mfa_holder ? `<span class="badge admin">2FA: ${esc(a.mfa_holder)}</span>` : ''}
+    </div>
+    <strong>${a.url ? `<a href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">${esc(a.service)} ↗</a>` : esc(a.service)}</strong>
+    <div class="small">${a.login_identifier ? `<b>Login:</b> <code>${esc(a.login_identifier)}</code>` : ''}${a.recovery_method ? ` · <b>Recovery:</b> ${esc(a.recovery_method)}` : ''}</div>
+    ${a.notes ? `<div class="small muted">${esc(a.notes)}</div>` : ''}
+    <div class="item-actions"><button class="pill outline" type="button" data-edit-acc="${esc(a.id)}">${esc(t('tasks_edit'))}</button></div>
+  </article>`).join('');
+  box.querySelectorAll('[data-edit-acc]').forEach((b) => b.addEventListener('click', () => openAccForm(state.accounts.find((a) => a.id === b.dataset.editAcc))));
+}
+
+function openAccForm(item = null) {
+  const f = $('accForm');
+  f.reset();
+  f.editId.value = item ? item.id : '';
+  f.service.value = item ? item.service : '';
+  f.category.value = item ? item.category : 'Cloud/Web';
+  f.login_identifier.value = item ? item.login_identifier : '';
+  f.mfa_holder.value = item ? item.mfa_holder : 'Amanda Fekete';
+  f.recovery_method.value = item ? item.recovery_method : '';
+  f.url.value = item ? item.url : '';
+  f.notes.value = item ? item.notes : '';
+  f.classList.remove('hidden');
+  f.service.focus();
+}
+
 async function openTool(tool) {
   setActiveNav(tool);
   if (tool === 'tasks') {
@@ -403,6 +509,14 @@ async function openTool(tool) {
     $('decForm').classList.add('hidden');
     await Promise.all([loadDecisions(), loadTasks()]);
     renderDecisions();
+  } else if (tool === 'contacts') {
+    showPane('contactsPane');
+    $('conForm').classList.add('hidden');
+    await loadContacts();
+  } else if (tool === 'accounts') {
+    showPane('accountsPane');
+    $('accForm').classList.add('hidden');
+    await loadAccounts();
   } else if (tool === 'log') {
     showPane('logPane');
     const f = $('logForm');
@@ -526,6 +640,43 @@ async function init() {
       f.classList.add('hidden');
       toast(payload.logToCh07 ? t('dec_logged') : t('dec_saved'));
       await loadDecisions();
+    } catch (err) { toast(String(err.message).replace(/_/g, ' '), true); }
+  });
+
+  $('newConBtn').addEventListener('click', () => openConForm());
+  $('cancelConBtn').addEventListener('click', () => $('conForm').classList.add('hidden'));
+  $('conForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = e.target;
+    const payload = {
+      name: f.name.value, organization: f.organization.value, category: f.category.value,
+      status: f.status.value, email: f.email.value, phone: f.phone.value,
+      address: f.address.value, last_contact: f.last_contact.value, notes: f.notes.value
+    };
+    try {
+      if (f.editId.value) await api(`brain/contacts/${encodeURIComponent(f.editId.value)}`, { method: 'PUT', body: payload });
+      else await api('brain/contacts', { method: 'POST', body: payload });
+      f.classList.add('hidden');
+      toast(t('con_saved'));
+      await loadContacts();
+    } catch (err) { toast(String(err.message).replace(/_/g, ' '), true); }
+  });
+
+  $('newAccBtn').addEventListener('click', () => openAccForm());
+  $('cancelAccBtn').addEventListener('click', () => $('accForm').classList.add('hidden'));
+  $('accForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = e.target;
+    const payload = {
+      service: f.service.value, category: f.category.value, login_identifier: f.login_identifier.value,
+      mfa_holder: f.mfa_holder.value, recovery_method: f.recovery_method.value, url: f.url.value, notes: f.notes.value
+    };
+    try {
+      if (f.editId.value) await api(`brain/accounts/${encodeURIComponent(f.editId.value)}`, { method: 'PUT', body: payload });
+      else await api('brain/accounts', { method: 'POST', body: payload });
+      f.classList.add('hidden');
+      toast(t('acc_saved'));
+      await loadAccounts();
     } catch (err) { toast(String(err.message).replace(/_/g, ' '), true); }
   });
 

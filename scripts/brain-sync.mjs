@@ -12,6 +12,7 @@
  *   node scripts/brain-sync.mjs --push              Tier 4 lint (wiki-lint-and-sync --lint), then upload changed docs with revision checks
  *   node scripts/brain-sync.mjs --seed              First-time import: --schema + insert every local doc + staff starters + todos/decisions
  *   node scripts/brain-sync.mjs --seed-phase2       Apply schema + import TODO-01..17 and starter decisions (skips existing IDs)
+ *   node scripts/brain-sync.mjs --seed-phase3       Apply schema + seed verified contacts, accounts map, and 4 skeleton chapters
  *   add --force to override conflict guards · --dry-run to print SQL · --local to target the wrangler preview DB
  *
  * Requires: wrangler OAuth login (npx wrangler login). Override CLI with WRANGLER_CMD="npx -y wrangler@4.45.0".
@@ -301,6 +302,179 @@ function cmdSeedPhase2() {
   console.log(`✔ Seeded ${addedTodos} task(s) and ${addedDecs} decision(s)`);
 }
 
+const PHASE3_CONTACTS = [
+  { id: 'CON-001', name: 'Crystal Fountain & Kelly Lusk', organization: 'T & K Accounting', category: 'Accounting/CPA', email: 'Crystal@t-kaccounting.com', phone: '(757) 345-6690', address: '7521 Richmond Rd, Suite G, Williamsburg, VA 23188', status: 'ACTIVE', last_contact: '2026-12-18', notes: 'S-Corp Form 1120-S, quarterly Form 941/940 payroll, VA-5/VEC filings, 2027 officer salary planning.' },
+  { id: 'CON-002', name: 'Megan Pater', organization: 'Fund-Nation (EKCCF)', category: 'Grants', email: 'megan@fund-nation.org', phone: '', address: '', status: 'ACTIVE', last_contact: '2026-12-18', notes: 'Received 3-page Readiness Dossier (#12). Discovery call follow-up queued for Jan 8, 2027 after 2026 P&L close (TODO-16).' },
+  { id: 'CON-003', name: 'LJ Fogarty', organization: 'Hampton Roads Workforce Council (VA Career Works)', category: 'Workforce', email: 'lfogarty@theworkforcecouncil.org', phone: '', address: 'Williamsburg, VA', status: 'ACTIVE', last_contact: '2026-12-18', notes: 'Policy 412 OJT (50% up to $5,000 / 6 mos) and free PT recruiting/soft-screening. Closed Dec 24–Jan 4.' },
+  { id: 'CON-004', name: 'Beth Cook & Sarah Seward', organization: 'James City County Economic Development', category: 'Economic Dev', email: '', phone: '', address: 'James City County, VA', status: 'ACTIVE', last_contact: '2026-12-18', notes: 'Sent JCC Business Resource Flyer. Tentative Teams intro call afternoon of Wed, Jan 13, 2027 (TODO-17).' },
+  { id: 'CON-005', name: 'Prime Storage Williamsburg, LLC (VA23)', organization: 'Prime Storage Group', category: 'Landlord', email: '', phone: '', address: '7521 Richmond Rd, Williamsburg, VA 23188', status: 'ACTIVE', last_contact: '2026-12-16', notes: 'Commercial lease 10/10/2025–09/30/2028 (Ste E + Ste 9A; courtesy Ste 9 + 2x 10x20 units). Need countersigned PDF (TODO-02).' },
+  { id: 'CON-006', name: 'BayPort Credit Union — Commercial Banking', organization: 'BayPort Credit Union', category: 'Banking', email: '', phone: '', address: 'Williamsburg / Peninsula, VA', status: 'ACTIVE', last_contact: '2026-11-30', notes: 'Commercial Checking (**0700) & startup HELOC Loan #60. Sole signatory: Amanda Fekete.' },
+  { id: 'CON-007', name: 'GEICO / Midvale Indemnity Co.', organization: 'GEICO Commercial BOP', category: 'Insurance', email: '', phone: '', address: '', status: 'ACTIVE', last_contact: '2026-12-17', notes: 'Policy BP00105929 (10/04/2026–10/04/2027, $1M/$2M CGL, $65K BPP umbrella across Ste E & Ste 9). Review $65K BPP cap (TODO-04).' },
+  { id: 'CON-008', name: 'Virginia DGS eVA Vendor Support', organization: 'Commonwealth of Virginia DGS', category: 'B2G/State', email: 'eVAVendorSupport1099@dgs.virginia.gov', phone: '', address: 'Richmond, VA', status: 'ACTIVE', last_contact: '2026-12-18', notes: 'eVA Supplier SUP379054 / VLIN VA10143610 active; 6/6 docs & signed 2022 COVA Substitute W-9 confirmed.' },
+  { id: 'CON-009', name: 'Habitat for Humanity ReStore', organization: 'Habitat for Humanity Peninsula & Greater Williamsburg', category: 'Charitable', email: '', phone: '', address: 'Williamsburg / Newport News, VA', status: 'ACTIVE', last_contact: '2026-12-16', notes: 'Ongoing household goods donation partner. Archive donation receipts (TODO-08).' },
+  { id: 'CON-010', name: 'CHKD Thrift Stores', organization: "Children's Hospital of The King's Daughters", category: 'Charitable', email: '', phone: '', address: 'Hampton Roads, VA', status: 'ACTIVE', last_contact: '2026-12-16', notes: 'Ongoing community merchandise donation partner. Archive donation receipts (TODO-08).' }
+];
+
+const PHASE3_ACCOUNTS = [
+  { id: 'ACC-001', service: 'Cloudflare (Pages, DNS, Email Routing, Zero Trust, D1, Workers)', category: 'Cloud/Web', login_identifier: 'Primary Store Google Account', mfa_holder: 'Amanda Fekete', recovery_method: 'Google OAuth + Cloudflare backup codes', url: 'https://dash.cloudflare.com/', notes: 'Hosts pricepointoutlet.us, Employee Portal Access (price-point-outlet.cloudflareaccess.com), D1 ppo-corporate-brain, Worker ppo-brain-backup.' },
+  { id: 'ACC-002', service: 'Google Workspace / Drive / Gmail / GBP / Search Console', category: 'Email/Workspace', login_identifier: 'Primary Store Google Account', mfa_holder: 'Amanda Fekete', recovery_method: 'Google 2-Step Verification + recovery email/phone', url: 'https://drive.google.com/', notes: 'Owns S-CORP Repository, 00_CORPORATE_WIKI, PPO Books, Google Business Profile, and Google Cloud project 359083891203.' },
+  { id: 'ACC-003', service: 'GitHub (Price-Point-Outlet-Site)', category: 'Cloud/Web', login_identifier: 'pricepointoutlet757', mfa_holder: 'Amanda Fekete', recovery_method: 'GitHub 2FA recovery codes', url: 'https://github.com/pricepointoutlet757/Price-Point-Outlet-Site', notes: 'Public website repository; auto-deploys main branch to Cloudflare Pages.' },
+  { id: 'ACC-004', service: 'Helcim POS & Merchant Processing', category: 'Banking/POS', login_identifier: 'Primary Store Account', mfa_holder: 'Amanda Fekete', recovery_method: 'Owner phone + email verification', url: 'https://hub.helcim.com/', notes: 'Suite E retail point-of-sale and daily card settlement into BayPort Commercial Checking.' },
+  { id: 'ACC-005', service: 'BayPort Credit Union Commercial Online Banking', category: 'Banking/POS', login_identifier: 'Amanda Fekete (Sole Signatory)', mfa_holder: 'Amanda Fekete', recovery_method: 'Branch verification / owner mobile MFA', url: 'https://www.bayportcu.org/', notes: 'Commercial Checking (**0700) and HELOC Loan #60.' },
+  { id: 'ACC-006', service: 'Virginia SCC Clerk Information System (CIS)', category: 'Tax/State', login_identifier: 'Entity ID 08204760', mfa_holder: 'Amanda Fekete', recovery_method: 'CIS email recovery', url: 'https://cis.scc.virginia.gov/', notes: 'Corporate charter, Registered Agent, Annual Report, and DBA #2508198962402.' },
+  { id: 'ACC-007', service: 'Virginia Tax Online Services for Businesses', category: 'Tax/State', login_identifier: 'FEIN 82-2440326 (10- / 30-)', mfa_holder: 'Amanda Fekete', recovery_method: 'Virginia Tax email/MFA + T & K Accounting', url: 'https://www.business.tax.virginia.gov/', notes: 'Sales Tax ST-4 (#10-822440326F-001) and Employer Withholding VA-5 (#30-822440326F-001).' },
+  { id: 'ACC-008', service: 'Virginia SBSD SWaM Portal', category: 'B2G/Federal', login_identifier: 'Application #849502', mfa_holder: 'Amanda Fekete', recovery_method: 'Portal email recovery', url: 'https://www.sbsd.virginia.gov/', notes: 'Submitted 12/16/2026 (Small, Micro, Women-Owned).' },
+  { id: 'ACC-009', service: 'Virginia eVA Vendor Portal', category: 'B2G/Federal', login_identifier: 'SUP379054 (VLIN VA10143610)', mfa_holder: 'Amanda Fekete', recovery_method: 'eVA email recovery', url: 'https://eva.virginia.gov/', notes: 'Active state procurement profile; 38 NIGP classes, SPCC Visa enabled, 6/6 docs published.' },
+  { id: 'ACC-010', service: 'Federal SAM.gov & Login.gov', category: 'B2G/Federal', login_identifier: 'UEI T1ZUJUZ99LW8', mfa_holder: 'Amanda Fekete', recovery_method: 'Login.gov MFA + backup codes', url: 'https://sam.gov/', notes: 'All-Awards registration submitted 12/17/2026; IRS TIN passed; DLA CAGE review in progress.' },
+  { id: 'ACC-011', service: 'Virginia Workforce Connection (VAWC)', category: 'Tax/State', login_identifier: 'PricePointOutlet', mfa_holder: 'Amanda Fekete', recovery_method: 'VAWC email recovery', url: 'https://www.vawc.virginia.gov/', notes: 'Employer account linked to VEC #00010721568 for Q1 2027 hiring & WIOA.' },
+  { id: 'ACC-012', service: 'Facebook Business Page (Price Point Outlet)', category: 'Social/Marketing', login_identifier: 'Page ID 831836733344598', mfa_holder: 'Amanda Fekete', recovery_method: 'Meta Business Suite 2FA', url: 'https://www.facebook.com/profile.php?id=61581888696342', notes: 'Feeds /api/fb-feed on pricepointoutlet.us and daily GBP Hot Deals sync.' }
+];
+
+const PHASE3_SKELETON_DOCS = [
+  {
+    slug: 'staff-03-store-operations',
+    title: 'Store Operations Playbook (Draft Skeleton)',
+    audience: 'staff',
+    sort: 30,
+    content: `# Store Operations Playbook
+
+> [!NOTE]
+> **Skeleton template** — sections below are ready to be filled out as store procedures are finalized.
+
+## 1. Opening Checklist (Thu–Sun)
+- [ ] *(Add opening steps)*
+
+## 2. Closing & Cash Reconciliation Checklist
+- [ ] *(Add closing steps)*
+
+## 3. Helcim POS, Pricing & Return Policy
+- *(Add register, discount bin, and return rules)*
+
+## 4. Monday–Wednesday Warehouse Intake (Suite 9)
+- *(Add truckload unloading, inspection, sorting, and pallet staging steps)*
+
+## 5. Donations & Waste Handling (Habitat ReStore / CHKD / Pallets)
+- *(Add donation staging and recycling steps)*
+`
+  },
+  {
+    slug: 'staff-04-employee-handbook',
+    title: 'Employee Handbook & Policies (Draft Skeleton)',
+    audience: 'staff',
+    sort: 40,
+    content: `# Employee Handbook & Policies
+
+> [!NOTE]
+> **Skeleton template** — sections below are ready to be filled out before Q1 2027 onboarding.
+
+## 1. Welcome & Equal Opportunity
+- *(Add welcome note and EEO policy)*
+
+## 2. Schedules, Timekeeping & Paydays
+- *(Add shift schedule, clock-in, break, and payroll schedule rules)*
+
+## 3. Attendance, Time Off & Call-Out Procedure
+- *(Add notice requirements and contact steps)*
+
+## 4. Dress Code, Safety & Warehouse Rules
+- *(Add footwear, lifting, and Suite 9 safety standards)*
+
+## 5. Employee Discount & Store Purchase Policy
+- *(Add staff purchase rules)*
+`
+  },
+  {
+    slug: 'staff-05-glossary',
+    title: 'Price Point Outlet Glossary (Draft Skeleton)',
+    audience: 'staff',
+    sort: 50,
+    content: `# Price Point Outlet Glossary
+
+> [!NOTE]
+> **Skeleton template** — add store, retail, and B2G terms over time.
+
+| Term | Plain-English Meaning |
+| :--- | :--- |
+| **Bin Day / Restock** | *(Add store definition)* |
+| **COGS** | Cost of Goods Sold (direct cost of merchandise acquired for resale). |
+| **eVA** | Virginia's electronic procurement portal (\`SUP379054\`). |
+| **NIGP** | Commodity classification codes used by Virginia state and local buyers. |
+| **OJT / WIOA** | On-the-Job Training wage subsidy program through Hampton Roads Workforce Council. |
+| **SWaM** | Virginia Small, Women-owned, and Minority-owned business certification (\`#849502\`). |
+`
+  },
+  {
+    slug: '10_MEETING_AND_CALL_NOTES',
+    title: '10 — Meeting & Call Notes',
+    audience: 'brain',
+    sort: 10,
+    content: `# 10 — Meeting & Call Notes
+
+> [!NOTE]
+> Record notes from lender, grant, CPA, economic development, and supplier calls below. Copy any action items into **Task board** (\`#tool=tasks\`) and major choices into **Decisions** (\`#tool=decisions\`).
+
+---
+
+## Upcoming — \`2027-01-13\` · James City County Economic Development Intro Call
+- **Attendees:** Amanda Fekete, Beth Cook (JCC Economic Development), Sarah Seward (JCC)
+- **Format:** Microsoft Teams (afternoon — tentative)
+- **Agenda (TODO-17):**
+  - Greater Williamsburg Chamber free ribbon cutting
+  - VSBFA (Karen White) & HRSBDC warm introductions
+  - Local warehouse expansion leads (\`~10,000 sq. ft.\` nearby space)
+- **Notes & Outcomes:** *(Fill in during/after call)*
+
+---
+
+## Template — \`YYYY-MM-DD\` · Meeting Title
+- **Attendees:**
+- **Key Points:**
+- **Decisions Made:** *(Link \`DEC-XXX\`)*
+- **Follow-Up Tasks:** *(Link \`TODO-XX\`)*
+`
+  }
+];
+
+function cmdSeedPhase3() {
+  cmdSchema();
+  const existingCons = DRY ? new Set() : new Set(query('SELECT id FROM contacts').map((r) => r.id));
+  const existingAccs = DRY ? new Set() : new Set(query('SELECT id FROM accounts_map').map((r) => r.id));
+  const existingDocs = DRY ? new Set() : new Set(query('SELECT slug FROM documents').map((r) => r.slug));
+
+  const stmts = [];
+  let nCon = 0;
+  for (const c of PHASE3_CONTACTS) {
+    if (existingCons.has(c.id)) continue;
+    stmts.push(
+      `INSERT OR IGNORE INTO contacts (id, name, organization, category, email, phone, address, status, last_contact, notes, updated_by) VALUES (` +
+      `${sq(c.id)}, ${sq(c.name)}, ${sq(c.organization)}, ${sq(c.category)}, ${sq(c.email)}, ${sq(c.phone)}, ${sq(c.address)}, ${sq(c.status)}, ${sq(c.last_contact)}, ${sq(c.notes)}, ${sq(ACTOR)});`
+    );
+    nCon++;
+  }
+  let nAcc = 0;
+  for (const a of PHASE3_ACCOUNTS) {
+    if (existingAccs.has(a.id)) continue;
+    stmts.push(
+      `INSERT OR IGNORE INTO accounts_map (id, service, category, login_identifier, mfa_holder, recovery_method, url, notes, updated_by) VALUES (` +
+      `${sq(a.id)}, ${sq(a.service)}, ${sq(a.category)}, ${sq(a.login_identifier)}, ${sq(a.mfa_holder)}, ${sq(a.recovery_method)}, ${sq(a.url)}, ${sq(a.notes)}, ${sq(ACTOR)});`
+    );
+    nAcc++;
+  }
+  let nDoc = 0;
+  for (const d of PHASE3_SKELETON_DOCS) {
+    if (existingDocs.has(d.slug)) continue;
+    stmts.push(
+      `INSERT OR IGNORE INTO documents (slug, title, kind, audience, sort_order, content, revision, updated_by) VALUES (` +
+      `${sq(d.slug)}, ${sq(d.title)}, 'markdown', ${sq(d.audience)}, ${d.sort}, ${sq(d.content)}, 1, ${sq(ACTOR)});`
+    );
+    nDoc++;
+  }
+  if (!stmts.length) { console.log('Phase 3 already seeded: all contacts, accounts, and skeleton chapters exist.'); return; }
+  stmts.push(`INSERT INTO audit_log (email, action, target) VALUES (${sq(ACTOR)}, 'phase3.seed', ${sq(`${nCon} contacts, ${nAcc} accounts, ${nDoc} skeleton docs`)});`);
+  execFile(stmts.join('\n'), 'seed-phase3');
+  console.log(`✔ Seeded ${nCon} contact(s), ${nAcc} account(s), and ${nDoc} skeleton chapter(s)`);
+}
+
 function cmdSeed() {
   runLocalLint();
   cmdSchema();
@@ -325,6 +499,7 @@ function cmdSeed() {
   if (!DRY) writeState(state);
   console.log(`✔ Seeded ${toInsert.length} document(s)`);
   cmdSeedPhase2();
+  cmdSeedPhase3();
 }
 
 function cmdStatus() {
@@ -397,6 +572,7 @@ try {
   if (args.has('--schema')) cmdSchema();
   else if (args.has('--seed')) cmdSeed();
   else if (args.has('--seed-phase2')) cmdSeedPhase2();
+  else if (args.has('--seed-phase3')) cmdSeedPhase3();
   else if (args.has('--status')) cmdStatus();
   else if (args.has('--pull')) cmdPull();
   else if (args.has('--push')) cmdPush();

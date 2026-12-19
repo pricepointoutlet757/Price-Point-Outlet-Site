@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Paytone+One&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/portal/assets/portal.css?v=20261218b" />
+  <link rel="stylesheet" href="/portal/assets/portal.css?v=20261218c" />
 </head>
 <body>
   <header class="topbar">
@@ -35,6 +35,8 @@
       <nav id="navTools">
         <button class="navbtn" type="button" data-tool="tasks">✅ <span data-i18n="tool_tasks">Task board</span></button>
         <button class="navbtn" type="button" data-tool="decisions">🧭 <span data-i18n="tool_decisions">Decisions</span></button>
+        <button class="navbtn" type="button" data-tool="contacts">📇 <span data-i18n="tool_contacts">Contacts</span></button>
+        <button class="navbtn" type="button" data-tool="accounts">🔑 <span data-i18n="tool_accounts">Accounts map</span></button>
         <button class="navbtn" type="button" data-tool="log">✍️ <span data-i18n="tool_log">Log activity</span></button>
         <button class="navbtn" type="button" data-tool="staff">👥 <span data-i18n="tool_staff">Staff access</span></button>
         <button class="navbtn" type="button" data-tool="audit">🛡️ <span data-i18n="tool_audit">Audit &amp; backups</span></button>
@@ -129,6 +131,68 @@
         <div id="decList" class="grid"></div>
       </section>
 
+      <!-- Contacts directory -->
+      <section id="contactsPane" class="hidden">
+        <div class="toolbar">
+          <h2 data-i18n="con_heading">Contacts &amp; organizations directory</h2>
+          <button class="pill mint" type="button" id="newConBtn" data-i18n="con_add">Add contact</button>
+          <span class="status" id="conSummary"></span>
+        </div>
+        <div class="chips" id="conFilters"></div>
+        <form class="card grid cols-2 hidden" id="conForm" style="margin-bottom:14px">
+          <input type="hidden" name="editId" />
+          <label class="field"><span data-i18n="con_name">Name</span><input name="name" maxlength="160" required /></label>
+          <label class="field"><span data-i18n="con_org">Organization</span><input name="organization" maxlength="180" /></label>
+          <label class="field"><span data-i18n="con_cat">Category</span>
+            <select name="category">
+              <option>Accounting/CPA</option><option>Banking</option><option>Insurance</option><option>Landlord</option>
+              <option>Economic Dev</option><option>Workforce</option><option>Grants</option><option>B2G/State</option>
+              <option>Charitable</option><option>Supplier/Freight</option><option>Other</option>
+            </select></label>
+          <label class="field"><span data-i18n="f_status">Status</span>
+            <select name="status"><option value="ACTIVE">ACTIVE</option><option value="INACTIVE">INACTIVE</option></select></label>
+          <label class="field"><span data-i18n="con_email">Email</span><input type="email" name="email" maxlength="160" /></label>
+          <label class="field"><span data-i18n="con_phone">Phone</span><input name="phone" maxlength="60" /></label>
+          <label class="field"><span data-i18n="con_addr">Address</span><input name="address" maxlength="260" /></label>
+          <label class="field"><span data-i18n="con_last">Last contact</span><input type="date" name="last_contact" /></label>
+          <label class="field" style="grid-column:1/-1"><span data-i18n="f_notes">Notes</span><textarea name="notes" rows="2" maxlength="2000"></textarea></label>
+          <div class="item-actions" style="grid-column:1/-1">
+            <button class="pill mint" type="submit" data-i18n="save">Save</button>
+            <button class="pill outline" type="button" id="cancelConBtn" data-i18n="cancel">Cancel</button>
+          </div>
+        </form>
+        <div id="conList" class="grid"></div>
+      </section>
+
+      <!-- Accounts & continuity map -->
+      <section id="accountsPane" class="hidden">
+        <div class="toolbar">
+          <h2 data-i18n="acc_heading">Accounts, access &amp; continuity map</h2>
+          <button class="pill mint" type="button" id="newAccBtn" data-i18n="acc_add">Add service</button>
+          <span class="status" id="accSummary"></span>
+        </div>
+        <p class="muted small" style="margin:0 0 12px" data-i18n="acc_help"></p>
+        <form class="card grid cols-2 hidden" id="accForm" style="margin-bottom:14px">
+          <input type="hidden" name="editId" />
+          <label class="field"><span data-i18n="acc_service">Service / Portal</span><input name="service" maxlength="160" required /></label>
+          <label class="field"><span data-i18n="con_cat">Category</span>
+            <select name="category">
+              <option>Cloud/Web</option><option>Email/Workspace</option><option>Banking/POS</option><option>Tax/State</option>
+              <option>B2G/Federal</option><option>Social/Marketing</option><option>Insurance/Lease</option><option>Other</option>
+            </select></label>
+          <label class="field"><span data-i18n="acc_login">Login identifier (never password)</span><input name="login_identifier" maxlength="180" /></label>
+          <label class="field"><span data-i18n="acc_mfa">2FA / MFA holder</span><input name="mfa_holder" maxlength="120" value="Amanda Fekete" /></label>
+          <label class="field"><span data-i18n="acc_recovery">Recovery method</span><input name="recovery_method" maxlength="260" /></label>
+          <label class="field"><span data-i18n="acc_url">Portal URL</span><input type="url" name="url" maxlength="300" placeholder="https://..." /></label>
+          <label class="field" style="grid-column:1/-1"><span data-i18n="f_notes">Notes</span><textarea name="notes" rows="2" maxlength="2000"></textarea></label>
+          <div class="item-actions" style="grid-column:1/-1">
+            <button class="pill mint" type="submit" data-i18n="save">Save</button>
+            <button class="pill outline" type="button" id="cancelAccBtn" data-i18n="cancel">Cancel</button>
+          </div>
+        </form>
+        <div id="accList" class="grid"></div>
+      </section>
+
       <!-- Log activity -->
       <section id="logPane" class="hidden">
         <div class="toolbar"><h2 data-i18n="log_heading">Append to Chapter 07 activity log</h2></div>
@@ -183,6 +247,6 @@
     </main>
   </div>
 
-  <script type="module" src="/portal/assets/portal-brain.js?v=20261218b"></script>
+  <script type="module" src="/portal/assets/portal-brain.js?v=20261218c"></script>
 </body>
 </html>

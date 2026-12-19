@@ -131,6 +131,20 @@ export function renderDecisionsMarkdown(decisions) {
   return `# 09 — Corporate Decision Register\n\nAuto-exported from Cloudflare D1 (\`ppo-corporate-brain\`). Edit live at \`https://pricepointoutlet.us/portal/brain/#tool=decisions\`.\n\n${sections || 'No decisions recorded yet.'}\n`;
 }
 
+export function renderContactsMarkdown(contacts) {
+  const rows = (contacts || []).map((c) =>
+    `| \`${c.id}\` | ${c.category} | **${c.name}** | ${c.organization || '—'} | ${c.email || '—'} | ${c.phone || '—'} | ${c.last_contact || '—'} |`
+  ).join('\n');
+  return `# 10 — Contacts & Relationship Directory\n\nAuto-exported from Cloudflare D1 (\`ppo-corporate-brain\`). Edit live at \`https://pricepointoutlet.us/portal/brain/#tool=contacts\`.\n\n| ID | Category | Name | Organization | Email | Phone | Last Contact |\n| :--- | :--- | :--- | :--- | :--- | :--- | :--- |\n${rows || '| — | — | No contacts recorded | — | — | — | — |'}\n`;
+}
+
+export function renderAccountsMarkdown(accounts) {
+  const rows = (accounts || []).map((a) =>
+    `| \`${a.id}\` | ${a.category} | **${a.service}** | \`${a.login_identifier || '—'}\` | ${a.mfa_holder || '—'} | ${a.recovery_method || '—'} |`
+  ).join('\n');
+  return `# 11 — Accounts, Access & Continuity Map\n\nAuto-exported from Cloudflare D1 (\`ppo-corporate-brain\`). **No passwords or secrets stored.** Edit live at \`https://pricepointoutlet.us/portal/brain/#tool=accounts\`.\n\n| ID | Category | Service | Login Identifier | 2FA Holder | Recovery Method |\n| :--- | :--- | :--- | :--- | :--- | :--- |\n${rows || '| — | — | No accounts recorded | — | — | — |'}\n`;
+}
+
 export function buildWeeklyReviewHtml({ date, lint, todos, decisions }) {
   const activeTodos = (todos || []).filter((t) => t.status !== 'DONE');
   const highTodos = activeTodos.filter((t) => t.priority === 'HIGH');
@@ -182,8 +196,12 @@ export async function sendWeeklyReview(env) {
   const { results: docs } = await db.prepare('SELECT slug, kind, content FROM documents').all();
   let todos = [];
   let decisions = [];
+  let contacts = [];
+  let accounts = [];
   try { todos = (await db.prepare('SELECT * FROM todos ORDER BY id').all()).results || []; } catch { /* optional */ }
   try { decisions = (await db.prepare('SELECT * FROM decisions ORDER BY date DESC, id DESC').all()).results || []; } catch { /* optional */ }
+  try { contacts = (await db.prepare('SELECT * FROM contacts ORDER BY status, category, name').all()).results || []; } catch { /* optional */ }
+  try { accounts = (await db.prepare('SELECT * FROM accounts_map ORDER BY category, service').all()).results || []; } catch { /* optional */ }
 
   const date = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date());
   const lint = lintCorpus(docs);
@@ -222,8 +240,12 @@ export async function runBackup(env) {
   const { results: staff } = await db.prepare('SELECT email, name, active, added_at, added_by FROM staff ORDER BY email').all();
   let todos = [];
   let decisions = [];
+  let contacts = [];
+  let accounts = [];
   try { todos = (await db.prepare('SELECT * FROM todos ORDER BY id').all()).results || []; } catch { /* optional */ }
   try { decisions = (await db.prepare('SELECT * FROM decisions ORDER BY date DESC, id DESC').all()).results || []; } catch { /* optional */ }
+  try { contacts = (await db.prepare('SELECT * FROM contacts ORDER BY status, category, name').all()).results || []; } catch { /* optional */ }
+  try { accounts = (await db.prepare('SELECT * FROM accounts_map ORDER BY category, service').all()).results || []; } catch { /* optional */ }
 
   // Tier 3 lint: full-corpus integrity + deadline radar. Backup always runs (safety first); lint is reported.
   const lint = lintCorpus(docs);
@@ -248,16 +270,20 @@ export async function runBackup(env) {
     counts[action]++;
   }
 
-  // Export structured Task Board + Decision Register as readable Google Docs in 00_CORPORATE_WIKI.
+  // Export structured Task Board, Decision Register, Contacts, and Accounts Map as Google Docs in 00_CORPORATE_WIKI.
   const todoFooter = `Nightly backup from the Price Point Outlet Corporate Brain (Cloudflare D1) · ${todos.length} task(s) · backed up ${stamp}`;
   counts[await drive.upsert(wikiId, '08 — Active Compliance & Operations Task Board', DOC_MIME, 'text/html', docHtml('08 — Active Compliance & Operations Task Board', renderTodosMarkdown(todos), todoFooter))]++;
   const decFooter = `Nightly backup from the Price Point Outlet Corporate Brain (Cloudflare D1) · ${decisions.length} decision(s) · backed up ${stamp}`;
   counts[await drive.upsert(wikiId, '09 — Corporate Decision Register', DOC_MIME, 'text/html', docHtml('09 — Corporate Decision Register', renderDecisionsMarkdown(decisions), decFooter))]++;
+  const conFooter = `Nightly backup from the Price Point Outlet Corporate Brain (Cloudflare D1) · ${contacts.length} contact(s) · backed up ${stamp}`;
+  counts[await drive.upsert(wikiId, '10 — Contacts & Relationship Directory', DOC_MIME, 'text/html', docHtml('10 — Contacts & Relationship Directory', renderContactsMarkdown(contacts), conFooter))]++;
+  const accFooter = `Nightly backup from the Price Point Outlet Corporate Brain (Cloudflare D1) · ${accounts.length} service(s) · backed up ${stamp}`;
+  counts[await drive.upsert(wikiId, '11 — Accounts, Access & Continuity Map', DOC_MIME, 'text/html', docHtml('11 — Accounts, Access & Continuity Map', renderAccountsMarkdown(accounts), accFooter))]++;
 
-  // Full restore snapshot (documents + staff + todos + decisions), rotated.
+  // Full restore snapshot (documents + staff + todos + decisions + contacts + accounts), rotated.
   const snapId = await drive.ensureFolder(wikiId, SNAPSHOT_FOLDER);
   const day = stamp.slice(0, 10);
-  const snapshot = JSON.stringify({ exportedAt: stamp, source: 'ppo-corporate-brain', documents: docs, staff, todos, decisions }, null, 1);
+  const snapshot = JSON.stringify({ exportedAt: stamp, source: 'ppo-corporate-brain', documents: docs, staff, todos, decisions, contacts, accounts }, null, 1);
   await drive.upsert(snapId, `brain-snapshot-${day}.json`, 'application/json', 'application/json', snapshot);
   const snaps = (await drive.listChildren(snapId)).filter((f) => /^brain-snapshot-\d{4}-\d{2}-\d{2}\.json$/.test(f.name)).sort((a, b) => a.name.localeCompare(b.name));
   let rotated = 0;
