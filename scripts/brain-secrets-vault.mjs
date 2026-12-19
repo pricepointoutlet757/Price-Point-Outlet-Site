@@ -17,6 +17,7 @@
  *   node scripts/brain-secrets-vault.mjs            # Pages portal secrets (prompts) + backup Worker secrets (.dev.vars)
  *   node scripts/brain-secrets-vault.mjs --pages    # only Pages portal secrets
  *   node scripts/brain-secrets-vault.mjs --worker   # only backup Worker secrets
+ *   node scripts/brain-secrets-vault.mjs --calendar # store private combined Google Calendar embed URL (GCAL_EMBED_URL)
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -29,8 +30,9 @@ const WRANGLER = (process.env.WRANGLER_CMD || 'npx -y wrangler@4.45.0').split(/\
 const PROJECT = 'price-point-outlet-site';
 const WORKER_CONFIG = 'workers/brain-backup/wrangler.toml';
 const args = new Set(process.argv.slice(2));
-const doPages = !args.has('--worker');
-const doWorker = !args.has('--pages');
+const doCalendar = args.has('--calendar');
+const doPages = !doCalendar && !args.has('--worker');
+const doWorker = !doCalendar && !args.has('--pages');
 
 function ask(question, { mask = false, def = '' } = {}) {
   return new Promise((resolve) => {
@@ -67,6 +69,30 @@ function readDevVars() {
 
 async function main() {
   console.log('# Corporate Brain Secrets Vault (values are masked and never printed)\n');
+  if (doCalendar) {
+    console.log('## Private Google Calendar Embed (PricePointOutlet + PPO Store)');
+    console.log('In Google Calendar -> Settings -> Settings for my calendars -> PPO Store -> Integrate calendar -> copy "Calendar ID".\n');
+    const primaryId = await ask('Primary Calendar ID (store Google email)', { mask: true });
+    if (!primaryId || !primaryId.includes('@')) throw new Error('Primary Calendar ID must be a valid calendar email/ID.');
+    const storeId = await ask('Second Calendar ID (PPO Store — press Enter to skip)', { mask: true });
+    const params = new URLSearchParams({
+      ctz: 'America/New_York',
+      mode: 'AGENDA',
+      showTitle: '0',
+      showPrint: '0',
+      showTz: '0',
+      wkst: '1'
+    });
+    params.append('src', primaryId);
+    params.append('color', '#00d09c');
+    if (storeId) {
+      params.append('src', storeId);
+      params.append('color', '#ff1fa9');
+    }
+    const embedUrl = `https://calendar.google.com/calendar/embed?${params.toString()}`;
+    putSecret('GCAL_EMBED_URL', embedUrl, 'pages');
+    console.log('  → Calendar embed applies on the next Pages deployment (push to main, or "Retry deployment" in Cloudflare Pages).\n');
+  }
   if (doPages) {
     console.log('## Pages portal secrets');
     console.log('Find the AUD tag: Cloudflare One > Access > Applications > (app) > Overview/Settings > "Application Audience (AUD) Tag".\n');

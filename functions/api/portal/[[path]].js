@@ -16,6 +16,7 @@
  *   GET  /brain/accounts | POST /brain/accounts | PUT /brain/accounts/:id | DELETE /brain/accounts/:id
  *   GET  /brain/inbox | POST /brain/inbox/:gmailId/approve | POST /brain/inbox/:gmailId/dismiss
  *   GET  /brain/metrics | POST /brain/metrics | DELETE /brain/metrics/:month
+ *   GET  /brain/calendar                  returns private GCAL_EMBED_URL secret (owners only)
  *   GET  /brain/docs/:slug                read document
  *   PUT  /brain/docs/:slug                save {content, revision, title?}  (409 on stale revision)
  *   POST /brain/docs                      create {slug, title, audience, kind}
@@ -678,6 +679,12 @@ export async function onRequest(context) {
       await audit(db, user.email, 'metrics.delete', month);
       return json({ ok: true });
     }
+  }
+
+  if (route === 'brain/calendar' && method === 'GET') {
+    const embedUrl = String(env.GCAL_EMBED_URL || '').trim();
+    const safe = /^https:\/\/calendar\.google\.com\/calendar\/embed\?/.test(embedUrl) ? embedUrl : '';
+    return json({ ok: true, embedUrl: safe });
   }
 
   if (route === 'brain/audit' && method === 'GET') {

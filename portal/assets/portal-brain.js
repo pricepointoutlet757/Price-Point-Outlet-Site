@@ -20,6 +20,8 @@ const state = {
   accFilter: 'ALL',
   inbFilter: 'PENDING',
   inboxItems: [],
+  calUrl: '',
+  calMode: 'AGENDA',
   focusItemId: '',
   current: null,     // open doc
   editing: false,
@@ -771,11 +773,14 @@ async function refreshBadges() {
 }
 
 async function loadOverview() {
-  const [{ items = [], report }, { metrics = [] }, { runs = [] }] = await Promise.all([
+  const [{ items = [], report }, { metrics = [] }, { runs = [] }, calRes] = await Promise.all([
     refreshBadges(),
     api('brain/metrics'),
-    api('brain/backups')
+    api('brain/backups'),
+    api('brain/calendar').catch(() => ({ embedUrl: '' }))
   ]);
+  state.calUrl = calRes.embedUrl || '';
+  renderOverviewCalendar();
   const activeTodos = state.todos.filter((x) => x.status !== 'DONE');
   const highTodos = activeTodos.filter((x) => x.priority === 'HIGH');
   const pendingInbox = items.filter((x) => x.status === 'PENDING');
@@ -816,6 +821,21 @@ async function loadOverview() {
     : '<p class="muted small">—</p>';
 
   $('overviewPane').querySelectorAll('[data-jump]').forEach((b) => b.addEventListener('click', () => go(b.dataset.jump)));
+}
+
+function renderOverviewCalendar() {
+  const box = $('ovCalendar');
+  const btn = $('calModeBtn');
+  if (!state.calUrl) {
+    btn.classList.add('hidden');
+    box.innerHTML = `<p class="muted small" style="margin:0">${esc(t('ov_cal_unset'))}</p>`;
+    return;
+  }
+  btn.classList.remove('hidden');
+  btn.textContent = state.calMode === 'AGENDA' ? t('ov_cal_month') : t('ov_cal_agenda');
+  const u = new URL(state.calUrl);
+  u.searchParams.set('mode', state.calMode);
+  box.innerHTML = `<iframe title="Price Point Outlet Calendar" src="${esc(u.toString())}" style="border:0;width:100%;height:460px;border-radius:12px;background:#fff" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>`;
 }
 
 async function openTool(tool) {
@@ -926,6 +946,10 @@ async function init() {
   });
   window.addEventListener('beforeunload', (e) => { if (state.dirty) { e.preventDefault(); e.returnValue = ''; } });
   document.querySelectorAll('#navTools .navbtn[data-tool]').forEach((b) => b.addEventListener('click', () => go(`tool=${b.dataset.tool}`)));
+  $('calModeBtn').addEventListener('click', () => {
+    state.calMode = state.calMode === 'AGENDA' ? 'MONTH' : 'AGENDA';
+    renderOverviewCalendar();
+  });
   $('copyAiBtn').addEventListener('click', async () => {
     try {
       const res = await fetch('/api/portal/brain/context', { credentials: 'same-origin', cache: 'no-store' });
