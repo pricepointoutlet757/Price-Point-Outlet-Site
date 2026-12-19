@@ -8,7 +8,8 @@
  * Usage:
  *   node scripts/brain-sync.mjs --schema            Apply portal-backend/schema.sql to remote D1 (idempotent)
  *   node scripts/brain-sync.mjs --status            Compare local wiki/ vs remote revisions
- *   node scripts/brain-sync.mjs --pull              Write remote docs into wiki/ (refuses to overwrite unpushed local edits unless --force)
+ *   node scripts/brain-sync.mjs --pull              Write remote docs + LIVE_CLOUD_BRIEFING.md into wiki/ (refuses to overwrite unpushed edits unless --force)
+ *   node scripts/brain-sync.mjs --brief             Refresh wiki/LIVE_CLOUD_BRIEFING.md from live D1 (docs, tasks, decisions, contacts, metrics, inbox)
  *   node scripts/brain-sync.mjs --push              Tier 4 lint (wiki-lint-and-sync --lint), then upload changed docs with revision checks
  *   node scripts/brain-sync.mjs --seed              First-time import: --schema + insert every local doc + staff starters + todos/decisions
  *   node scripts/brain-sync.mjs --seed-phase2       Apply schema + import TODO-01..17 and starter decisions (skips existing IDs)
@@ -24,6 +25,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { lintDocument } from '../portal/assets/brain-lint.js';
+import { buildContextBrief } from '../portal-backend/context-brief.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -543,6 +545,24 @@ function cmdStatus() {
   console.table(rows);
 }
 
+function writeLiveBriefing() {
+  const docs = query('SELECT slug, title, kind, audience, content, revision, updated_at FROM documents ORDER BY audience, sort_order, title');
+  let todos = [];
+  let decisions = [];
+  let contacts = [];
+  let metrics = [];
+  let inbox = [];
+  try { todos = query('SELECT * FROM todos ORDER BY id'); } catch { /* pre-migration */ }
+  try { decisions = query('SELECT * FROM decisions ORDER BY date DESC, id DESC'); } catch { /* pre-migration */ }
+  try { contacts = query('SELECT * FROM contacts ORDER BY status, category, name'); } catch { /* pre-migration */ }
+  try { metrics = query('SELECT * FROM monthly_metrics ORDER BY month ASC'); } catch { /* pre-migration */ }
+  try { inbox = query("SELECT * FROM inbox_queue WHERE status = 'PENDING' ORDER BY received_at DESC LIMIT 20"); } catch { /* pre-migration */ }
+  const brief = buildContextBrief({ docs, todos, decisions, contacts, metrics, inbox });
+  const outPath = path.join(WIKI, 'LIVE_CLOUD_BRIEFING.md');
+  if (!DRY) fs.writeFileSync(outPath, brief.markdown, 'utf8');
+  console.log(`✔ Wrote wiki/LIVE_CLOUD_BRIEFING.md (${Math.round(brief.markdown.length / 1024)} KB · ${brief.summary.counts.activeTodos} active tasks · ${brief.summary.counts.decisions} decisions · ${brief.summary.counts.contacts} contacts)`);
+}
+
 function cmdPull() {
   const state = readState();
   const docs = query("SELECT slug, kind, audience, content, revision FROM documents WHERE slug = 'canonical-facts' OR slug GLOB '[0-9][0-9]_*'");
@@ -562,6 +582,7 @@ function cmdPull() {
   }
   if (!DRY) writeState(state);
   console.log(`✔ Pulled ${written} document(s) into wiki/`);
+  writeLiveBriefing();
 }
 
 function cmdPush() {
@@ -603,6 +624,7 @@ try {
   else if (args.has('--seed-phase4')) cmdSeedPhase4();
   else if (args.has('--status')) cmdStatus();
   else if (args.has('--pull')) cmdPull();
+  else if (args.has('--brief')) writeLiveBriefing();
   else if (args.has('--push')) cmdPush();
   else {
     console.log(fs.readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(1, 17).join('\n'));

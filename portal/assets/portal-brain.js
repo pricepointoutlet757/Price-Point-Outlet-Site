@@ -700,7 +700,18 @@ async function init() {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); $('searchBox').focus(); }
   });
   window.addEventListener('beforeunload', (e) => { if (state.dirty) { e.preventDefault(); e.returnValue = ''; } });
-  document.querySelectorAll('#navTools .navbtn').forEach((b) => b.addEventListener('click', () => go(`tool=${b.dataset.tool}`)));
+  document.querySelectorAll('#navTools .navbtn[data-tool]').forEach((b) => b.addEventListener('click', () => go(`tool=${b.dataset.tool}`)));
+  $('copyAiBtn').addEventListener('click', async () => {
+    try {
+      const res = await fetch('/api/portal/brain/context', { credentials: 'same-origin', cache: 'no-store' });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const md = await res.text();
+      await navigator.clipboard.writeText(md);
+      toast(t('ai_copied'));
+    } catch {
+      window.open('/api/portal/brain/context', '_blank', 'noopener,noreferrer');
+    }
+  });
   let timer;
   $('searchBox').addEventListener('input', (e) => { clearTimeout(timer); timer = setTimeout(() => search(e.target.value.trim()), 120); });
 
