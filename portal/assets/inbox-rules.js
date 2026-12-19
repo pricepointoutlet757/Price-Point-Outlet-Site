@@ -8,7 +8,7 @@ export const INBOX_RULES = [
   { id: 'FED_SAM_CAGE', domains: ['sam.gov', 'dla.mil', 'fsd.gov', 'gsa.gov'], category: 'Federal B2G (SAM.gov / CAGE)' },
   { id: 'FED_SBA_WOSB', domains: ['sba.gov'], category: 'Federal SBA WOSB' },
   { id: 'VA_EVA', domains: ['dgs.virginia.gov', 'eva.virginia.gov', 'cgieva.com'], category: 'Virginia eVA (SUP379054)' },
-  { id: 'GRANTS', domains: ['fund-nation.org', 'ekccf.org', 'ambergrantsforwomen.com', 'ifundwomen.com', 'galaxyofstars.org', 'hiddenstar.org', 'helloalice.com', 'lisc.org'], category: 'Grants & Capital' },
+  { id: 'GRANTS', domains: ['fund-nation.org', 'ekccf.org', 'ambergrantsforwomen.com', 'ifundwomen.com', 'galaxyofstars.org', 'hiddenstar.org', 'helloalice.com', 'lisc.org', 'mainstreet.org', 'uschamber.com', 'uschamberfoundation.org', 'toryburchfoundation.org'], category: 'Grants & Capital' },
   { id: 'TAX_CPA', domains: ['t-kaccounting.com'], category: 'Tax & Accounting (CPA)' },
   { id: 'WORKFORCE_JCC', domains: ['theworkforcecouncil.org', 'jamescitycountyva.gov'], category: 'Workforce & Economic Dev' },
   { id: 'GOOGLE_GSC', exactEmails: ['sc-noreply@google.com'], domains: [], category: 'Search Console & SEO' }
