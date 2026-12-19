@@ -777,10 +777,9 @@ async function loadOverview() {
     refreshBadges(),
     api('brain/metrics'),
     api('brain/backups'),
-    api('brain/calendar').catch(() => ({ embedUrl: '' }))
+    api('brain/calendar').catch(() => ({ configured: false, events: [] }))
   ]);
-  state.calUrl = calRes.embedUrl || '';
-  renderOverviewCalendar();
+  renderOverviewCalendar(calRes);
   const activeTodos = state.todos.filter((x) => x.status !== 'DONE');
   const highTodos = activeTodos.filter((x) => x.priority === 'HIGH');
   const pendingInbox = items.filter((x) => x.status === 'PENDING');
@@ -823,19 +822,34 @@ async function loadOverview() {
   $('overviewPane').querySelectorAll('[data-jump]').forEach((b) => b.addEventListener('click', () => go(b.dataset.jump)));
 }
 
-function renderOverviewCalendar() {
+function fmtCalStart(ev) {
+  if (!ev.start) return '—';
+  if (ev.allDay) return `${ev.start} (All day)`;
+  const d = new Date(ev.start);
+  if (Number.isNaN(d.getTime())) return ev.start;
+  return d.toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' });
+}
+
+function renderOverviewCalendar(calRes) {
   const box = $('ovCalendar');
-  const btn = $('calModeBtn');
-  if (!state.calUrl) {
-    btn.classList.add('hidden');
+  const meta = $('calMeta');
+  if (!calRes || !calRes.configured) {
+    if (meta) meta.textContent = '';
     box.innerHTML = `<p class="muted small" style="margin:0">${esc(t('ov_cal_unset'))}</p>`;
     return;
   }
-  btn.classList.remove('hidden');
-  btn.textContent = state.calMode === 'AGENDA' ? t('ov_cal_month') : t('ov_cal_agenda');
-  const u = new URL(state.calUrl);
-  u.searchParams.set('mode', state.calMode);
-  box.innerHTML = `<iframe title="Price Point Outlet Calendar" src="${esc(u.toString())}" style="border:0;width:100%;height:460px;border-radius:12px;background:#fff" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>`;
+  const cals = calRes.calendars || [];
+  if (meta) meta.textContent = `Next 30 days · ${cals.join(' + ')}`;
+  const events = calRes.events || [];
+  if (!events.length) {
+    box.innerHTML = `<p class="muted small" style="margin:0">${esc(t('ov_cal_empty'))}</p>`;
+    return;
+  }
+  box.innerHTML = events.map((ev) => `<div class="ov-row">
+    <span class="badge ${ev.primary ? 'staff' : 'p-HIGH'}">${esc(ev.calendar)}</span>
+    <strong>${esc(fmtCalStart(ev))}</strong>
+    <span style="flex:1;min-width:180px">${ev.htmlLink ? `<a href="${esc(ev.htmlLink)}" target="_blank" rel="noopener noreferrer">${esc(ev.title)} ↗</a>` : esc(ev.title)}${ev.location ? ` <span class="small muted">· ${esc(ev.location)}</span>` : ''}</span>
+  </div>`).join('');
 }
 
 async function openTool(tool) {
@@ -946,10 +960,6 @@ async function init() {
   });
   window.addEventListener('beforeunload', (e) => { if (state.dirty) { e.preventDefault(); e.returnValue = ''; } });
   document.querySelectorAll('#navTools .navbtn[data-tool]').forEach((b) => b.addEventListener('click', () => go(`tool=${b.dataset.tool}`)));
-  $('calModeBtn').addEventListener('click', () => {
-    state.calMode = state.calMode === 'AGENDA' ? 'MONTH' : 'AGENDA';
-    renderOverviewCalendar();
-  });
   $('copyAiBtn').addEventListener('click', async () => {
     try {
       const res = await fetch('/api/portal/brain/context', { credentials: 'same-origin', cache: 'no-store' });

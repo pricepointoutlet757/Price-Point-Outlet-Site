@@ -16,7 +16,7 @@
  *   GET  /brain/accounts | POST /brain/accounts | PUT /brain/accounts/:id | DELETE /brain/accounts/:id
  *   GET  /brain/inbox | POST /brain/inbox/:gmailId/approve | POST /brain/inbox/:gmailId/dismiss
  *   GET  /brain/metrics | POST /brain/metrics | DELETE /brain/metrics/:month
- *   GET  /brain/calendar                  returns private GCAL_EMBED_URL secret (owners only)
+ *   GET  /brain/calendar                  upcoming 30-day Google Calendar events (native API, owners only)
  *   GET  /brain/docs/:slug                read document
  *   PUT  /brain/docs/:slug                save {content, revision, title?}  (409 on stale revision)
  *   POST /brain/docs                      create {slug, title, audience, kind}
@@ -682,9 +682,58 @@ export async function onRequest(context) {
   }
 
   if (route === 'brain/calendar' && method === 'GET') {
-    const embedUrl = String(env.GCAL_EMBED_URL || '').trim();
-    const safe = /^https:\/\/calendar\.google\.com\/calendar\/embed\?/.test(embedUrl) ? embedUrl : '';
-    return json({ ok: true, embedUrl: safe });
+    const refresh = String(env.GCAL_REFRESH_TOKEN || '').trim();
+    const clientId = String(env.GBP_CLIENT_ID || '').trim();
+    const clientSecret = String(env.GBP_CLIENT_SECRET || '').trim();
+    if (!refresh || !clientId || !clientSecret) {
+      return json({ ok: true, configured: false, events: [] });
+    }
+    const tokRes = await fetch('https://oauth2.googleapis.com/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ client_id: clientId, client_secret: clientSecret, refresh_token: refresh, grant_type: 'refresh_token' })
+    });
+    const tok = await tokRes.json().catch(() => ({}));
+    if (!tokRes.ok || !tok.access_token) return json({ ok: false, error: 'calendar_token_failed', events: [] });
+
+    let cals = [{ id: 'primary', name: 'PricePointOutlet', primary: true }];
+    try {
+      const parsed = JSON.parse(env.GCAL_CALENDAR_IDS || '[]');
+      if (Array.isArray(parsed) && parsed.length) cals = parsed;
+    } catch { /* fallback to primary */ }
+
+    const now = new Date();
+    const end = new Date(now.getTime() + 30 * 86_400_000);
+    const allEvents = [];
+    await Promise.all(cals.map(async (cal) => {
+      const u = new URL(`https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(cal.id)}/events`);
+      u.searchParams.set('timeMin', now.toISOString());
+      u.searchParams.set('timeMax', end.toISOString());
+      u.searchParams.set('singleEvents', 'true');
+      u.searchParams.set('orderBy', 'startTime');
+      u.searchParams.set('maxResults', '25');
+      const r = await fetch(u.toString(), { headers: { Authorization: `Bearer ${tok.access_token}` } });
+      if (!r.ok) return;
+      const j = await r.json().catch(() => ({}));
+      for (const ev of (j.items || [])) {
+        if (ev.status === 'cancelled') continue;
+        const start = ev.start?.dateTime || ev.start?.date || '';
+        const endVal = ev.end?.dateTime || ev.end?.date || '';
+        allEvents.push({
+          id: ev.id,
+          calendar: cal.name || 'Calendar',
+          primary: Boolean(cal.primary),
+          title: ev.summary || '(Untitled event)',
+          start,
+          end: endVal,
+          allDay: Boolean(ev.start?.date && !ev.start?.dateTime),
+          location: ev.location || '',
+          htmlLink: ev.htmlLink || ''
+        });
+      }
+    }));
+    allEvents.sort((a, b) => String(a.start).localeCompare(String(b.start)));
+    return json({ ok: true, configured: true, calendars: cals.map((c) => c.name), events: allEvents.slice(0, 30) });
   }
 
   if (route === 'brain/audit' && method === 'GET') {
