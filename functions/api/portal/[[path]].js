@@ -7,6 +7,7 @@
  *   GET  /api/portal/staff/docs
  *   GET  /api/portal/staff/docs/:slug
  * Admin only (/api/portal/brain/*):
+ *   GET  /brain/context                   compact LLM context briefing (?format=markdown|json)
  *   GET  /brain/export                    all documents, todos, and decisions (search index)
  *   GET  /brain/docs                      list all documents (metadata)
  *   GET  /brain/todos | POST /brain/todos | PUT /brain/todos/:id | DELETE /brain/todos/:id
@@ -28,6 +29,7 @@
  */
 import { parseEmailList } from '../../../portal-backend/auth.js';
 import { lintDocument, lintCorpus, scanSecrets, parseActivityLog } from '../../../portal/assets/brain-lint.js';
+import { buildContextBrief } from '../../../portal-backend/context-brief.js';
 
 const ACTIVITY_DOC = '07_CORPORATE_TIMELINE_AND_ACTIVITY_LOG';
 const FACTS_DOC = 'canonical-facts';
@@ -178,6 +180,33 @@ export async function onRequest(context) {
 
   if (seg[0] !== 'brain') return fail(404, 'not_found');
   if (user.role !== 'admin') return fail(403, 'admin_only');
+
+  // ---------- Admin: compact LLM context briefing (zero AI, <15ms from D1) ----------
+  if (route === 'brain/context' && method === 'GET') {
+    const url = new URL(request.url);
+    const { results: docs } = await db.prepare(
+      'SELECT slug, title, kind, audience, content, revision, updated_at FROM documents ORDER BY audience, sort_order, title'
+    ).all();
+    let todos = [];
+    let decisions = [];
+    let contacts = [];
+    let metrics = [];
+    let inbox = [];
+    try { todos = (await db.prepare('SELECT * FROM todos ORDER BY id').all()).results || []; } catch { /* optional */ }
+    try { decisions = (await db.prepare('SELECT * FROM decisions ORDER BY date DESC, id DESC').all()).results || []; } catch { /* optional */ }
+    try { contacts = (await db.prepare('SELECT * FROM contacts ORDER BY status, category, name').all()).results || []; } catch { /* optional */ }
+    try { metrics = (await db.prepare('SELECT * FROM monthly_metrics ORDER BY month ASC').all()).results || []; } catch { /* optional */ }
+    try { inbox = (await db.prepare("SELECT * FROM inbox_queue WHERE status = 'PENDING' ORDER BY received_at DESC LIMIT 20").all()).results || []; } catch { /* optional */ }
+
+    const brief = buildContextBrief({ docs, todos, decisions, contacts, metrics, inbox });
+    if (url.searchParams.get('format') === 'json') {
+      return json({ ok: true, ...brief });
+    }
+    return new Response(brief.markdown, {
+      status: 200,
+      headers: { 'Content-Type': 'text/markdown; charset=utf-8' }
+    });
+  }
 
   // ---------- Admin: full export (search index, local pull, backup parity) ----------
   if (route === 'brain/export' && method === 'GET') {

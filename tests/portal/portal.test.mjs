@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { lintDocument, lintCorpus, scanSecrets, parseActivityLog, deadlineRadar } from '../../portal/assets/brain-lint.js';
 import { renderMarkdown } from '../../portal/assets/markdown.js';
 import { parseEmailList, isBrainPath } from '../../portal-backend/auth.js';
+import { buildContextBrief } from '../../portal-backend/context-brief.js';
 import { renderTodosMarkdown, renderDecisionsMarkdown, renderContactsMarkdown, renderAccountsMarkdown, renderMetricsMarkdown, buildWeeklyReviewHtml } from '../../workers/brain-backup/src/index.js';
 import { buildGmailQuery, matchInboxRule, parseEmailDate } from '../../portal/assets/inbox-rules.js';
 
@@ -122,4 +123,24 @@ test('phase 4: zero-AI inbox rules, freshness radar, and metrics Drive export', 
   ], new Date('2026-12-18T12:00:00Z'));
   assert.ok(stale.staleDocs.some((s) => s.slug === '01_ENTITY'));
   assert.ok(renderMetricsMarkdown([{ month: '2026-11', net_store_sales: 75260.41, other_revenue: 0, truckloads: 0, cash_eoy: 50121.57, heloc_balance: 25000, notes: 'Nov' }]).includes('75,260.41'));
+});
+
+test('context briefing: compiles compact Markdown & JSON summary from D1 records', () => {
+  const brief = buildContextBrief({
+    docs: [
+      { slug: 'canonical-facts', title: 'Facts', kind: 'json', audience: 'brain', revision: 1, content: JSON.stringify({ lastVerified: '2026-12-18', entity: { legalName: 'DP Productions Incorporated', dba: 'Price Point Outlet', vaSccEntityId: '08204760', fein: '82-2440326' }, registrations: {}, expirationsAndDeadlines: [{ title: 'Passport', dueDate: '2027-06-05', warningDays: 180 }] }) },
+      { slug: '07_CORPORATE_TIMELINE_AND_ACTIVITY_LOG', title: 'Log', kind: 'markdown', audience: 'brain', revision: 2, content: LOG(['2026-12-18']) }
+    ],
+    todos: [{ id: 'TODO-10', priority: 'HIGH', status: 'OPEN', title: 'Submit SBA WOSB', due_date: '', decision_id: 'DEC-001', evidence: 'SAM' }],
+    decisions: [{ id: 'DEC-001', date: '2026-12-18', status: 'ACTIVE', title: 'Cloud Brain', rationale: 'Zero AI' }],
+    contacts: [{ id: 'CON-001', status: 'ACTIVE', category: 'CPA', name: 'Crystal', organization: 'T & K', email: 'c@t-k.com', phone: '' }],
+    metrics: [{ month: '2026-11', net_store_sales: 75260.41, truckloads: 2, cash_eoy: 50121, heloc_balance: 25000, notes: '' }],
+    inbox: [{ gmail_id: 'abc', received_at: '2026-12-18', sender: 'sbsd@va.gov', subject: 'SWaM update', suggested_category: 'SWaM', status: 'PENDING' }],
+    now: new Date('2026-12-18T12:00:00Z')
+  });
+  assert.ok(brief.markdown.includes('TODO-10'));
+  assert.ok(brief.markdown.includes('DEC-001'));
+  assert.ok(brief.markdown.includes('SWaM update'));
+  assert.equal(brief.summary.counts.activeTodos, 1);
+  assert.equal(brief.summary.counts.pendingInbox, 1);
 });

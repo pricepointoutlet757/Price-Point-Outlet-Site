@@ -98,8 +98,9 @@ async function verifyAccessJwt(token, env) {
   if (!tokenAud.some((a) => audList.includes(a))) return { ok: false, reason: 'bad_audience' };
 
   const email = String(payload.email || '').trim().toLowerCase();
-  if (!email) return { ok: false, reason: 'no_email' };
-  return { ok: true, email };
+  const commonName = String(payload.common_name || '').trim();
+  if (!email && !commonName) return { ok: false, reason: 'no_email' };
+  return { ok: true, email, commonName };
 }
 
 function readCookie(request, name) {
@@ -134,11 +135,20 @@ export async function resolvePortalUser(request, env) {
   if (!identity.ok) return identity;
 
   const email = identity.email;
-  if (parseEmailList(env.ADMIN_EMAILS).includes(email)) {
+  if (email && parseEmailList(env.ADMIN_EMAILS).includes(email)) {
     return { ok: true, email, role: 'admin', name: '' };
   }
 
-  if (env.BRAIN_DB) {
+  // Optional Cloudflare Access Service Token (machine-to-machine LLM/MCP bridge).
+  // Fail-closed: only active if secret SERVICE_TOKEN_IDS explicitly lists the token's common_name.
+  if (!email && identity.commonName) {
+    const allowed = String(env.SERVICE_TOKEN_IDS || '').split(/[,\s;]+/).map((s) => s.trim()).filter(Boolean);
+    if (allowed.includes(identity.commonName)) {
+      return { ok: true, email: `service:${identity.commonName}`, role: 'admin', name: 'Service Token' };
+    }
+  }
+
+  if (email && env.BRAIN_DB) {
     const row = await env.BRAIN_DB.prepare('SELECT name FROM staff WHERE email = ?1 AND active = 1')
       .bind(email)
       .first();
