@@ -10,7 +10,8 @@
  *   node scripts/brain-sync.mjs --status            Compare local wiki/ vs remote revisions
  *   node scripts/brain-sync.mjs --pull              Write remote docs into wiki/ (refuses to overwrite unpushed local edits unless --force)
  *   node scripts/brain-sync.mjs --push              Tier 4 lint (wiki-lint-and-sync --lint), then upload changed docs with revision checks
- *   node scripts/brain-sync.mjs --seed              First-time import: --schema + insert every local doc + staff starter docs (skips existing slugs)
+ *   node scripts/brain-sync.mjs --seed              First-time import: --schema + insert every local doc + staff starters + todos/decisions
+ *   node scripts/brain-sync.mjs --seed-phase2       Apply schema + import TODO-01..17 and starter decisions (skips existing IDs)
  *   add --force to override conflict guards · --dry-run to print SQL · --local to target the wrangler preview DB
  *
  * Requires: wrangler OAuth login (npx wrangler login). Override CLI with WRANGLER_CMD="npx -y wrangler@4.45.0".
@@ -204,6 +205,102 @@ function remoteMeta() {
   return new Map(query('SELECT slug, revision, updated_at, updated_by, length(content) AS size FROM documents').map((r) => [r.slug, r]));
 }
 
+function normalizeTodoStatus(raw) {
+  const s = String(raw || '').trim();
+  const detailMatch = s.match(/\((.+)\)/);
+  const detail = detailMatch ? detailMatch[1].trim() : '';
+  const dueMatch = s.match(/\b(20\d{2}-\d{2}-\d{2})\b/);
+  if (/^COMPLETED|^DONE/i.test(s)) return { status: 'DONE', detail, completedAt: dueMatch ? dueMatch[1] : '', dueDate: '' };
+  if (/^IN_PROGRESS/i.test(s)) return { status: 'IN_PROGRESS', detail, completedAt: '', dueDate: '' };
+  if (/^EVENT_TRIGGERED|^HIRE/i.test(s)) return { status: 'TRIGGERED', detail, completedAt: '', dueDate: '' };
+  if (/^SHELVED/i.test(s)) return { status: 'SHELVED', detail, completedAt: '', dueDate: dueMatch ? dueMatch[1] : '' };
+  return { status: 'OPEN', detail, completedAt: '', dueDate: dueMatch ? dueMatch[1] : '' };
+}
+
+const STARTER_DECISIONS = [
+  {
+    id: 'DEC-001',
+    date: '2025-08-19',
+    title: 'Operate retail outlet as DBA Price Point Outlet under existing Virginia S-Corp DP Productions Incorporated',
+    status: 'ACTIVE',
+    decided_by: 'Amanda Fekete',
+    options_considered: 'Form a new LLC vs. register Fictitious Name DBA under existing 2017 S-Corp (VA SCC ID 08204760).',
+    rationale: 'Preserves 8+ years of uninterrupted Virginia corporate history, S-Corp tax efficiency, and 100% Woman-Owned control for SWaM, eVA, SAM.gov, and commercial underwriting.',
+    review_date: '',
+    evidence: 'VA SCC Fictitious Name #2508198962402'
+  },
+  {
+    id: 'DEC-002',
+    date: '2026-12-17',
+    title: 'Target ~10,000 sq. ft. nearby warehouse expansion and direct Tier-1 merchandise grants instead of racking Suite 9',
+    status: 'ACTIVE',
+    decided_by: 'Amanda Fekete',
+    options_considered: 'Install pallet racking/forklift inside Suite 9 vs. acquire ~10,000 sq. ft. nearby warehouse space while keeping Suite E showroom.',
+    rationale: 'Suite 9 has an overhead sprinkler water-line clearance constraint and a 30-day landlord clause on courtesy space; business already outgrew ~6,850 sq. ft. active footprint.',
+    review_date: '2027-03-01',
+    evidence: 'Chapter 03 & 05 · Fund-Nation Dossier #12 · Amber Grant #1036-4951'
+  },
+  {
+    id: 'DEC-003',
+    date: '2026-12-18',
+    title: 'Use Hampton Roads Workforce Council Policy 412 OJT and pre-hire WOTC screening for Q1 2027 hiring',
+    status: 'ACTIVE',
+    decided_by: 'Amanda Fekete',
+    options_considered: 'Direct unsubsidized hiring vs. WIOA OJT (50% up to $5,000 / 6 mos) + pre-offer WOTC screening + JCC Economic Development intro.',
+    rationale: 'Offsets Q1 2027 payroll ramp while keeping total headcount under Virginia 3-employee Workers Comp threshold on first hire; HRWC confirmed Logistics/Warehousing alignment.',
+    review_date: '2027-01-13',
+    evidence: 'Gmail 1a28b02f97538259 · TODO-12 · HRWC OJT Packet'
+  },
+  {
+    id: 'DEC-004',
+    date: '2026-12-18',
+    title: 'Host Corporate Brain and Employee Portal on Cloudflare Pages/D1 with Google Access and nightly Drive backup (zero runtime AI)',
+    status: 'ACTIVE',
+    decided_by: 'Amanda Fekete',
+    options_considered: 'Local-only Markdown wiki + manual Drive sync vs. paid SaaS wiki vs. $0/mo Cloudflare Access + D1 + scheduled Drive backup Worker.',
+    rationale: 'Eliminates Mac dependency, keeps private data out of the public GitHub repo, provides role-separated Google sign-in for owners vs. staff, and runs deterministically with zero AI token spend.',
+    review_date: '2027-06-01',
+    evidence: 'Git 40bc8ab · D1 ppo-corporate-brain · Worker ppo-brain-backup'
+  }
+];
+
+function cmdSeedPhase2() {
+  cmdSchema();
+  const existingTodos = DRY ? new Set() : new Set(query('SELECT id FROM todos').map((r) => r.id));
+  const existingDecs = DRY ? new Set() : new Set(query('SELECT id FROM decisions').map((r) => r.id));
+  const factsPath = path.join(WIKI, 'canonical-facts.json');
+  const facts = fs.existsSync(factsPath) ? JSON.parse(fs.readFileSync(factsPath, 'utf8')) : {};
+  const rawTodos = Array.isArray(facts.outstandingComplianceTodos) ? facts.outstandingComplianceTodos : [];
+
+  const stmts = [];
+  let addedTodos = 0;
+  for (const item of rawTodos) {
+    if (!item?.id || existingTodos.has(item.id)) continue;
+    const norm = normalizeTodoStatus(item.status);
+    const notesParts = [norm.detail, item.notes, item.action].filter(Boolean);
+    const dueDate = item.dueDate || item.triggerDate || norm.dueDate || (item.id === 'TODO-17' ? '2027-01-13' : '');
+    const decLink = item.id === 'TODO-12' ? 'DEC-003' : item.id === 'TODO-16' ? 'DEC-002' : '';
+    stmts.push(
+      `INSERT OR IGNORE INTO todos (id, title, domain, priority, status, owner, due_date, decision_id, evidence, notes, completed_at, updated_by) VALUES (` +
+      `${sq(item.id)}, ${sq(item.title || item.id)}, ${sq(item.domain || '')}, ${sq(item.priority || 'MEDIUM')}, ${sq(norm.status)}, 'Amanda Fekete', ${sq(dueDate)}, ${sq(decLink)}, ${sq(item.targetLocation || '')}, ${sq(notesParts.join(' · '))}, ${sq(norm.completedAt)}, ${sq(ACTOR)});`
+    );
+    addedTodos++;
+  }
+  let addedDecs = 0;
+  for (const d of STARTER_DECISIONS) {
+    if (existingDecs.has(d.id)) continue;
+    stmts.push(
+      `INSERT OR IGNORE INTO decisions (id, date, title, status, decided_by, options_considered, rationale, review_date, evidence, updated_by) VALUES (` +
+      `${sq(d.id)}, ${sq(d.date)}, ${sq(d.title)}, ${sq(d.status)}, ${sq(d.decided_by)}, ${sq(d.options_considered)}, ${sq(d.rationale)}, ${sq(d.review_date)}, ${sq(d.evidence)}, ${sq(ACTOR)});`
+    );
+    addedDecs++;
+  }
+  if (!stmts.length) { console.log('Phase 2 already seeded: all todos and starter decisions exist.'); return; }
+  stmts.push(`INSERT INTO audit_log (email, action, target) VALUES (${sq(ACTOR)}, 'phase2.seed', ${sq(`${addedTodos} todos, ${addedDecs} decisions`)});`);
+  execFile(stmts.join('\n'), 'seed-phase2');
+  console.log(`✔ Seeded ${addedTodos} task(s) and ${addedDecs} decision(s)`);
+}
+
 function cmdSeed() {
   runLocalLint();
   cmdSchema();
@@ -227,6 +324,7 @@ function cmdSeed() {
   }
   if (!DRY) writeState(state);
   console.log(`✔ Seeded ${toInsert.length} document(s)`);
+  cmdSeedPhase2();
 }
 
 function cmdStatus() {
@@ -298,6 +396,7 @@ function cmdPush() {
 try {
   if (args.has('--schema')) cmdSchema();
   else if (args.has('--seed')) cmdSeed();
+  else if (args.has('--seed-phase2')) cmdSeedPhase2();
   else if (args.has('--status')) cmdStatus();
   else if (args.has('--pull')) cmdPull();
   else if (args.has('--push')) cmdPush();

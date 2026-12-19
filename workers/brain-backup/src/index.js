@@ -11,7 +11,7 @@
  *
  * Secrets: GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GDRIVE_REFRESH_TOKEN (corporate Drive scope).
  */
-import { renderMarkdown } from '../../../portal/assets/markdown.js';
+import { renderMarkdown, escapeHtml } from '../../../portal/assets/markdown.js';
 import { lintCorpus } from '../../../portal/assets/brain-lint.js';
 
 const WIKI_FOLDER = '00_CORPORATE_WIKI';
@@ -30,14 +30,14 @@ function redact(msg) {
     .slice(0, 400);
 }
 
-async function getAccessToken(env) {
+async function getAccessToken(env, refreshToken = env.GDRIVE_REFRESH_TOKEN) {
   const res = await fetch('https://oauth2.googleapis.com/token', {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({
       client_id: env.GOOGLE_CLIENT_ID,
       client_secret: env.GOOGLE_CLIENT_SECRET,
-      refresh_token: env.GDRIVE_REFRESH_TOKEN,
+      refresh_token: refreshToken,
       grant_type: 'refresh_token'
     })
   });
@@ -117,6 +117,98 @@ code{font-family:'Courier New',monospace;background:#f1f5f9}blockquote{border-le
 </head><body>${renderMarkdown(markdown)}<hr><p style="color:#64748b;font-size:8pt">${footer}</p></body></html>`;
 }
 
+export function renderTodosMarkdown(todos) {
+  const rows = (todos || []).map((t) =>
+    `| \`${t.id}\` | **${t.priority}** | \`${t.status}\` | ${t.title} | ${t.due_date || '—'} | ${t.decision_id || '—'} | ${t.owner || '—'} |`
+  ).join('\n');
+  return `# 08 — Active Compliance & Operations Task Board\n\nAuto-exported from Cloudflare D1 (\`ppo-corporate-brain\`). Edit live at \`https://pricepointoutlet.us/portal/brain/#tool=tasks\`.\n\n| ID | Priority | Status | Task | Due / Trigger | Decision | Owner |\n| :--- | :--- | :--- | :--- | :--- | :--- | :--- |\n${rows || '| — | — | — | No tasks recorded | — | — | — |'}\n`;
+}
+
+export function renderDecisionsMarkdown(decisions) {
+  const sections = (decisions || []).map((d) =>
+    `## ${d.id} — ${d.title}\n\n- **Date:** \`${d.date}\` · **Status:** \`${d.status}\` · **Decided By:** ${d.decided_by || 'Amanda Fekete'}${d.review_date ? ` · **Review Date:** \`${d.review_date}\`` : ''}\n${d.options_considered ? `- **Options Considered:** ${d.options_considered}\n` : ''}${d.rationale ? `- **Rationale:** ${d.rationale}\n` : ''}${d.evidence ? `- **Evidence:** ${d.evidence}\n` : ''}`
+  ).join('\n---\n\n');
+  return `# 09 — Corporate Decision Register\n\nAuto-exported from Cloudflare D1 (\`ppo-corporate-brain\`). Edit live at \`https://pricepointoutlet.us/portal/brain/#tool=decisions\`.\n\n${sections || 'No decisions recorded yet.'}\n`;
+}
+
+export function buildWeeklyReviewHtml({ date, lint, todos, decisions }) {
+  const activeTodos = (todos || []).filter((t) => t.status !== 'DONE');
+  const highTodos = activeTodos.filter((t) => t.priority === 'HIGH');
+  const dueSoonTodos = activeTodos.filter((t) => t.due_date && t.due_date <= addDays(date, 14));
+  const radarAlerts = (lint.radar || []).filter((r) => r.state === 'OVERDUE' || r.state === 'WARN');
+  const revisitDecs = (decisions || []).filter((d) => d.status === 'REVISIT' || (d.review_date && d.review_date <= addDays(date, 14)));
+
+  const row = (cols) => `<tr>${cols.map((c) => `<td style="border:1px solid #e2e8f0;padding:6px 8px;vertical-align:top">${c}</td>`).join('')}</tr>`;
+  const table = (heads, rows) => rows.length
+    ? `<table style="border-collapse:collapse;width:100%;font-size:13px;margin:8px 0 18px"><thead><tr>${heads.map((h) => `<th style="background:#0a2540;color:#fff;text-align:left;padding:6px 8px">${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`
+    : `<p style="color:#475569;font-size:13px;margin:4px 0 16px">None.</p>`;
+
+  return `<!doctype html><html><body style="font-family:Arial,sans-serif;color:#0a2540;max-width:720px;margin:0 auto;padding:16px">
+<div style="background:#0a2540;color:#fff;padding:16px 20px;border-radius:14px;border-bottom:4px solid #ff1fa9">
+  <h1 style="margin:0;font-size:20px;color:#ffde59">Price Point Outlet — Monday Corporate Brain Review</h1>
+  <p style="margin:6px 0 0;font-size:13px;color:#e2e8f0">${escapeHtml(date)} · Zero-AI automated compliance digest · <a href="https://pricepointoutlet.us/portal/brain/" style="color:#00d09c">Open Corporate Brain ↗</a></p>
+</div>
+<p style="font-size:13px;margin:14px 0"><strong>Health:</strong> ${lint.errors.length} lint error(s), ${lint.warnings.length} warning(s) · <strong>Active tasks:</strong> ${activeTodos.length} (${highTodos.length} HIGH) · <strong>Decisions to review:</strong> ${revisitDecs.length}</p>
+<h2 style="font-size:15px;color:#ff1fa9;margin:16px 0 6px">1. Deadline &amp; Credential Radar Alerts</h2>
+${table(['Milestone', 'Due', 'Days Left', 'Status'], radarAlerts.map((r) => row([escapeHtml(r.title), escapeHtml(r.due), String(r.left), `<strong>${escapeHtml(r.state)}</strong>`])))}
+<h2 style="font-size:15px;color:#ff1fa9;margin:16px 0 6px">2. High-Priority &amp; Due-Soon Tasks</h2>
+${table(['ID', 'Priority', 'Status', 'Task', 'Due'], [...new Map([...dueSoonTodos, ...highTodos].map((t) => [t.id, t])).values()].map((t) => row([escapeHtml(t.id), escapeHtml(t.priority), escapeHtml(t.status), escapeHtml(t.title), escapeHtml(t.due_date || '—')])))}
+<h2 style="font-size:15px;color:#ff1fa9;margin:16px 0 6px">3. Decisions Due for Review</h2>
+${table(['ID', 'Status', 'Decision', 'Review Date'], revisitDecs.map((d) => row([escapeHtml(d.id), escapeHtml(d.status), escapeHtml(d.title), escapeHtml(d.review_date || '—')])))}
+<p style="font-size:11px;color:#64748b;border-top:1px solid #e2e8f0;padding-top:10px">Automated weekly digest from Cloudflare Worker <code>ppo-brain-backup</code>. Zero AI tokens used.</p>
+</body></html>`;
+}
+
+function addDays(isoDate, days) {
+  const d = new Date(`${isoDate}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+function toBase64Url(str) {
+  const bytes = new TextEncoder().encode(str);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+export async function sendWeeklyReview(env) {
+  const to = String(env.REVIEW_EMAIL_TO || '').trim();
+  const refresh = String(env.GMAIL_REFRESH_TOKEN || '').trim();
+  if (!to || !refresh || !env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET) {
+    return 'SKIPPED: GMAIL_REFRESH_TOKEN or REVIEW_EMAIL_TO secret not configured';
+  }
+  const db = env.BRAIN_DB;
+  const { results: docs } = await db.prepare('SELECT slug, kind, content FROM documents').all();
+  let todos = [];
+  let decisions = [];
+  try { todos = (await db.prepare('SELECT * FROM todos ORDER BY id').all()).results || []; } catch { /* optional */ }
+  try { decisions = (await db.prepare('SELECT * FROM decisions ORDER BY date DESC, id DESC').all()).results || []; } catch { /* optional */ }
+
+  const date = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date());
+  const lint = lintCorpus(docs);
+  const html = buildWeeklyReviewHtml({ date, lint, todos, decisions });
+  const subject = `PPO Corporate Brain Weekly Review (${date}) — ${lint.errors.length} err, ${todos.filter((t) => t.status !== 'DONE').length} active tasks`;
+  const mime = [
+    `To: ${to}`,
+    `Subject: ${subject}`,
+    'MIME-Version: 1.0',
+    'Content-Type: text/html; charset=UTF-8',
+    '',
+    html
+  ].join('\r\n');
+
+  const accessToken = await getAccessToken(env, refresh);
+  const res = await fetch('https://gmail.googleapis.com/gmail/v1/users/me/messages/send', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ raw: toBase64Url(mime) })
+  });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(`Gmail send failed (HTTP ${res.status}): ${redact(json.error?.message)}`);
+  return `WEEKLY EMAIL SENT (${date}) · msg ${json.id || 'ok'} · ${todos.filter((t) => t.status !== 'DONE').length} active tasks`;
+}
+
 export async function runBackup(env) {
   const started = Date.now();
   const db = env.BRAIN_DB;
@@ -128,6 +220,10 @@ export async function runBackup(env) {
     'SELECT slug, title, kind, audience, sort_order, content, revision, updated_at, updated_by FROM documents ORDER BY audience, sort_order, title'
   ).all();
   const { results: staff } = await db.prepare('SELECT email, name, active, added_at, added_by FROM staff ORDER BY email').all();
+  let todos = [];
+  let decisions = [];
+  try { todos = (await db.prepare('SELECT * FROM todos ORDER BY id').all()).results || []; } catch { /* optional */ }
+  try { decisions = (await db.prepare('SELECT * FROM decisions ORDER BY date DESC, id DESC').all()).results || []; } catch { /* optional */ }
 
   // Tier 3 lint: full-corpus integrity + deadline radar. Backup always runs (safety first); lint is reported.
   const lint = lintCorpus(docs);
@@ -152,10 +248,16 @@ export async function runBackup(env) {
     counts[action]++;
   }
 
-  // Full restore snapshot (documents + staff roster), rotated.
+  // Export structured Task Board + Decision Register as readable Google Docs in 00_CORPORATE_WIKI.
+  const todoFooter = `Nightly backup from the Price Point Outlet Corporate Brain (Cloudflare D1) · ${todos.length} task(s) · backed up ${stamp}`;
+  counts[await drive.upsert(wikiId, '08 — Active Compliance & Operations Task Board', DOC_MIME, 'text/html', docHtml('08 — Active Compliance & Operations Task Board', renderTodosMarkdown(todos), todoFooter))]++;
+  const decFooter = `Nightly backup from the Price Point Outlet Corporate Brain (Cloudflare D1) · ${decisions.length} decision(s) · backed up ${stamp}`;
+  counts[await drive.upsert(wikiId, '09 — Corporate Decision Register', DOC_MIME, 'text/html', docHtml('09 — Corporate Decision Register', renderDecisionsMarkdown(decisions), decFooter))]++;
+
+  // Full restore snapshot (documents + staff + todos + decisions), rotated.
   const snapId = await drive.ensureFolder(wikiId, SNAPSHOT_FOLDER);
   const day = stamp.slice(0, 10);
-  const snapshot = JSON.stringify({ exportedAt: stamp, source: 'ppo-corporate-brain', documents: docs, staff }, null, 1);
+  const snapshot = JSON.stringify({ exportedAt: stamp, source: 'ppo-corporate-brain', documents: docs, staff, todos, decisions }, null, 1);
   await drive.upsert(snapId, `brain-snapshot-${day}.json`, 'application/json', 'application/json', snapshot);
   const snaps = (await drive.listChildren(snapId)).filter((f) => /^brain-snapshot-\d{4}-\d{2}-\d{2}\.json$/.test(f.name)).sort((a, b) => a.name.localeCompare(b.name));
   let rotated = 0;
@@ -176,10 +278,15 @@ export default {
   async scheduled(event, env, ctx) {
     ctx.waitUntil((async () => {
       try {
+        if (event.cron === '0 13 * * MON') {
+          const summary = await sendWeeklyReview(env);
+          await record(env, true, summary);
+          return;
+        }
         const { summary, lint } = await runBackup(env);
         await record(env, true, summary, lint);
       } catch (err) {
-        await record(env, false, `FAILED: ${err.message}`);
+        await record(env, false, `FAILED (${event.cron || 'manual'}): ${err.message}`);
         throw err;
       }
     })());

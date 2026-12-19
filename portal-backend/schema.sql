@@ -49,3 +49,37 @@ CREATE TABLE IF NOT EXISTS backup_runs (
   lint_warnings INTEGER NOT NULL DEFAULT 0,
   report      TEXT NOT NULL DEFAULT '{}'   -- JSON lint + deadline radar report (Tier 3)
 );
+
+CREATE TABLE IF NOT EXISTS todos (
+  id           TEXT PRIMARY KEY,                  -- e.g. 'TODO-01'
+  title        TEXT NOT NULL,
+  domain       TEXT NOT NULL DEFAULT '',
+  priority     TEXT NOT NULL DEFAULT 'MEDIUM',    -- 'HIGH' | 'MEDIUM' | 'LOW'
+  status       TEXT NOT NULL DEFAULT 'OPEN',      -- 'OPEN' | 'IN_PROGRESS' | 'TRIGGERED' | 'SHELVED' | 'DONE'
+  owner        TEXT NOT NULL DEFAULT 'Amanda Fekete',
+  due_date     TEXT NOT NULL DEFAULT '',          -- YYYY-MM-DD or ''
+  decision_id  TEXT NOT NULL DEFAULT '',          -- optional link to decisions.id (e.g. 'DEC-001')
+  evidence     TEXT NOT NULL DEFAULT '',          -- Drive folder / filing # / Gmail ID
+  notes        TEXT NOT NULL DEFAULT '',
+  completed_at TEXT NOT NULL DEFAULT '',
+  created_at   TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now')),
+  updated_at   TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now')),
+  updated_by   TEXT NOT NULL DEFAULT 'system'
+);
+CREATE INDEX IF NOT EXISTS idx_todos_status ON todos(status, priority);
+
+CREATE TABLE IF NOT EXISTS decisions (
+  id                  TEXT PRIMARY KEY,           -- e.g. 'DEC-001'
+  date                TEXT NOT NULL,              -- YYYY-MM-DD
+  title               TEXT NOT NULL,
+  status              TEXT NOT NULL DEFAULT 'ACTIVE', -- 'ACTIVE' | 'REVISIT' | 'SUPERSEDED'
+  decided_by          TEXT NOT NULL DEFAULT 'Amanda Fekete',
+  options_considered  TEXT NOT NULL DEFAULT '',
+  rationale           TEXT NOT NULL DEFAULT '',
+  review_date         TEXT NOT NULL DEFAULT '',   -- YYYY-MM-DD or ''
+  evidence            TEXT NOT NULL DEFAULT '',
+  created_at          TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now')),
+  updated_at          TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now')),
+  updated_by          TEXT NOT NULL DEFAULT 'system'
+);
+CREATE INDEX IF NOT EXISTS idx_decisions_date ON decisions(date DESC);

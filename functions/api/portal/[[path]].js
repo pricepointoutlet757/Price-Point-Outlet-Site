@@ -7,8 +7,10 @@
  *   GET  /api/portal/staff/docs
  *   GET  /api/portal/staff/docs/:slug
  * Admin only (/api/portal/brain/*):
- *   GET  /brain/export                    all documents with content (search index)
+ *   GET  /brain/export                    all documents, todos, and decisions (search index)
  *   GET  /brain/docs                      list all documents (metadata)
+ *   GET  /brain/todos | POST /brain/todos | PUT /brain/todos/:id | DELETE /brain/todos/:id
+ *   GET  /brain/decisions | POST /brain/decisions | PUT /brain/decisions/:id
  *   GET  /brain/docs/:slug                read document
  *   PUT  /brain/docs/:slug                save {content, revision, title?}  (409 on stale revision)
  *   POST /brain/docs                      create {slug, title, audience, kind}
@@ -87,6 +89,60 @@ async function validateContent(db, doc, content) {
   return { lint: report };
 }
 
+async function appendChapter07Row(db, user, { date, category, event, evidence }) {
+  const dateStr = String(date || todayEastern()).trim();
+  const cat = cell(category);
+  const evt = cell(event);
+  const evd = cell(evidence) || 'Internal Operational Record';
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return { error: 'invalid_date', status: 400 };
+  if (!cat || !evt) return { error: 'category_and_event_required', status: 400 };
+  const hit = scanForbidden(`${cat} ${evt} ${evd}`);
+  if (hit) return { error: `blocked_sensitive_data: ${hit}`, status: 422 };
+
+  const logDoc = await getDoc(db, ACTIVITY_DOC);
+  if (!logDoc) return { error: 'activity_log_missing', status: 404 };
+  const endIdx = logDoc.content.indexOf(END_MARKER);
+  if (endIdx < 0) return { error: 'activity_log_marker_missing', status: 422 };
+
+  const newest = parseActivityLog(logDoc.content).newest;
+  if (newest && dateStr < newest) return { error: 'chronological_guard', status: 422, extra: { newest } };
+
+  const row = `| **\`${dateStr}\`** | ${cat} | ${evt} | ${evd} |`;
+  const before = logDoc.content.slice(0, endIdx).replace(/[ \t]*$/, '');
+  const updated = `${before.endsWith('\n') ? before : `${before}\n`}${row}\n${logDoc.content.slice(endIdx)}`;
+  const saved = await saveDocument(db, logDoc, updated, user.email);
+  if (!saved) return { error: 'stale_revision_retry', status: 409 };
+
+  const facts = await getDoc(db, FACTS_DOC);
+  if (facts) {
+    try {
+      const obj = JSON.parse(facts.content);
+      const prev = String(obj.lastVerified || '').slice(0, 10);
+      if (!prev || prev < dateStr) {
+        obj.lastVerified = dateStr;
+        await saveDocument(db, facts, `${JSON.stringify(obj, null, 2)}\n`, user.email);
+      }
+    } catch { /* facts JSON invalid: leave untouched */ }
+  }
+  await audit(db, user.email, 'log.append', `${dateStr} ${cat}`);
+  return { ok: true, row, revision: saved.revision };
+}
+
+const TODO_PRIORITIES = new Set(['HIGH', 'MEDIUM', 'LOW']);
+const TODO_STATUSES = new Set(['OPEN', 'IN_PROGRESS', 'TRIGGERED', 'SHELVED', 'DONE']);
+const DECISION_STATUSES = new Set(['ACTIVE', 'REVISIT', 'SUPERSEDED']);
+
+async function nextSequenceId(db, table, prefix, pad) {
+  const { results } = await db.prepare(`SELECT id FROM ${table}`).all();
+  let max = 0;
+  const re = new RegExp(`^${prefix}-(\\d+)$`);
+  for (const r of results) {
+    const m = String(r.id || '').match(re);
+    if (m) max = Math.max(max, Number(m[1]));
+  }
+  return `${prefix}-${String(max + 1).padStart(pad, '0')}`;
+}
+
 export async function onRequest(context) {
   const { request, env, params, data } = context;
   const db = env.BRAIN_DB;
@@ -121,10 +177,14 @@ export async function onRequest(context) {
 
   // ---------- Admin: full export (search index, local pull, backup parity) ----------
   if (route === 'brain/export' && method === 'GET') {
-    const { results } = await db.prepare(
+    const { results: docs } = await db.prepare(
       'SELECT slug, title, kind, audience, sort_order, content, revision, updated_at, updated_by FROM documents ORDER BY audience, sort_order, title'
     ).all();
-    return json({ ok: true, docs: results });
+    let todos = [];
+    let decisions = [];
+    try { todos = (await db.prepare('SELECT * FROM todos ORDER BY id').all()).results || []; } catch { /* pre-migration */ }
+    try { decisions = (await db.prepare('SELECT * FROM decisions ORDER BY date DESC, id DESC').all()).results || []; } catch { /* pre-migration */ }
+    return json({ ok: true, docs, todos, decisions });
   }
 
   // ---------- Admin: documents ----------
@@ -196,42 +256,167 @@ export async function onRequest(context) {
   // ---------- Admin: Chapter 07 activity log ----------
   if (route === 'brain/log' && method === 'POST') {
     const body = await readJson(request);
-    const date = String(body?.date || todayEastern()).trim();
-    const category = cell(body?.category);
-    const event = cell(body?.event);
-    const evidence = cell(body?.evidence) || 'Internal Operational Record';
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return fail(400, 'invalid_date');
-    if (!category || !event) return fail(400, 'category_and_event_required');
-    const hit = scanForbidden(`${category} ${event} ${evidence}`);
-    if (hit) return fail(422, `blocked_sensitive_data: ${hit}`);
+    const out = await appendChapter07Row(db, user, body || {});
+    if (out.error) return fail(out.status || 400, out.error, out.extra || {});
+    return json(out);
+  }
 
-    const logDoc = await getDoc(db, ACTIVITY_DOC);
-    if (!logDoc) return fail(404, 'activity_log_missing');
-    const endIdx = logDoc.content.indexOf(END_MARKER);
-    if (endIdx < 0) return fail(422, 'activity_log_marker_missing');
-
-    const newest = parseActivityLog(logDoc.content).newest;
-    if (newest && date < newest) return fail(422, 'chronological_guard', { newest });
-
-    const row = `| **\`${date}\`** | ${category} | ${event} | ${evidence} |`;
-    const before = logDoc.content.slice(0, endIdx).replace(/[ \t]*$/, '');
-    const updated = `${before.endsWith('\n') ? before : `${before}\n`}${row}\n${logDoc.content.slice(endIdx)}`;
-    const saved = await saveDocument(db, logDoc, updated, user.email);
-    if (!saved) return fail(409, 'stale_revision_retry');
-
-    const facts = await getDoc(db, FACTS_DOC);
-    if (facts) {
-      try {
-        const obj = JSON.parse(facts.content);
-        const prev = String(obj.lastVerified || '').slice(0, 10);
-        if (!prev || prev < date) {
-          obj.lastVerified = date;
-          await saveDocument(db, facts, `${JSON.stringify(obj, null, 2)}\n`, user.email);
-        }
-      } catch { /* facts JSON invalid: leave untouched */ }
+  // ---------- Admin: Structured Task Board (todos) ----------
+  if (seg[1] === 'todos') {
+    if (seg.length === 2 && method === 'GET') {
+      const { results } = await db.prepare(
+        "SELECT * FROM todos ORDER BY CASE status WHEN 'OPEN' THEN 1 WHEN 'IN_PROGRESS' THEN 2 WHEN 'TRIGGERED' THEN 3 WHEN 'SHELVED' THEN 4 ELSE 5 END, CASE priority WHEN 'HIGH' THEN 1 WHEN 'MEDIUM' THEN 2 ELSE 3 END, id"
+      ).all();
+      return json({ ok: true, todos: results });
     }
-    await audit(db, user.email, 'log.append', `${date} ${category}`);
-    return json({ ok: true, row, revision: saved.revision });
+    if (seg.length === 2 && method === 'POST') {
+      const body = await readJson(request);
+      const title = String(body?.title || '').trim().slice(0, 260);
+      if (!title) return fail(400, 'title_required');
+      const priority = TODO_PRIORITIES.has(body?.priority) ? body.priority : 'MEDIUM';
+      const status = TODO_STATUSES.has(body?.status) ? body.status : 'OPEN';
+      const domain = String(body?.domain || '').trim().slice(0, 160);
+      const owner = String(body?.owner || 'Amanda Fekete').trim().slice(0, 120);
+      const dueDate = String(body?.due_date || '').trim();
+      if (dueDate && !/^\d{4}-\d{2}-\d{2}$/.test(dueDate)) return fail(400, 'invalid_due_date');
+      const decisionId = String(body?.decision_id || '').trim().slice(0, 40);
+      const evidence = String(body?.evidence || '').trim().slice(0, 400);
+      const notes = String(body?.notes || '').trim().slice(0, 4000);
+      const hit = scanForbidden(`${title} ${domain} ${owner} ${evidence} ${notes}`);
+      if (hit) return fail(422, `blocked_sensitive_data: ${hit}`);
+
+      let id = String(body?.id || '').trim().toUpperCase();
+      if (id && !/^[A-Z0-9][A-Z0-9_-]{1,30}$/.test(id)) return fail(400, 'invalid_id');
+      if (!id) id = await nextSequenceId(db, 'todos', 'TODO', 2);
+      const completedAt = status === 'DONE' ? todayEastern() : '';
+      try {
+        await db.prepare(
+          'INSERT INTO todos (id, title, domain, priority, status, owner, due_date, decision_id, evidence, notes, completed_at, updated_by) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)'
+        ).bind(id, title, domain, priority, status, owner, dueDate, decisionId, evidence, notes, completedAt, user.email).run();
+      } catch {
+        return fail(409, 'todo_id_exists');
+      }
+      await audit(db, user.email, 'todo.create', `${id} ${title.slice(0, 80)}`);
+      const row = await db.prepare('SELECT * FROM todos WHERE id = ?1').bind(id).first();
+      return json({ ok: true, todo: row });
+    }
+    const id = decodeURIComponent(seg[2] || '');
+    if (seg.length === 3 && method === 'PUT') {
+      const existing = await db.prepare('SELECT * FROM todos WHERE id = ?1').bind(id).first();
+      if (!existing) return fail(404, 'not_found');
+      const body = await readJson(request);
+      const title = body?.title !== undefined ? String(body.title).trim().slice(0, 260) : existing.title;
+      if (!title) return fail(400, 'title_required');
+      const priority = TODO_PRIORITIES.has(body?.priority) ? body.priority : existing.priority;
+      const status = TODO_STATUSES.has(body?.status) ? body.status : existing.status;
+      const domain = body?.domain !== undefined ? String(body.domain).trim().slice(0, 160) : existing.domain;
+      const owner = body?.owner !== undefined ? String(body.owner).trim().slice(0, 120) : existing.owner;
+      const dueDate = body?.due_date !== undefined ? String(body.due_date).trim() : existing.due_date;
+      if (dueDate && !/^\d{4}-\d{2}-\d{2}$/.test(dueDate)) return fail(400, 'invalid_due_date');
+      const decisionId = body?.decision_id !== undefined ? String(body.decision_id).trim().slice(0, 40) : existing.decision_id;
+      const evidence = body?.evidence !== undefined ? String(body.evidence).trim().slice(0, 400) : existing.evidence;
+      const notes = body?.notes !== undefined ? String(body.notes).trim().slice(0, 4000) : existing.notes;
+      const hit = scanForbidden(`${title} ${domain} ${owner} ${evidence} ${notes}`);
+      if (hit) return fail(422, `blocked_sensitive_data: ${hit}`);
+
+      const completedAt = status === 'DONE' ? (existing.completed_at || todayEastern()) : '';
+      const now = new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
+      await db.prepare(
+        'UPDATE todos SET title=?1, domain=?2, priority=?3, status=?4, owner=?5, due_date=?6, decision_id=?7, evidence=?8, notes=?9, completed_at=?10, updated_at=?11, updated_by=?12 WHERE id=?13'
+      ).bind(title, domain, priority, status, owner, dueDate, decisionId, evidence, notes, completedAt, now, user.email, id).run();
+      await audit(db, user.email, 'todo.update', `${id} -> ${status}`);
+
+      let logged = null;
+      if (body?.logToCh07 && status === 'DONE') {
+        logged = await appendChapter07Row(db, user, {
+          date: todayEastern(),
+          category: domain || 'Compliance & Operations',
+          event: `Completed ${id}: ${title}${notes ? ` (${notes.slice(0, 180)})` : ''}`,
+          evidence: evidence || id
+        });
+      }
+      const row = await db.prepare('SELECT * FROM todos WHERE id = ?1').bind(id).first();
+      return json({ ok: true, todo: row, logged: logged && logged.ok ? logged.row : null });
+    }
+    if (seg.length === 3 && method === 'DELETE') {
+      await db.prepare('DELETE FROM todos WHERE id = ?1').bind(id).run();
+      await audit(db, user.email, 'todo.delete', id);
+      return json({ ok: true });
+    }
+  }
+
+  // ---------- Admin: Corporate Decision Register (decisions) ----------
+  if (seg[1] === 'decisions') {
+    if (seg.length === 2 && method === 'GET') {
+      const { results } = await db.prepare('SELECT * FROM decisions ORDER BY date DESC, id DESC').all();
+      return json({ ok: true, decisions: results });
+    }
+    if (seg.length === 2 && method === 'POST') {
+      const body = await readJson(request);
+      const date = String(body?.date || todayEastern()).trim();
+      const title = String(body?.title || '').trim().slice(0, 260);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return fail(400, 'invalid_date');
+      if (!title) return fail(400, 'title_required');
+      const status = DECISION_STATUSES.has(body?.status) ? body.status : 'ACTIVE';
+      const decidedBy = String(body?.decided_by || 'Amanda Fekete').trim().slice(0, 120);
+      const options = String(body?.options_considered || '').trim().slice(0, 3000);
+      const rationale = String(body?.rationale || '').trim().slice(0, 4000);
+      const reviewDate = String(body?.review_date || '').trim();
+      if (reviewDate && !/^\d{4}-\d{2}-\d{2}$/.test(reviewDate)) return fail(400, 'invalid_review_date');
+      const evidence = String(body?.evidence || '').trim().slice(0, 400);
+      const hit = scanForbidden(`${title} ${decidedBy} ${options} ${rationale} ${evidence}`);
+      if (hit) return fail(422, `blocked_sensitive_data: ${hit}`);
+
+      let id = String(body?.id || '').trim().toUpperCase();
+      if (id && !/^[A-Z0-9][A-Z0-9_-]{1,30}$/.test(id)) return fail(400, 'invalid_id');
+      if (!id) id = await nextSequenceId(db, 'decisions', 'DEC', 3);
+      try {
+        await db.prepare(
+          'INSERT INTO decisions (id, date, title, status, decided_by, options_considered, rationale, review_date, evidence, updated_by) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)'
+        ).bind(id, date, title, status, decidedBy, options, rationale, reviewDate, evidence, user.email).run();
+      } catch {
+        return fail(409, 'decision_id_exists');
+      }
+      await audit(db, user.email, 'decision.create', `${id} ${title.slice(0, 80)}`);
+      let logged = null;
+      if (body?.logToCh07) {
+        logged = await appendChapter07Row(db, user, {
+          date,
+          category: 'Corporate Decision',
+          event: `${id}: ${title}${rationale ? ` — ${rationale.slice(0, 200)}` : ''}`,
+          evidence: evidence || id
+        });
+      }
+      const row = await db.prepare('SELECT * FROM decisions WHERE id = ?1').bind(id).first();
+      return json({ ok: true, decision: row, logged: logged && logged.ok ? logged.row : null });
+    }
+    const id = decodeURIComponent(seg[2] || '');
+    if (seg.length === 3 && method === 'PUT') {
+      const existing = await db.prepare('SELECT * FROM decisions WHERE id = ?1').bind(id).first();
+      if (!existing) return fail(404, 'not_found');
+      const body = await readJson(request);
+      const date = body?.date !== undefined ? String(body.date).trim() : existing.date;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return fail(400, 'invalid_date');
+      const title = body?.title !== undefined ? String(body.title).trim().slice(0, 260) : existing.title;
+      if (!title) return fail(400, 'title_required');
+      const status = DECISION_STATUSES.has(body?.status) ? body.status : existing.status;
+      const decidedBy = body?.decided_by !== undefined ? String(body.decided_by).trim().slice(0, 120) : existing.decided_by;
+      const options = body?.options_considered !== undefined ? String(body.options_considered).trim().slice(0, 3000) : existing.options_considered;
+      const rationale = body?.rationale !== undefined ? String(body.rationale).trim().slice(0, 4000) : existing.rationale;
+      const reviewDate = body?.review_date !== undefined ? String(body.review_date).trim() : existing.review_date;
+      if (reviewDate && !/^\d{4}-\d{2}-\d{2}$/.test(reviewDate)) return fail(400, 'invalid_review_date');
+      const evidence = body?.evidence !== undefined ? String(body.evidence).trim().slice(0, 400) : existing.evidence;
+      const hit = scanForbidden(`${title} ${decidedBy} ${options} ${rationale} ${evidence}`);
+      if (hit) return fail(422, `blocked_sensitive_data: ${hit}`);
+
+      const now = new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
+      await db.prepare(
+        'UPDATE decisions SET date=?1, title=?2, status=?3, decided_by=?4, options_considered=?5, rationale=?6, review_date=?7, evidence=?8, updated_at=?9, updated_by=?10 WHERE id=?11'
+      ).bind(date, title, status, decidedBy, options, rationale, reviewDate, evidence, now, user.email, id).run();
+      await audit(db, user.email, 'decision.update', `${id} -> ${status}`);
+      const row = await db.prepare('SELECT * FROM decisions WHERE id = ?1').bind(id).first();
+      return json({ ok: true, decision: row });
+    }
   }
 
   // ---------- Admin: staff roster ----------

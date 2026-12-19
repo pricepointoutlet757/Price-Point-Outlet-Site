@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { lintDocument, lintCorpus, scanSecrets, parseActivityLog, deadlineRadar } from '../../portal/assets/brain-lint.js';
 import { renderMarkdown } from '../../portal/assets/markdown.js';
 import { parseEmailList, isBrainPath } from '../../portal-backend/auth.js';
+import { renderTodosMarkdown, renderDecisionsMarkdown, buildWeeklyReviewHtml } from '../../workers/brain-backup/src/index.js';
 
 const LOG = (rows) => `# 07\n<!-- ACTIVITY_LOG_TABLE_START -->\n| Date | C | E | V |\n| :--- | :--- | :--- | :--- |\n${rows.map((d) => `| **\`${d}\`** | Cat | Event | Ref |`).join('\n')}\n<!-- ACTIVITY_LOG_TABLE_END -->\n`;
 
@@ -80,4 +81,21 @@ test('auth helpers: email list parsing and brain path matching', () => {
   assert.equal(isBrainPath('/api/portal/brain/docs'), true);
   assert.equal(isBrainPath('/portal/brainy'), false);
   assert.equal(isBrainPath('/portal/'), false);
+});
+
+test('phase 2: task/decision Drive exports and Monday review HTML escape unsafe text', () => {
+  const todos = [{ id: 'TODO-01', priority: 'HIGH', status: 'OPEN', title: 'Check <script>x</script>', due_date: '2027-01-08', decision_id: 'DEC-001', owner: 'Amanda Fekete' }];
+  const decisions = [{ id: 'DEC-001', date: '2026-12-18', status: 'REVISIT', title: 'Warehouse plan', decided_by: 'Amanda Fekete', review_date: '2027-01-05', rationale: 'Sprinkler clearance' }];
+  assert.ok(renderTodosMarkdown(todos).includes('TODO-01'));
+  assert.ok(renderDecisionsMarkdown(decisions).includes('DEC-001'));
+  const html = buildWeeklyReviewHtml({
+    date: '2026-12-28',
+    lint: { errors: [], warnings: [], radar: [{ title: 'Passport', due: '2027-06-05', left: 159, state: 'WARN' }] },
+    todos,
+    decisions
+  });
+  assert.ok(!html.includes('<script>'));
+  assert.ok(html.includes('TODO-01'));
+  assert.ok(html.includes('DEC-001'));
+  assert.ok(html.includes('Passport'));
 });

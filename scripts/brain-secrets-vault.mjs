@@ -84,13 +84,20 @@ async function main() {
     console.log('  → Secrets apply on the next Pages deployment (push to main, or "Retry deployment" in the dashboard).\n');
   }
   if (doWorker) {
-    console.log('## Backup Worker secrets (from .dev.vars)');
+    console.log('## Backup & Weekly Review Worker secrets (from .dev.vars)');
     const v = readDevVars();
-    const map = { GOOGLE_CLIENT_ID: v.GBP_CLIENT_ID, GOOGLE_CLIENT_SECRET: v.GBP_CLIENT_SECRET, GDRIVE_REFRESH_TOKEN: v.GDRIVE_REFRESH_TOKEN };
+    const map = {
+      GOOGLE_CLIENT_ID: v.GBP_CLIENT_ID,
+      GOOGLE_CLIENT_SECRET: v.GBP_CLIENT_SECRET,
+      GDRIVE_REFRESH_TOKEN: v.GDRIVE_REFRESH_TOKEN,
+      GMAIL_REFRESH_TOKEN: v.GBP_REFRESH_TOKEN
+    };
     for (const [name, value] of Object.entries(map)) {
-      if (!value) throw new Error(`.dev.vars is missing the source value for ${name}. Run: node scripts/swam-drive-sync.mjs --auth`);
+      if (!value) throw new Error(`.dev.vars is missing the source value for ${name}.`);
       putSecret(name, value, 'worker');
     }
+    const reviewTo = (v.PORTAL_DEV_EMAIL || '').trim() || await ask('Weekly review recipient email', { mask: true });
+    if (reviewTo && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(reviewTo)) putSecret('REVIEW_EMAIL_TO', reviewTo.toLowerCase(), 'worker');
   }
   console.log('\nDone.');
 }

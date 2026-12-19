@@ -3,12 +3,15 @@ import { renderMarkdown } from './markdown.js';
 import { lintDocument } from './brain-lint.js';
 
 const $ = (id) => document.getElementById(id);
-const PANES = ['docPane', 'logPane', 'staffPane', 'auditPane', 'newPane'];
+const PANES = ['docPane', 'tasksPane', 'decisionsPane', 'logPane', 'staffPane', 'auditPane', 'newPane'];
 
 const state = {
   me: null,
   docs: [],          // metadata list
   full: new Map(),   // slug -> full doc (search index + cache)
+  todos: [],
+  decisions: [],
+  taskFilter: 'ACTIVE',
   current: null,     // open doc
   editing: false,
   dirty: false,
@@ -192,8 +195,10 @@ async function showHistory() {
 
 /* ---------------- Search ---------------- */
 async function buildIndex() {
-  const { docs } = await api('brain/export');
+  const { docs, todos = [], decisions = [] } = await api('brain/export');
   docs.forEach((d) => state.full.set(d.slug, d));
+  state.todos = todos;
+  state.decisions = decisions;
 }
 
 function search(term) {
@@ -211,18 +216,32 @@ function search(term) {
     const first = i;
     while (i >= 0) { n++; i = low.indexOf(lc, i + 1); }
     const snip = first >= 0 ? text.slice(Math.max(0, first - 50), first + term.length + 70) : d.title;
-    hits.push({ d, n: Math.max(n, 1), snip });
+    hits.push({ kind: 'doc', slug: d.slug, title: d.title, n: Math.max(n, 1), snip });
+  }
+  for (const x of state.todos) {
+    const blob = `${x.id} ${x.title} ${x.domain} ${x.status} ${x.notes} ${x.evidence} ${x.decision_id}`;
+    const idx = blob.toLowerCase().indexOf(lc);
+    if (idx < 0) continue;
+    hits.push({ kind: 'todo', id: x.id, title: `✅ ${x.id}: ${x.title}`, n: 1, snip: blob.slice(Math.max(0, idx - 35), idx + term.length + 70) });
+  }
+  for (const x of state.decisions) {
+    const blob = `${x.id} ${x.title} ${x.rationale} ${x.options_considered} ${x.evidence}`;
+    const idx = blob.toLowerCase().indexOf(lc);
+    if (idx < 0) continue;
+    hits.push({ kind: 'decision', id: x.id, title: `🧭 ${x.id}: ${x.title}`, n: 1, snip: blob.slice(Math.max(0, idx - 35), idx + term.length + 70) });
   }
   hits.sort((a, b) => b.n - a.n);
   const total = hits.reduce((a, h) => a + h.n, 0);
   out.innerHTML = hits.length
     ? `<div class="small muted" style="margin:4px 6px">${esc(t('search_count').replace('{n}', total).replace('{d}', hits.length))}</div>` +
-      hits.map((h) => `<button class="res" type="button" data-slug="${esc(h.d.slug)}"><b>${esc(h.d.title)} (${h.n})</b>…${esc(h.snip).replace(re, (m) => `<mark>${m}</mark>`)}…</button>`).join('')
+      hits.map((h) => `<button class="res" type="button" data-kind="${h.kind}" data-target="${esc(h.slug || h.id)}"><b>${esc(h.title)} (${h.n})</b>…${esc(h.snip).replace(re, (m) => `<mark>${m}</mark>`)}…</button>`).join('')
     : `<div class="small muted" style="margin:4px 6px">${esc(t('search_none'))}</div>`;
   out.querySelectorAll('.res').forEach((b) => b.addEventListener('click', () => {
+    if (b.dataset.kind === 'todo') { state.taskFilter = 'ALL'; return go('tool=tasks'); }
+    if (b.dataset.kind === 'decision') return go('tool=decisions');
     state.pendingTerm = term;
-    const target = `doc=${encodeURIComponent(b.dataset.slug)}`;
-    if (location.hash.slice(1) === target) openDoc(b.dataset.slug, term);
+    const target = `doc=${encodeURIComponent(b.dataset.target)}`;
+    if (location.hash.slice(1) === target) openDoc(b.dataset.target, term);
     else go(target);
   }));
 }
@@ -243,9 +262,148 @@ function highlight(term) {
 }
 
 /* ---------------- Tools ---------------- */
+async function loadTasks() {
+  const { todos } = await api('brain/todos');
+  state.todos = todos || [];
+  renderTasks();
+}
+
+function renderTasks() {
+  const f = state.taskFilter;
+  document.querySelectorAll('#taskFilters .chip').forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.filter === f)));
+  const activeCount = state.todos.filter((x) => x.status !== 'DONE').length;
+  $('tasksSummary').textContent = `${activeCount} active · ${state.todos.length} total`;
+  const list = state.todos.filter((x) => {
+    if (f === 'ALL') return true;
+    if (f === 'ACTIVE') return x.status !== 'DONE';
+    if (f === 'HIGH') return x.priority === 'HIGH' && x.status !== 'DONE';
+    return x.status === f;
+  });
+  const box = $('tasksList');
+  if (!list.length) { box.innerHTML = `<p class="muted">${esc(t('tasks_empty'))}</p>`; return; }
+  box.innerHTML = list.map((x) => `<article class="item-card">
+    <div class="item-head">
+      <span class="item-id">${esc(x.id)}</span>
+      <span class="badge p-${esc(x.priority)}">${esc(x.priority)}</span>
+      <span class="badge s-${esc(x.status)}">${esc(x.status)}</span>
+      ${x.due_date ? `<span class="small muted">📅 ${esc(x.due_date)}</span>` : ''}
+      ${x.decision_id ? `<span class="badge brain">🧭 ${esc(x.decision_id)}</span>` : ''}
+      <span class="small muted" style="margin-left:auto">${esc(x.owner)}</span>
+    </div>
+    <strong>${esc(x.title)}</strong>
+    ${x.domain ? `<div class="small muted">${esc(x.domain)}</div>` : ''}
+    ${x.notes ? `<div class="small">${esc(x.notes)}</div>` : ''}
+    ${x.evidence ? `<div class="small muted">📎 ${esc(x.evidence)}</div>` : ''}
+    <div class="item-actions">
+      <button class="pill outline" type="button" data-edit-task="${esc(x.id)}">${esc(t('tasks_edit'))}</button>
+      ${x.status !== 'DONE'
+        ? `<button class="pill mint" type="button" data-done-task="${esc(x.id)}">${esc(t('tasks_done_log'))}</button>`
+        : `<button class="pill outline" type="button" data-reopen-task="${esc(x.id)}">${esc(t('tasks_reopen'))}</button>`}
+    </div>
+  </article>`).join('');
+  box.querySelectorAll('[data-edit-task]').forEach((b) => b.addEventListener('click', () => openTaskForm(state.todos.find((x) => x.id === b.dataset.editTask))));
+  box.querySelectorAll('[data-done-task]').forEach((b) => b.addEventListener('click', async () => {
+    const id = b.dataset.doneTask;
+    b.disabled = true;
+    try {
+      await api(`brain/todos/${encodeURIComponent(id)}`, { method: 'PUT', body: { status: 'DONE', logToCh07: true } });
+      state.full.delete('07_CORPORATE_TIMELINE_AND_ACTIVITY_LOG');
+      state.full.delete('canonical-facts');
+      toast(t('tasks_logged'));
+      await loadTasks();
+    } catch (err) { toast(String(err.message).replace(/_/g, ' '), true); b.disabled = false; }
+  }));
+  box.querySelectorAll('[data-reopen-task]').forEach((b) => b.addEventListener('click', async () => {
+    await api(`brain/todos/${encodeURIComponent(b.dataset.reopenTask)}`, { method: 'PUT', body: { status: 'OPEN' } });
+    await loadTasks();
+  }));
+}
+
+function openTaskForm(item = null, prefillDecision = '') {
+  const f = $('taskForm');
+  f.reset();
+  f.editId.value = item ? item.id : '';
+  f.title.value = item ? item.title : '';
+  f.domain.value = item ? item.domain : '';
+  f.owner.value = item ? item.owner : 'Amanda Fekete';
+  f.priority.value = item ? item.priority : 'MEDIUM';
+  f.status.value = item ? item.status : 'OPEN';
+  f.due_date.value = item ? item.due_date : '';
+  f.decision_id.value = item ? item.decision_id : prefillDecision;
+  f.evidence.value = item ? item.evidence : '';
+  f.notes.value = item ? item.notes : '';
+  f.classList.remove('hidden');
+  f.title.focus();
+}
+
+async function loadDecisions() {
+  const { decisions } = await api('brain/decisions');
+  state.decisions = decisions || [];
+  renderDecisions();
+}
+
+function renderDecisions() {
+  $('decSummary').textContent = `${state.decisions.length} recorded`;
+  const box = $('decList');
+  if (!state.decisions.length) { box.innerHTML = `<p class="muted">${esc(t('dec_empty'))}</p>`; return; }
+  box.innerHTML = state.decisions.map((d) => {
+    const linked = state.todos.filter((x) => x.decision_id === d.id);
+    return `<article class="item-card">
+      <div class="item-head">
+        <span class="item-id">${esc(d.id)}</span>
+        <span class="badge s-${esc(d.status)}">${esc(d.status)}</span>
+        <span class="small muted">${esc(d.date)} · ${esc(d.decided_by)}</span>
+        ${d.review_date ? `<span class="small muted" style="margin-left:auto">🔁 ${esc(t('dec_review'))}: ${esc(d.review_date)}</span>` : ''}
+      </div>
+      <strong>${esc(d.title)}</strong>
+      ${d.options_considered ? `<div class="small"><b>${esc(t('dec_options'))}:</b> ${esc(d.options_considered)}</div>` : ''}
+      ${d.rationale ? `<div class="small"><b>${esc(t('dec_rationale'))}:</b> ${esc(d.rationale)}</div>` : ''}
+      ${d.evidence ? `<div class="small muted">📎 ${esc(d.evidence)}</div>` : ''}
+      ${linked.length ? `<div class="small muted">✅ ${linked.map((x) => `${x.id} (${x.status})`).join(' · ')}</div>` : ''}
+      <div class="item-actions">
+        <button class="pill outline" type="button" data-edit-dec="${esc(d.id)}">${esc(t('tasks_edit'))}</button>
+        <button class="pill mint" type="button" data-link-task="${esc(d.id)}">${esc(t('dec_make_task'))}</button>
+      </div>
+    </article>`;
+  }).join('');
+  box.querySelectorAll('[data-edit-dec]').forEach((b) => b.addEventListener('click', () => openDecForm(state.decisions.find((d) => d.id === b.dataset.editDec))));
+  box.querySelectorAll('[data-link-task]').forEach((b) => b.addEventListener('click', async () => {
+    const decId = b.dataset.linkTask;
+    location.hash = 'tool=tasks';
+    await openTool('tasks');
+    openTaskForm(null, decId);
+  }));
+}
+
+function openDecForm(item = null) {
+  const f = $('decForm');
+  f.reset();
+  f.editId.value = item ? item.id : '';
+  f.title.value = item ? item.title : '';
+  f.date.value = item ? item.date : new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date());
+  f.status.value = item ? item.status : 'ACTIVE';
+  f.decided_by.value = item ? item.decided_by : 'Amanda Fekete';
+  f.review_date.value = item ? item.review_date : '';
+  f.options_considered.value = item ? item.options_considered : '';
+  f.rationale.value = item ? item.rationale : '';
+  f.evidence.value = item ? item.evidence : '';
+  $('decLogWrap').classList.toggle('hidden', Boolean(item));
+  f.classList.remove('hidden');
+  f.title.focus();
+}
+
 async function openTool(tool) {
   setActiveNav(tool);
-  if (tool === 'log') {
+  if (tool === 'tasks') {
+    showPane('tasksPane');
+    $('taskForm').classList.add('hidden');
+    await loadTasks();
+  } else if (tool === 'decisions') {
+    showPane('decisionsPane');
+    $('decForm').classList.add('hidden');
+    await Promise.all([loadDecisions(), loadTasks()]);
+    renderDecisions();
+  } else if (tool === 'log') {
     showPane('logPane');
     const f = $('logForm');
     if (!f.date.value) f.date.value = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date());
@@ -326,6 +484,50 @@ async function init() {
   document.querySelectorAll('#navTools .navbtn').forEach((b) => b.addEventListener('click', () => go(`tool=${b.dataset.tool}`)));
   let timer;
   $('searchBox').addEventListener('input', (e) => { clearTimeout(timer); timer = setTimeout(() => search(e.target.value.trim()), 120); });
+
+  $('newTaskBtn').addEventListener('click', () => openTaskForm());
+  $('cancelTaskBtn').addEventListener('click', () => $('taskForm').classList.add('hidden'));
+  document.querySelectorAll('#taskFilters .chip').forEach((c) => c.addEventListener('click', () => { state.taskFilter = c.dataset.filter; renderTasks(); }));
+  $('taskForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = e.target;
+    const payload = {
+      title: f.title.value, domain: f.domain.value, owner: f.owner.value,
+      priority: f.priority.value, status: f.status.value, due_date: f.due_date.value,
+      decision_id: f.decision_id.value, evidence: f.evidence.value, notes: f.notes.value
+    };
+    try {
+      if (f.editId.value) await api(`brain/todos/${encodeURIComponent(f.editId.value)}`, { method: 'PUT', body: payload });
+      else await api('brain/todos', { method: 'POST', body: payload });
+      f.classList.add('hidden');
+      toast(t('tasks_saved'));
+      await loadTasks();
+    } catch (err) { toast(String(err.message).replace(/_/g, ' '), true); }
+  });
+
+  $('newDecBtn').addEventListener('click', () => openDecForm());
+  $('cancelDecBtn').addEventListener('click', () => $('decForm').classList.add('hidden'));
+  $('decForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = e.target;
+    const payload = {
+      title: f.title.value, date: f.date.value, status: f.status.value,
+      decided_by: f.decided_by.value, review_date: f.review_date.value,
+      options_considered: f.options_considered.value, rationale: f.rationale.value,
+      evidence: f.evidence.value, logToCh07: !f.editId.value && f.logToCh07.checked
+    };
+    try {
+      if (f.editId.value) await api(`brain/decisions/${encodeURIComponent(f.editId.value)}`, { method: 'PUT', body: payload });
+      else await api('brain/decisions', { method: 'POST', body: payload });
+      if (payload.logToCh07) {
+        state.full.delete('07_CORPORATE_TIMELINE_AND_ACTIVITY_LOG');
+        state.full.delete('canonical-facts');
+      }
+      f.classList.add('hidden');
+      toast(payload.logToCh07 ? t('dec_logged') : t('dec_saved'));
+      await loadDecisions();
+    } catch (err) { toast(String(err.message).replace(/_/g, ' '), true); }
+  });
 
   $('logForm').addEventListener('submit', async (e) => {
     e.preventDefault();
