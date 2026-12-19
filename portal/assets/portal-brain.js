@@ -18,6 +18,8 @@ const state = {
   taskFilter: 'ACTIVE',
   conFilter: 'ALL',
   accFilter: 'ALL',
+  inbFilter: 'PENDING',
+  inboxItems: [],
   focusItemId: '',
   current: null,     // open doc
   editing: false,
@@ -568,28 +570,68 @@ function openAccForm(item = null) {
   f.service.focus();
 }
 
+function decodeHtmlEntities(str) {
+  const ta = document.createElement('textarea');
+  ta.innerHTML = String(str || '');
+  return ta.value;
+}
+
+function formatSender(raw) {
+  const s = String(raw || '').trim();
+  const m = s.match(/^"?([^"<]+?)"?\s*<([^>]+)>$/);
+  if (m) return `<strong>${esc(m[1].trim())}</strong> <span class="muted">&lt;${esc(m[2].trim())}&gt;</span>`;
+  return `<strong>${esc(s)}</strong>`;
+}
+
 async function loadInbox() {
   const { items } = await api('brain/inbox');
-  const pending = (items || []).filter((x) => x.status === 'PENDING');
-  $('inbSummary').textContent = `${pending.length} pending · ${(items || []).length} total`;
+  state.inboxItems = items || [];
+  renderInbox();
+  refreshBadges();
+}
+
+function renderInbox() {
+  const items = state.inboxItems;
+  const counts = {
+    PENDING: items.filter((x) => x.status === 'PENDING').length,
+    ALL: items.length,
+    APPROVED: items.filter((x) => x.status === 'APPROVED').length,
+    DISMISSED: items.filter((x) => x.status === 'DISMISSED').length
+  };
+  $('inbSummary').textContent = `${counts.PENDING} pending · ${counts.ALL} total`;
+  const filters = [['PENDING', 'Pending'], ['ALL', t('tasks_all')], ['APPROVED', 'Approved'], ['DISMISSED', 'Dismissed']];
+  $('inbFilters').innerHTML = filters.map(([k, label]) =>
+    `<button class="chip" type="button" data-inb-filter="${k}" aria-pressed="${String(state.inbFilter === k)}">${esc(label)} (${counts[k]})</button>`
+  ).join('');
+  $('inbFilters').querySelectorAll('[data-inb-filter]').forEach((b) => b.addEventListener('click', () => { state.inbFilter = b.dataset.inbFilter; renderInbox(); }));
+
+  const list = items.filter((x) => state.inbFilter === 'ALL' || x.status === state.inbFilter);
   const box = $('inbList');
-  if (!items || !items.length) { box.innerHTML = `<p class="muted">${esc(t('inb_empty'))}</p>`; return; }
-  box.innerHTML = items.map((x) => `<article class="item-card">
-    <div class="item-head">
-      <span class="badge s-${x.status === 'PENDING' ? 'IN_PROGRESS' : x.status === 'APPROVED' ? 'DONE' : 'SHELVED'}">${esc(x.status)}</span>
-      <span class="badge brain">${esc(x.suggested_category || x.matched_rule)}</span>
-      <span class="small muted">${esc(x.received_at)}</span>
-      <span class="small muted" style="margin-left:auto">Gmail [${esc(x.gmail_id)}]</span>
-    </div>
-    <strong>${esc(x.subject || '(No subject)')}</strong>
-    <div class="small muted">${esc(x.sender)}</div>
-    ${x.snippet ? `<div class="small">${esc(x.snippet)}</div>` : ''}
-    ${x.status === 'PENDING' ? `<div class="item-actions">
-      <button class="pill mint" type="button" data-inb-approve="${esc(x.gmail_id)}">${esc(t('inb_approve'))}</button>
-      <button class="pill outline" type="button" data-inb-task="${esc(x.gmail_id)}">${esc(t('inb_task'))}</button>
-      <button class="pill outline" type="button" data-inb-dismiss="${esc(x.gmail_id)}">${esc(t('inb_dismiss'))}</button>
-    </div>` : ''}
-  </article>`).join('');
+  if (!list.length) { box.innerHTML = `<p class="muted">${esc(t('inb_empty'))}</p>`; return; }
+
+  const authUser = state.me && state.me.email ? `?authuser=${encodeURIComponent(state.me.email)}` : '';
+  box.innerHTML = list.map((x) => {
+    const gmailUrl = `https://mail.google.com/mail/${authUser}#all/${encodeURIComponent(x.thread_id || x.gmail_id)}`;
+    const cleanSnip = decodeHtmlEntities(x.snippet || '').replace(/\s+/g, ' ').trim();
+    const resolved = x.status !== 'PENDING';
+    return `<article class="item-card inb-card${resolved ? ' is-resolved' : ''}">
+      <div class="item-head">
+        <span class="badge brain">${esc(x.suggested_category || x.matched_rule)}</span>
+        <span class="badge s-${x.status === 'PENDING' ? 'IN_PROGRESS' : x.status === 'APPROVED' ? 'DONE' : 'SHELVED'}">${esc(x.status)}</span>
+        <span class="small muted">📅 ${esc(x.received_at)}</span>
+        <a class="inb-gmail" href="${esc(gmailUrl)}" target="_blank" rel="noopener noreferrer">Open in Gmail ↗</a>
+      </div>
+      <div class="inb-subj">${esc(decodeHtmlEntities(x.subject || '(No subject)'))}</div>
+      <div class="small">${formatSender(x.sender)}</div>
+      ${cleanSnip ? `<div class="inb-snip">${esc(cleanSnip)}</div>` : ''}
+      ${!resolved ? `<div class="item-actions">
+        <button class="pill mint" type="button" data-inb-approve="${esc(x.gmail_id)}">${esc(t('inb_approve'))}</button>
+        <button class="pill outline" type="button" data-inb-task="${esc(x.gmail_id)}">${esc(t('inb_task'))}</button>
+        <button class="pill outline" type="button" data-inb-dismiss="${esc(x.gmail_id)}">${esc(t('inb_dismiss'))}</button>
+      </div>` : ''}
+    </article>`;
+  }).join('');
+
   box.querySelectorAll('[data-inb-approve]').forEach((b) => b.addEventListener('click', async () => {
     b.disabled = true;
     try {
@@ -605,12 +647,13 @@ async function loadInbox() {
     location.hash = 'tool=tasks';
     await openTool('tasks');
     openTaskForm({
-      id: '', title: item ? item.subject : '', domain: item ? item.suggested_category : '',
+      id: '', title: item ? decodeHtmlEntities(item.subject) : '', domain: item ? item.suggested_category : '',
       owner: 'Amanda Fekete', priority: 'HIGH', status: 'OPEN', due_date: '', decision_id: '',
-      evidence: item ? `Gmail [${item.gmail_id}]` : '', notes: item ? `${item.sender}: ${item.snippet}` : ''
+      evidence: item ? `Gmail [${item.gmail_id}]` : '', notes: item ? `${item.sender}: ${decodeHtmlEntities(item.snippet)}` : ''
     });
   }));
   box.querySelectorAll('[data-inb-dismiss]').forEach((b) => b.addEventListener('click', async () => {
+    b.disabled = true;
     await api(`brain/inbox/${encodeURIComponent(b.dataset.inbDismiss)}/dismiss`, { method: 'POST', body: {} });
     await loadInbox();
   }));
