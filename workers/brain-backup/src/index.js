@@ -174,7 +174,8 @@ export async function runGbpCalendarSync(env) {
     getAccessToken(env, calRefresh)
   ]);
 
-  const locPath = gbpLoc.startsWith('locations/') ? gbpLoc : `locations/${gbpLoc}`;
+  const locMatch = gbpLoc.match(/(locations\/[^/]+)/);
+  const locPath = locMatch ? locMatch[1] : `locations/${gbpLoc}`;
   const gbpRes = await fetch(`https://mybusinessbusinessinformation.googleapis.com/v1/${locPath}?readMask=regularHours,specialHours`, {
     headers: { Authorization: `Bearer ${gbpToken}` }
   });
