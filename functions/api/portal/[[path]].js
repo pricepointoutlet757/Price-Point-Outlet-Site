@@ -702,16 +702,25 @@ export async function onRequest(context) {
       if (Array.isArray(parsed) && parsed.length) cals = parsed;
     } catch { /* fallback to primary */ }
 
+    const url = new URL(request.url);
+    const monthParam = String(url.searchParams.get('month') || '').trim();
     const now = new Date();
-    const end = new Date(now.getTime() + 30 * 86_400_000);
+    let year = now.getUTCFullYear();
+    let monthIdx = now.getUTCMonth();
+    if (/^\d{4}-\d{2}$/.test(monthParam)) {
+      year = Number(monthParam.slice(0, 4));
+      monthIdx = Number(monthParam.slice(5, 7)) - 1;
+    }
+    const startWindow = new Date(Date.UTC(year, monthIdx, 1 - 7));
+    const endWindow = new Date(Date.UTC(year, monthIdx + 1, 8));
     const allEvents = [];
     await Promise.all(cals.map(async (cal) => {
       const u = new URL(`https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(cal.id)}/events`);
-      u.searchParams.set('timeMin', now.toISOString());
-      u.searchParams.set('timeMax', end.toISOString());
+      u.searchParams.set('timeMin', startWindow.toISOString());
+      u.searchParams.set('timeMax', endWindow.toISOString());
       u.searchParams.set('singleEvents', 'true');
       u.searchParams.set('orderBy', 'startTime');
-      u.searchParams.set('maxResults', '25');
+      u.searchParams.set('maxResults', '120');
       const r = await fetch(u.toString(), { headers: { Authorization: `Bearer ${tok.access_token}` } });
       if (!r.ok) return;
       const j = await r.json().catch(() => ({}));
@@ -733,7 +742,8 @@ export async function onRequest(context) {
       }
     }));
     allEvents.sort((a, b) => String(a.start).localeCompare(String(b.start)));
-    return json({ ok: true, configured: true, calendars: cals.map((c) => c.name), events: allEvents.slice(0, 30) });
+    const ym = `${year}-${String(monthIdx + 1).padStart(2, '0')}`;
+    return json({ ok: true, configured: true, month: ym, calendars: cals.map((c) => c.name), events: allEvents });
   }
 
   if (route === 'brain/audit' && method === 'GET') {

@@ -20,8 +20,9 @@ const state = {
   accFilter: 'ALL',
   inbFilter: 'PENDING',
   inboxItems: [],
-  calUrl: '',
-  calMode: 'AGENDA',
+  calMonth: new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date()).slice(0, 7),
+  calView: 'MONTH',
+  calData: null,
   focusItemId: '',
   current: null,     // open doc
   editing: false,
@@ -777,9 +778,10 @@ async function loadOverview() {
     refreshBadges(),
     api('brain/metrics'),
     api('brain/backups'),
-    api('brain/calendar').catch(() => ({ configured: false, events: [] }))
+    api(`brain/calendar?month=${encodeURIComponent(state.calMonth)}`).catch(() => ({ configured: false, events: [] }))
   ]);
-  renderOverviewCalendar(calRes);
+  state.calData = calRes;
+  renderOverviewCalendar();
   const activeTodos = state.todos.filter((x) => x.status !== 'DONE');
   const highTodos = activeTodos.filter((x) => x.priority === 'HIGH');
   const pendingInbox = items.filter((x) => x.status === 'PENDING');
@@ -830,7 +832,32 @@ function fmtCalStart(ev) {
   return d.toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' });
 }
 
-function renderOverviewCalendar(calRes) {
+async function shiftCalMonth(delta) {
+  const [y, m] = state.calMonth.split('-').map(Number);
+  const d = new Date(Date.UTC(y, m - 1 + delta, 1));
+  state.calMonth = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
+  $('ovCalendar').innerHTML = `<p class="muted small">${esc(t('loading'))}</p>`;
+  state.calData = await api(`brain/calendar?month=${encodeURIComponent(state.calMonth)}`).catch(() => ({ configured: false, events: [] }));
+  renderOverviewCalendar();
+}
+
+function evDayKey(ev) {
+  if (!ev.start) return '';
+  if (ev.allDay) return ev.start.slice(0, 10);
+  const d = new Date(ev.start);
+  if (Number.isNaN(d.getTime())) return ev.start.slice(0, 10);
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+}
+
+function evShortTime(ev) {
+  if (ev.allDay || !ev.start) return '';
+  const d = new Date(ev.start);
+  if (Number.isNaN(d.getTime())) return '';
+  return d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' }).replace(':00 ', '').replace(' ', '').toLowerCase() + ' ';
+}
+
+function renderOverviewCalendar() {
+  const calRes = state.calData;
   const box = $('ovCalendar');
   const meta = $('calMeta');
   if (!calRes || !calRes.configured) {
@@ -839,17 +866,74 @@ function renderOverviewCalendar(calRes) {
     return;
   }
   const cals = calRes.calendars || [];
-  if (meta) meta.textContent = `Next 30 days · ${cals.join(' + ')}`;
+  if (meta) meta.textContent = cals.join(' + ');
+
+  const [year, month] = state.calMonth.split('-').map(Number);
+  const monthLabel = new Date(Date.UTC(year, month - 1, 15)).toLocaleString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
   const events = calRes.events || [];
-  if (!events.length) {
-    box.innerHTML = `<p class="muted small" style="margin:0">${esc(t('ov_cal_empty'))}</p>`;
-    return;
+  const todayIso = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+
+  const bar = `<div class="cal-bar">
+    <button type="button" class="cal-nav" id="calPrev" aria-label="Previous month">◀</button>
+    <button type="button" class="cal-nav" id="calToday">Today</button>
+    <button type="button" class="cal-nav" id="calNext" aria-label="Next month">▶</button>
+    <span class="cal-title">${esc(monthLabel)}</span>
+    <span class="badge staff" style="margin-left:auto">PricePointOutlet</span>
+    <span class="badge p-HIGH">PPO Store</span>
+    <button type="button" class="cal-nav" id="calViewBtn">${state.calView === 'MONTH' ? 'List view' : 'Month grid'}</button>
+  </div>`;
+
+  let bodyHtml = '';
+  if (state.calView === 'LIST') {
+    const monthEvents = events.filter((e) => evDayKey(e).startsWith(state.calMonth));
+    bodyHtml = monthEvents.length
+      ? monthEvents.map((ev) => `<div class="ov-row">
+          <span class="badge ${ev.primary ? 'staff' : 'p-HIGH'}">${esc(ev.calendar)}</span>
+          <strong>${esc(fmtCalStart(ev))}</strong>
+          <span style="flex:1;min-width:180px">${ev.htmlLink ? `<a href="${esc(ev.htmlLink)}" target="_blank" rel="noopener noreferrer">${esc(ev.title)} ↗</a>` : esc(ev.title)}${ev.location ? ` <span class="small muted">· ${esc(ev.location)}</span>` : ''}</span>
+        </div>`).join('')
+      : `<p class="muted small" style="margin:6px 0">${esc(t('ov_cal_empty'))}</p>`;
+  } else {
+    const byDay = new Map();
+    for (const ev of events) {
+      const k = evDayKey(ev);
+      if (!k) continue;
+      if (!byDay.has(k)) byDay.set(k, []);
+      byDay.get(k).push(ev);
+    }
+    const firstDow = new Date(Date.UTC(year, month - 1, 1)).getUTCDay();
+    const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
+    const totalCells = Math.ceil((firstDow + daysInMonth) / 7) * 7;
+    const dows = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d) => `<div class="cal-dow">${d}</div>`).join('');
+    const cells = [];
+    for (let i = 0; i < totalCells; i++) {
+      const cellDate = new Date(Date.UTC(year, month - 1, 1 - firstDow + i));
+      const iso = cellDate.toISOString().slice(0, 10);
+      const inMonth = cellDate.getUTCMonth() === month - 1;
+      const dayEvents = byDay.get(iso) || [];
+      const pills = dayEvents.map((ev) => {
+        const cls = ev.primary ? 'primary' : 'store';
+        const txt = `${evShortTime(ev)}${ev.title}`;
+        return ev.htmlLink
+          ? `<a class="cal-ev ${cls}" href="${esc(ev.htmlLink)}" target="_blank" rel="noopener noreferrer" title="${esc(`${ev.calendar}: ${txt}`)}">${esc(txt)}</a>`
+          : `<span class="cal-ev ${cls}" title="${esc(`${ev.calendar}: ${txt}`)}">${esc(txt)}</span>`;
+      }).join('');
+      cells.push(`<div class="cal-cell${inMonth ? '' : ' other'}${iso === todayIso ? ' today' : ''}"><span class="cal-day">${cellDate.getUTCDate()}</span>${pills}</div>`);
+    }
+    bodyHtml = `<div class="cal-wrap"><div class="cal-grid">${dows}${cells.join('')}</div></div>`;
   }
-  box.innerHTML = events.map((ev) => `<div class="ov-row">
-    <span class="badge ${ev.primary ? 'staff' : 'p-HIGH'}">${esc(ev.calendar)}</span>
-    <strong>${esc(fmtCalStart(ev))}</strong>
-    <span style="flex:1;min-width:180px">${ev.htmlLink ? `<a href="${esc(ev.htmlLink)}" target="_blank" rel="noopener noreferrer">${esc(ev.title)} ↗</a>` : esc(ev.title)}${ev.location ? ` <span class="small muted">· ${esc(ev.location)}</span>` : ''}</span>
-  </div>`).join('');
+
+  box.innerHTML = bar + bodyHtml;
+  $('calPrev').addEventListener('click', () => shiftCalMonth(-1));
+  $('calNext').addEventListener('click', () => shiftCalMonth(1));
+  $('calToday').addEventListener('click', () => {
+    state.calMonth = todayIso.slice(0, 7);
+    shiftCalMonth(0);
+  });
+  $('calViewBtn').addEventListener('click', () => {
+    state.calView = state.calView === 'MONTH' ? 'LIST' : 'MONTH';
+    renderOverviewCalendar();
+  });
 }
 
 async function openTool(tool) {
