@@ -24,7 +24,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { lintDocument } from '../portal/assets/brain-lint.js';
+import { lintCorpus } from '../portal/assets/brain-lint.js';
 import { buildContextBrief } from '../portal-backend/context-brief.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -181,13 +181,10 @@ function runLocalLint() {
     throw new Error('wiki-lint-and-sync --lint failed. Fix errors before pushing.');
   }
   const docs = localDocs();
-  const known = new Set(docs.map((d) => d.slug));
-  let bad = 0;
-  for (const d of docs) {
-    const r = lintDocument(d, { knownSlugs: known });
-    for (const e of r.errors) { console.error(`  ERROR ${d.slug}: ${e.msg}`); bad++; }
-  }
-  if (bad) throw new Error(`${bad} shared-engine lint error(s). Fix before pushing.`);
+  const report = lintCorpus(docs);
+  for (const e of report.errors) console.error(`  ERROR ${e.slug} [${e.rule}]: ${e.msg}`);
+  if (report.errors.length) throw new Error(`${report.errors.length} corpus lint error(s). Fix before pushing to D1.`);
+  if (report.warnings.length) console.log(`  WARN (${report.warnings.length}): ${report.warnings.map((w) => `${w.slug}[${w.rule}]`).join(', ')}`);
   console.log('  PASS (0 errors)');
 }
 

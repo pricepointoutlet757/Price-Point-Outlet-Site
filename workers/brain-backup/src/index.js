@@ -12,8 +12,9 @@
  * Secrets: GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GDRIVE_REFRESH_TOKEN (corporate Drive scope).
  */
 import { renderMarkdown, escapeHtml } from '../../../portal/assets/markdown.js';
-import { lintCorpus } from '../../../portal/assets/brain-lint.js';
+import { lintCorpus, scanSecrets } from '../../../portal/assets/brain-lint.js';
 import { buildGmailQuery, matchInboxRule, parseEmailDate } from '../../../portal/assets/inbox-rules.js';
+import { DRIVE_INDEX_SLUG, buildDriveLinkIndex, autoLinkDriveHtml } from '../../../portal/assets/drive-links.js';
 
 const WIKI_FOLDER = '00_CORPORATE_WIKI';
 const STAFF_FOLDER = '_Staff_Resources';
@@ -110,12 +111,13 @@ function driveClient(token) {
   return { ensureFolder, upsert, listChildren, trash };
 }
 
-function docHtml(title, markdown, footer) {
+function docHtml(title, markdown, footer, driveIndex = null) {
+  const body = driveIndex ? autoLinkDriveHtml(renderMarkdown(markdown), driveIndex) : renderMarkdown(markdown);
   return `<!doctype html><html><head><meta charset="utf-8"><title>${title.replace(/[<>&]/g, '')}</title>
 <style>body{font-family:Arial,sans-serif;font-size:10.5pt;color:#0a2540}h1{color:#0a2540}h2{color:#ff1fa9}
 table{border-collapse:collapse;width:100%}th{background:#0a2540;color:#fff}th,td{border:1px solid #cbd5e1;padding:4px 6px;vertical-align:top}
 code{font-family:'Courier New',monospace;background:#f1f5f9}blockquote{border-left:4px solid #00d09c;margin:8px 0;padding:4px 10px;background:#f0fdf9}</style>
-</head><body>${renderMarkdown(markdown)}<hr><p style="color:#64748b;font-size:8pt">${footer}</p></body></html>`;
+</head><body>${body}<hr><p style="color:#64748b;font-size:8pt">${footer}</p></body></html>`;
 }
 
 export function renderTodosMarkdown(todos) {
@@ -301,8 +303,10 @@ export async function runBackup(env) {
   try { metrics = (await db.prepare('SELECT * FROM monthly_metrics ORDER BY month ASC').all()).results || []; } catch { /* optional */ }
   try { inbox = (await db.prepare('SELECT * FROM inbox_queue ORDER BY received_at DESC LIMIT 200').all()).results || []; } catch { /* optional */ }
 
-  // Tier 3 lint: full-corpus integrity + deadline radar. Backup always runs (safety first); lint is reported.
+  // Tier 3 lint: full-corpus integrity + deadline radar + Drive auto-link index from Chapter 06.
   const lint = lintCorpus(docs);
+  const ch06 = docs.find((d) => d.slug === DRIVE_INDEX_SLUG);
+  const driveIndex = ch06 ? buildDriveLinkIndex(ch06.content) : null;
 
   const drive = driveClient(await getAccessToken(env));
   const wikiId = await drive.ensureFolder(rootId, WIKI_FOLDER);
@@ -310,8 +314,15 @@ export async function runBackup(env) {
   let staffId = null;
 
   const stamp = new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
-  const counts = { created: 0, updated: 0 };
+  const counts = { created: 0, updated: 0, quarantined: 0 };
+  const safeDocs = [];
   for (const d of docs) {
+    // Secret quarantine gate: never propagate a doc containing SSN/token patterns to Google Drive.
+    if (scanSecrets(d.content).length > 0) {
+      counts.quarantined++;
+      continue;
+    }
+    safeDocs.push(d);
     let parent = wikiId;
     if (d.audience === 'staff') {
       staffId = staffId || (await drive.ensureFolder(wikiId, STAFF_FOLDER));
@@ -320,15 +331,15 @@ export async function runBackup(env) {
     const footer = `Nightly backup from the Price Point Outlet Corporate Brain (Cloudflare D1) · ${d.slug} · revision ${d.revision} · last edited ${d.updated_at} by ${d.updated_by} · backed up ${stamp}`;
     const action = d.kind === 'json'
       ? await drive.upsert(parent, `${d.slug}.json`, 'application/json', 'application/json', d.content)
-      : await drive.upsert(parent, d.title, DOC_MIME, 'text/html', docHtml(d.title, d.content, footer));
+      : await drive.upsert(parent, d.title, DOC_MIME, 'text/html', docHtml(d.title, d.content, footer, driveIndex));
     counts[action]++;
   }
 
-  // Export structured Task Board, Decision Register, Contacts, and Accounts Map as Google Docs in 00_CORPORATE_WIKI.
+  // Export structured Task Board, Decision Register, Contacts, Accounts Map, and Monthly Dashboard as Google Docs in 00_CORPORATE_WIKI.
   const todoFooter = `Nightly backup from the Price Point Outlet Corporate Brain (Cloudflare D1) · ${todos.length} task(s) · backed up ${stamp}`;
-  counts[await drive.upsert(wikiId, '08 — Active Compliance & Operations Task Board', DOC_MIME, 'text/html', docHtml('08 — Active Compliance & Operations Task Board', renderTodosMarkdown(todos), todoFooter))]++;
+  counts[await drive.upsert(wikiId, '08 — Active Compliance & Operations Task Board', DOC_MIME, 'text/html', docHtml('08 — Active Compliance & Operations Task Board', renderTodosMarkdown(todos), todoFooter, driveIndex))]++;
   const decFooter = `Nightly backup from the Price Point Outlet Corporate Brain (Cloudflare D1) · ${decisions.length} decision(s) · backed up ${stamp}`;
-  counts[await drive.upsert(wikiId, '09 — Corporate Decision Register', DOC_MIME, 'text/html', docHtml('09 — Corporate Decision Register', renderDecisionsMarkdown(decisions), decFooter))]++;
+  counts[await drive.upsert(wikiId, '09 — Corporate Decision Register', DOC_MIME, 'text/html', docHtml('09 — Corporate Decision Register', renderDecisionsMarkdown(decisions), decFooter, driveIndex))]++;
   const conFooter = `Nightly backup from the Price Point Outlet Corporate Brain (Cloudflare D1) · ${contacts.length} contact(s) · backed up ${stamp}`;
   counts[await drive.upsert(wikiId, '10 — Contacts & Relationship Directory', DOC_MIME, 'text/html', docHtml('10 — Contacts & Relationship Directory', renderContactsMarkdown(contacts), conFooter))]++;
   const accFooter = `Nightly backup from the Price Point Outlet Corporate Brain (Cloudflare D1) · ${accounts.length} service(s) · backed up ${stamp}`;
@@ -336,16 +347,17 @@ export async function runBackup(env) {
   const metFooter = `Nightly backup from the Price Point Outlet Corporate Brain (Cloudflare D1) · ${metrics.length} month(s) · backed up ${stamp}`;
   counts[await drive.upsert(wikiId, '12 — Monthly Financial & Operations Dashboard', DOC_MIME, 'text/html', docHtml('12 — Monthly Financial & Operations Dashboard', renderMetricsMarkdown(metrics), metFooter))]++;
 
-  // Full restore snapshot (documents + staff + todos + decisions + contacts + accounts + metrics + inbox), rotated.
+  // Full restore snapshot (safe documents + staff + todos + decisions + contacts + accounts + metrics + inbox), rotated.
   const snapId = await drive.ensureFolder(wikiId, SNAPSHOT_FOLDER);
   const day = stamp.slice(0, 10);
-  const snapshot = JSON.stringify({ exportedAt: stamp, source: 'ppo-corporate-brain', documents: docs, staff, todos, decisions, contacts, accounts, metrics, inbox }, null, 1);
+  const snapshot = JSON.stringify({ exportedAt: stamp, source: 'ppo-corporate-brain', documents: safeDocs, staff, todos, decisions, contacts, accounts, metrics, inbox }, null, 1);
   await drive.upsert(snapId, `brain-snapshot-${day}.json`, 'application/json', 'application/json', snapshot);
   const snaps = (await drive.listChildren(snapId)).filter((f) => /^brain-snapshot-\d{4}-\d{2}-\d{2}\.json$/.test(f.name)).sort((a, b) => a.name.localeCompare(b.name));
   let rotated = 0;
   while (snaps.length > SNAPSHOT_KEEP) { await drive.trash(snaps.shift().id); rotated++; }
 
-  const summary = `lint ${lint.errors.length} errors / ${lint.warnings.length} warnings · ${docs.length} docs (${counts.created} created, ${counts.updated} updated) · snapshot ${day} (${Math.round(snapshot.length / 1024)} KB, ${rotated} rotated) · ${Math.round((Date.now() - started) / 1000)}s`;
+  const qNote = counts.quarantined ? ` · QUARANTINED ${counts.quarantined} doc(s)` : '';
+  const summary = `lint ${lint.errors.length} errors / ${lint.warnings.length} warnings${qNote} · ${safeDocs.length} docs (${counts.created} created, ${counts.updated} updated) · snapshot ${day} (${Math.round(snapshot.length / 1024)} KB, ${rotated} rotated) · ${Math.round((Date.now() - started) / 1000)}s`;
   return { summary, lint };
 }
 

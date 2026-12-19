@@ -5,6 +5,7 @@ import { lintDocument, lintCorpus, scanSecrets, parseActivityLog, deadlineRadar 
 import { renderMarkdown } from '../../portal/assets/markdown.js';
 import { parseEmailList, isBrainPath } from '../../portal-backend/auth.js';
 import { buildContextBrief } from '../../portal-backend/context-brief.js';
+import { buildDriveLinkIndex, autoLinkDriveHtml, linkifyEvidenceText } from '../../portal/assets/drive-links.js';
 import { renderTodosMarkdown, renderDecisionsMarkdown, renderContactsMarkdown, renderAccountsMarkdown, renderMetricsMarkdown, buildWeeklyReviewHtml } from '../../workers/brain-backup/src/index.js';
 import { buildGmailQuery, matchInboxRule, parseEmailDate } from '../../portal/assets/inbox-rules.js';
 
@@ -143,4 +144,15 @@ test('context briefing: compiles compact Markdown & JSON summary from D1 records
   assert.ok(brief.markdown.includes('SWaM update'));
   assert.equal(brief.summary.counts.activeTodos, 1);
   assert.equal(brief.summary.counts.pendingInbox, 1);
+});
+
+test('drive auto-linker: extracts Ch 06 URLs, links filenames/IDs, never nests anchors', () => {
+  const ch06 = '| **03** | `02_Articles_of_Incorporation.pdf` | PDF | [View PDF (`169Bl0bQ...`)](https://drive.google.com/file/d/169Bl0bQ1iI-gVRhfGJZYQ7CkKDen3cQL/view) | Charter |';
+  const idx = buildDriveLinkIndex(ch06);
+  assert.equal(idx.byName.get('02_Articles_of_Incorporation.pdf'), 'https://drive.google.com/file/d/169Bl0bQ1iI-gVRhfGJZYQ7CkKDen3cQL/view');
+  const linked = autoLinkDriveHtml('<p>See <code>02_Articles_of_Incorporation.pdf</code> and <a href="https://example.com">02_Articles_of_Incorporation.pdf</a></p>', idx);
+  assert.equal((linked.match(/<a /g) || []).length, 2);
+  assert.ok(linked.includes('https://drive.google.com/file/d/169Bl0bQ1iI-gVRhfGJZYQ7CkKDen3cQL/view'));
+  const ev = linkifyEvidenceText('S-CORP #02 (169Bl0bQ1iI-gVRhfGJZYQ7CkKDen3cQL)', idx);
+  assert.ok(ev.includes('https://drive.google.com/file/d/169Bl0bQ1iI-gVRhfGJZYQ7CkKDen3cQL/view'));
 });

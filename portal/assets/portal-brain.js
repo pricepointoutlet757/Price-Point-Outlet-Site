@@ -1,6 +1,7 @@
 import { api, t, applyI18n, toggleLang, esc, fmtDate, toast } from './portal-common.js';
 import { renderMarkdown } from './markdown.js';
 import { lintDocument } from './brain-lint.js';
+import { DRIVE_INDEX_SLUG, buildDriveLinkIndex, autoLinkDriveHtml, linkifyEvidenceText } from './drive-links.js';
 
 const $ = (id) => document.getElementById(id);
 const PANES = ['docPane', 'tasksPane', 'decisionsPane', 'contactsPane', 'accountsPane', 'inboxPane', 'metricsPane', 'logPane', 'staffPane', 'auditPane', 'newPane'];
@@ -13,6 +14,7 @@ const state = {
   decisions: [],
   contacts: [],
   accounts: [],
+  driveIndex: null,
   taskFilter: 'ACTIVE',
   conFilter: 'ALL',
   current: null,     // open doc
@@ -47,7 +49,8 @@ function render(doc) {
     try { pretty = JSON.stringify(JSON.parse(doc.content), null, 2); } catch { /* show raw */ }
     return `<pre><code>${esc(pretty)}</code></pre>`;
   }
-  return renderMarkdown(doc.content, { linkBase });
+  const html = renderMarkdown(doc.content, { linkBase });
+  return state.driveIndex ? autoLinkDriveHtml(html, state.driveIndex) : html;
 }
 function plain(doc) {
   if (!doc._plain) {
@@ -200,6 +203,8 @@ async function showHistory() {
 async function buildIndex() {
   const { docs, todos = [], decisions = [], contacts = [], accounts = [] } = await api('brain/export');
   docs.forEach((d) => state.full.set(d.slug, d));
+  const ch06 = state.full.get(DRIVE_INDEX_SLUG);
+  state.driveIndex = ch06 ? buildDriveLinkIndex(ch06.content) : null;
   state.todos = todos;
   state.decisions = decisions;
   state.contacts = contacts;
@@ -312,7 +317,7 @@ function renderTasks() {
     <strong>${esc(x.title)}</strong>
     ${x.domain ? `<div class="small muted">${esc(x.domain)}</div>` : ''}
     ${x.notes ? `<div class="small">${esc(x.notes)}</div>` : ''}
-    ${x.evidence ? `<div class="small muted">📎 ${esc(x.evidence)}</div>` : ''}
+    ${x.evidence ? `<div class="small muted">📎 ${linkifyEvidenceText(x.evidence, state.driveIndex)}</div>` : ''}
     <div class="item-actions">
       <button class="pill outline" type="button" data-edit-task="${esc(x.id)}">${esc(t('tasks_edit'))}</button>
       ${x.status !== 'DONE'
@@ -377,7 +382,7 @@ function renderDecisions() {
       <strong>${esc(d.title)}</strong>
       ${d.options_considered ? `<div class="small"><b>${esc(t('dec_options'))}:</b> ${esc(d.options_considered)}</div>` : ''}
       ${d.rationale ? `<div class="small"><b>${esc(t('dec_rationale'))}:</b> ${esc(d.rationale)}</div>` : ''}
-      ${d.evidence ? `<div class="small muted">📎 ${esc(d.evidence)}</div>` : ''}
+      ${d.evidence ? `<div class="small muted">📎 ${linkifyEvidenceText(d.evidence, state.driveIndex)}</div>` : ''}
       ${linked.length ? `<div class="small muted">✅ ${linked.map((x) => `${x.id} (${x.status})`).join(' · ')}</div>` : ''}
       <div class="item-actions">
         <button class="pill outline" type="button" data-edit-dec="${esc(d.id)}">${esc(t('tasks_edit'))}</button>
