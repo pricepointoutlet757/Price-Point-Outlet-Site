@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Paytone+One&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/portal/assets/portal.css?v=20261218h" />
+  <link rel="stylesheet" href="/portal/assets/portal.css?v=20261218i" />
 </head>
 <body>
   <header class="topbar">
@@ -29,15 +29,16 @@
       <div id="searchResults" aria-live="polite"></div>
       <h3 data-i18n="nav_tools">Corporate Brain</h3>
       <nav id="navTools">
-        <button class="navbtn" type="button" data-tool="tasks">✅ <span data-i18n="tool_tasks">Task board</span></button>
+        <button class="navbtn" type="button" data-tool="overview">🏠 <span data-i18n="tool_overview">Overview</span></button>
+        <button class="navbtn" type="button" data-tool="tasks">✅ <span data-i18n="tool_tasks">Task board</span><span class="nav-pill hidden" id="badgeTasks"></span></button>
         <button class="navbtn" type="button" data-tool="decisions">🧭 <span data-i18n="tool_decisions">Decisions</span></button>
         <button class="navbtn" type="button" data-tool="contacts">📇 <span data-i18n="tool_contacts">Contacts</span></button>
         <button class="navbtn" type="button" data-tool="accounts">🔑 <span data-i18n="tool_accounts">Accounts map</span></button>
-        <button class="navbtn" type="button" data-tool="inbox">📥 <span data-i18n="tool_inbox">Inbox intake</span></button>
+        <button class="navbtn" type="button" data-tool="inbox">📥 <span data-i18n="tool_inbox">Inbox intake</span><span class="nav-pill hidden" id="badgeInbox"></span></button>
         <button class="navbtn" type="button" data-tool="metrics">📊 <span data-i18n="tool_metrics">Monthly numbers</span></button>
         <button class="navbtn" type="button" data-tool="log">✍️ <span data-i18n="tool_log">Log activity</span></button>
         <button class="navbtn" type="button" data-tool="staff">👥 <span data-i18n="tool_staff">Staff access</span></button>
-        <button class="navbtn" type="button" data-tool="audit">🛡️ <span data-i18n="tool_audit">Audit &amp; backups</span></button>
+        <button class="navbtn" type="button" data-tool="audit">🛡️ <span data-i18n="tool_audit">Audit &amp; backups</span><span class="nav-pill hidden" id="badgeAudit"></span></button>
         <button class="navbtn" type="button" data-tool="new">➕ <span data-i18n="tool_new">New document</span></button>
         <button class="navbtn" type="button" id="copyAiBtn">📋 <span data-i18n="tool_copy_ai">Copy AI briefing</span></button>
       </nav>
@@ -52,6 +53,29 @@
     </aside>
 
     <main class="main" id="main">
+      <!-- Executive Overview -->
+      <section id="overviewPane" class="hidden">
+        <div class="toolbar">
+          <h2 data-i18n="ov_heading">Executive overview</h2>
+          <span class="status" id="ovMeta"></span>
+        </div>
+        <div id="ovKpis" class="kpi-grid"></div>
+        <div class="grid cols-2">
+          <section class="card">
+            <div class="toolbar" style="margin-bottom:8px"><h3 style="margin:0;font-size:16px" data-i18n="ov_deadlines">Next deadlines &amp; renewals</h3><button class="pill outline" style="margin-left:auto;min-height:36px;font-size:12px" type="button" data-jump="tool=audit" data-i18n="ov_view_all">View all →</button></div>
+            <div id="ovDeadlines"></div>
+          </section>
+          <section class="card">
+            <div class="toolbar" style="margin-bottom:8px"><h3 style="margin:0;font-size:16px" data-i18n="ov_high_tasks">High-priority active tasks</h3><button class="pill outline" style="margin-left:auto;min-height:36px;font-size:12px" type="button" data-jump="tool=tasks" data-i18n="ov_view_all">View all →</button></div>
+            <div id="ovTasks"></div>
+          </section>
+          <section class="card" style="grid-column:1/-1">
+            <div class="toolbar" style="margin-bottom:8px"><h3 style="margin:0;font-size:16px" data-i18n="ov_recent_log">Recent Chapter 07 activity</h3><button class="pill outline" style="margin-left:auto;min-height:36px;font-size:12px" type="button" data-jump="doc=07_CORPORATE_TIMELINE_AND_ACTIVITY_LOG" data-i18n="ov_view_all">View all →</button></div>
+            <div id="ovLog"></div>
+          </section>
+        </div>
+      </section>
+
       <!-- Document view / edit -->
       <section id="docPane" class="hidden">
         <div class="toolbar">
@@ -292,6 +316,6 @@
     </main>
   </div>
 
-  <script type="module" src="/portal/assets/portal-brain.js?v=20261218i"></script>
+  <script type="module" src="/portal/assets/portal-brain.js?v=20261218j"></script>
 </body>
 </html>

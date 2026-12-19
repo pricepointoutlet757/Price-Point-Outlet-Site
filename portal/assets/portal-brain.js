@@ -4,7 +4,7 @@ import { lintDocument } from './brain-lint.js';
 import { DRIVE_INDEX_SLUG, buildDriveLinkIndex, autoLinkDriveHtml, linkifyEvidenceText } from './drive-links.js';
 
 const $ = (id) => document.getElementById(id);
-const PANES = ['docPane', 'tasksPane', 'decisionsPane', 'contactsPane', 'accountsPane', 'inboxPane', 'metricsPane', 'logPane', 'staffPane', 'auditPane', 'newPane'];
+const PANES = ['overviewPane', 'docPane', 'tasksPane', 'decisionsPane', 'contactsPane', 'accountsPane', 'inboxPane', 'metricsPane', 'logPane', 'staffPane', 'auditPane', 'newPane'];
 
 const state = {
   me: null,
@@ -93,8 +93,8 @@ async function route() {
   const slug = h.get('doc');
   state.dirty = false;
   if (tool) return openTool(tool);
-  const target = slug || (state.docs.find((d) => d.audience === 'brain') || state.docs[0] || {}).slug;
-  if (target) await openDoc(target);
+  if (slug) return openDoc(slug);
+  return openTool('overview');
 }
 
 /* ---------------- Documents ---------------- */
@@ -117,6 +117,7 @@ async function openDoc(slug, term = state.pendingTerm) {
     setEditing(false);
     $('docTitle').textContent = doc.title;
     $('docView').innerHTML = render(doc);
+    if (doc.kind !== 'json') injectToc($('docView'));
     $('histPane').classList.add('hidden');
     status(`${t('revision')} ${doc.revision} · ${fmtDate(doc.updated_at)} · ${t('by')} ${doc.updated_by}`);
     if (term) highlight(term);
@@ -166,6 +167,7 @@ async function save() {
     }
     state.dirty = false;
     $('docView').innerHTML = render(doc);
+    if (doc.kind !== 'json') injectToc($('docView'));
     setEditing(false);
     const warns = (res.warnings || []).map((w) => w.msg);
     status(`${t('saved')} · ${t('revision')} ${doc.revision}${warns.length ? ` · ⚠ ${warns.join(' · ')}` : ''}`, 'ok');
@@ -664,9 +666,121 @@ async function loadMetrics() {
   }));
 }
 
+/* ---------------- Wikipedia-style Chapter Table of Contents ---------------- */
+function injectToc(view) {
+  const headings = [...view.querySelectorAll('h2[id], h3[id]')];
+  if (headings.length < 2) return;
+  let h2n = 0;
+  let h3n = 0;
+  const items = headings.map((el) => {
+    const isSub = el.tagName === 'H3';
+    if (!isSub) { h2n++; h3n = 0; } else h3n++;
+    const num = isSub ? `${h2n}.${h3n}` : `${h2n}`;
+    return { el, isSub, num, label: el.textContent.trim() };
+  });
+  const toc = document.createElement('details');
+  toc.className = 'toc';
+  toc.open = headings.length <= 12;
+  toc.innerHTML = `<summary>📑 ${esc(t('toc_title'))} <span class="cnt">${items.length}</span></summary>` +
+    `<ol class="toc-list${items.length >= 6 ? ' multi' : ''}">${items.map((it, i) =>
+      `<li class="${it.isSub ? 'sub' : ''}"><button type="button" class="toc-btn" data-toc-i="${i}"><span class="toc-num">${esc(it.num)}</span>${esc(it.label)}</button></li>`
+    ).join('')}</ol>`;
+  toc.querySelectorAll('[data-toc-i]').forEach((b) => b.addEventListener('click', () => {
+    const target = items[Number(b.dataset.tocI)]?.el;
+    if (!target) return;
+    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    target.classList.add('heading-flash');
+    setTimeout(() => target.classList.remove('heading-flash'), 1600);
+  }));
+  const firstH1 = view.querySelector('h1');
+  if (firstH1 && firstH1.nextSibling) view.insertBefore(toc, firstH1.nextSibling);
+  else view.prepend(toc);
+
+  if (headings.length >= 4) {
+    const topBtn = document.createElement('p');
+    topBtn.style.marginTop = '24px';
+    topBtn.innerHTML = `<button type="button" class="pill outline" style="min-height:38px;font-size:13px">${esc(t('toc_top'))}</button>`;
+    topBtn.querySelector('button').addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+    view.appendChild(topBtn);
+  }
+}
+
+/* ---------------- Sidebar Live Badges & Executive Overview ---------------- */
+function setBadge(id, text, cls = '') {
+  const el = $(id);
+  if (!el) return;
+  if (!text) { el.classList.add('hidden'); return; }
+  el.textContent = text;
+  el.className = `nav-pill${cls ? ` ${cls}` : ''}`;
+}
+
+async function refreshBadges() {
+  try {
+    const [{ items = [] }, { report }] = await Promise.all([api('brain/inbox'), api('brain/lint')]);
+    const activeTasks = state.todos.filter((x) => x.status !== 'DONE').length;
+    const pendingInbox = items.filter((x) => x.status === 'PENDING').length;
+    setBadge('badgeTasks', activeTasks ? String(activeTasks) : '');
+    setBadge('badgeInbox', pendingInbox ? String(pendingInbox) : '', pendingInbox ? 'alert' : '');
+    const warnCount = (report?.errors?.length || 0) + (report?.warnings?.length || 0);
+    setBadge('badgeAudit', report?.errors?.length ? `${report.errors.length} !` : warnCount ? `${warnCount} ⚠` : '', report?.errors?.length ? 'alert' : warnCount ? 'warn' : '');
+    return { items, report };
+  } catch { return { items: [], report: null }; }
+}
+
+async function loadOverview() {
+  const [{ items = [], report }, { metrics = [] }, { runs = [] }] = await Promise.all([
+    refreshBadges(),
+    api('brain/metrics'),
+    api('brain/backups')
+  ]);
+  const activeTodos = state.todos.filter((x) => x.status !== 'DONE');
+  const highTodos = activeTodos.filter((x) => x.priority === 'HIGH');
+  const pendingInbox = items.filter((x) => x.status === 'PENDING');
+  const latestSales = [...metrics].reverse().find((m) => Number(m.net_store_sales) > 0);
+  const latestCash = [...metrics].reverse().find((m) => Number(m.cash_eoy) > 0);
+  const lastRun = runs[0];
+
+  $('ovMeta').textContent = lastRun ? `Last backup: ${fmtDate(lastRun.at)} (${lastRun.ok ? 'OK' : 'FAILED'})` : 'Cloudflare D1 live · $0/mo';
+  $('ovKpis').innerHTML = [
+    { hash: 'tool=tasks', label: t('tool_tasks'), val: `${activeTodos.length} active`, sub: `${highTodos.length} HIGH priority`, alert: false },
+    { hash: 'tool=inbox', label: t('tool_inbox'), val: `${pendingInbox.length} pending`, sub: pendingInbox.length ? 'Review new emails' : 'Queue clear', alert: pendingInbox.length > 0 },
+    { hash: 'tool=metrics', label: t('tool_metrics'), val: latestSales ? fmtUsd(latestSales.net_store_sales) : '—', sub: latestCash ? `Cash ${fmtUsd(latestCash.cash_eoy)} (${latestCash.month})` : (latestSales ? latestSales.month : ''), alert: false },
+    { hash: 'tool=audit', label: t('lint_heading'), val: report ? `${report.errors.length} err · ${report.warnings.length} warn` : '—', sub: `${state.docs.length} docs · ${state.accounts.length} accounts`, alert: Boolean(report && report.errors.length) }
+  ].map((k) => `<button type="button" class="kpi clickable${k.alert ? ' kpi-alert' : ''}" data-jump="${k.hash}"><div class="label">${esc(k.label)}</div><div class="val">${esc(k.val)}</div><div class="small muted">${esc(k.sub)}</div></button>`).join('');
+
+  const upcoming = ((report && report.radar) || []).filter((r) => r.state !== 'DONE').slice(0, 5);
+  const badge = (st) => ({ OVERDUE: '❌', WARN: '⚠️', OK: '🟢' }[st] || st);
+  $('ovDeadlines').innerHTML = upcoming.length
+    ? upcoming.map((r) => `<div class="ov-row"><span>${badge(r.state)}</span><strong>${esc(r.due)}</strong><span class="small muted">(${r.left}d)</span><span style="flex:1;min-width:160px">${esc(r.title)}</span></div>`).join('')
+    : '<p class="muted small">—</p>';
+
+  $('ovTasks').innerHTML = highTodos.length
+    ? highTodos.slice(0, 5).map((x) => `<div class="ov-row"><span class="item-id">${esc(x.id)}</span><span class="badge s-${esc(x.status)}">${esc(x.status)}</span><span style="flex:1;min-width:160px">${esc(x.title)}</span></div>`).join('')
+    : '<p class="muted small">No high-priority active tasks.</p>';
+
+  const logDoc = state.full.get('07_CORPORATE_TIMELINE_AND_ACTIVITY_LOG');
+  let logRows = [];
+  if (logDoc) {
+    const s = logDoc.content.indexOf('<!-- ACTIVITY_LOG_TABLE_START -->');
+    const e = logDoc.content.indexOf('<!-- ACTIVITY_LOG_TABLE_END -->');
+    if (s >= 0 && e > s) {
+      logRows = logDoc.content.slice(s, e).split('\n').filter((l) => /^\|\s*\*\*`\d{4}-\d{2}-\d{2}`/.test(l)).slice(-5).reverse()
+        .map((l) => l.split('|').slice(1, -1).map((c) => c.trim().replace(/\*\*|`/g, '')));
+    }
+  }
+  $('ovLog').innerHTML = logRows.length
+    ? logRows.map((c) => `<div class="ov-row"><strong>${esc(c[0])}</strong><span class="badge brain">${esc(c[1])}</span><span style="flex:1;min-width:200px">${esc(c[2])}</span></div>`).join('')
+    : '<p class="muted small">—</p>';
+
+  $('overviewPane').querySelectorAll('[data-jump]').forEach((b) => b.addEventListener('click', () => go(b.dataset.jump)));
+}
+
 async function openTool(tool) {
   setActiveNav(tool);
-  if (tool === 'tasks') {
+  if (tool === 'overview') {
+    showPane('overviewPane');
+    await loadOverview();
+  } else if (tool === 'tasks') {
     showPane('tasksPane');
     $('taskForm').classList.add('hidden');
     await loadTasks();
@@ -932,6 +1046,7 @@ async function init() {
     renderWho();
     await refreshMeta();
     await buildIndex();
+    refreshBadges();
     window.addEventListener('hashchange', route);
     await route();
   } catch {
