@@ -5,28 +5,34 @@
 
 export const INBOX_RULES = [
   { id: 'VA_SWAM', domains: ['sbsd.virginia.gov'], category: 'Virginia SWaM (#849502)' },
-  { id: 'FED_SAM_CAGE', domains: ['sam.gov', 'dla.mil', 'fsd.gov'], category: 'Federal B2G (SAM.gov / CAGE)' },
+  { id: 'FED_SAM_CAGE', domains: ['sam.gov', 'dla.mil', 'fsd.gov', 'gsa.gov'], category: 'Federal B2G (SAM.gov / CAGE)' },
   { id: 'FED_SBA_WOSB', domains: ['sba.gov'], category: 'Federal SBA WOSB' },
-  { id: 'VA_EVA', domains: ['dgs.virginia.gov'], category: 'Virginia eVA (SUP379054)' },
-  { id: 'GRANTS', domains: ['fund-nation.org', 'ekccf.org', 'ambergrantsforwomen.com', 'ifundwomen.com', 'galaxyofstars.org', 'helloalice.com', 'lisc.org'], category: 'Grants & Capital' },
+  { id: 'VA_EVA', domains: ['dgs.virginia.gov', 'eva.virginia.gov', 'cgieva.com'], category: 'Virginia eVA (SUP379054)' },
+  { id: 'GRANTS', domains: ['fund-nation.org', 'ekccf.org', 'ambergrantsforwomen.com', 'ifundwomen.com', 'galaxyofstars.org', 'hiddenstar.org', 'helloalice.com', 'lisc.org'], category: 'Grants & Capital' },
   { id: 'TAX_CPA', domains: ['t-kaccounting.com'], category: 'Tax & Accounting (CPA)' },
-  { id: 'WORKFORCE_JCC', domains: ['theworkforcecouncil.org', 'jamescitycountyva.gov'], category: 'Workforce & Economic Dev' }
+  { id: 'WORKFORCE_JCC', domains: ['theworkforcecouncil.org', 'jamescitycountyva.gov'], category: 'Workforce & Economic Dev' },
+  { id: 'GOOGLE_GSC', exactEmails: ['sc-noreply@google.com'], domains: [], category: 'Search Console & SEO' }
 ];
 
 /** Build a single Gmail search query covering all monitored sender domains over the last N days. */
 export function buildGmailQuery(days = 7) {
-  const froms = INBOX_RULES.flatMap((r) => r.domains.map((d) => `from:${d}`));
+  const froms = INBOX_RULES.flatMap((r) => [
+    ...(r.domains || []).map((d) => `from:${d}`),
+    ...(r.exactEmails || []).map((e) => `from:${e}`)
+  ]);
   return `(${froms.join(' OR ')}) newer_than:${days}d`;
 }
 
 /** Match a sender header string against INBOX_RULES. Returns rule or null. */
 export function matchInboxRule(fromHeader) {
   const raw = String(fromHeader || '').toLowerCase();
-  const m = raw.match(/@([a-z0-9.-]+)/);
-  if (!m) return null;
-  const host = m[1];
+  const addrMatch = raw.match(/([a-z0-9._%+-]+@[a-z0-9.-]+)/);
+  if (!addrMatch) return null;
+  const email = addrMatch[1];
+  const host = email.split('@')[1];
   for (const rule of INBOX_RULES) {
-    if (rule.domains.some((d) => host === d || host.endsWith(`.${d}`))) return rule;
+    if ((rule.exactEmails || []).includes(email)) return rule;
+    if ((rule.domains || []).some((d) => host === d || host.endsWith(`.${d}`))) return rule;
   }
   return null;
 }
