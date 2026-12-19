@@ -17,6 +17,7 @@ const state = {
   driveIndex: null,
   taskFilter: 'ACTIVE',
   conFilter: 'ALL',
+  accFilter: 'ALL',
   current: null,     // open doc
   editing: false,
   dirty: false,
@@ -476,21 +477,52 @@ async function loadAccounts() {
   renderAccounts();
 }
 
+const ACC_ORDER = [
+  ['Banking & Accounting', '🏦'],
+  ['Facilities & Utilities', '🏢'],
+  ['Insurance', '🛡️'],
+  ['State & Local Compliance', '🏛️'],
+  ['B2G & Federal Procurement', '🇺🇸'],
+  ['Cloud, Web & Devices', '☁️'],
+  ['Marketing & Social', '📣'],
+  ['Other', '📁']
+];
+
 function renderAccounts() {
-  $('accSummary').textContent = `${state.accounts.length} services`;
+  const presentCats = new Set(state.accounts.map((a) => a.category || 'Other'));
+  const orderedCats = [...ACC_ORDER.map(([c]) => c).filter((c) => presentCats.has(c)), ...[...presentCats].filter((c) => !ACC_ORDER.some(([k]) => k === c))];
+  const chips = ['ALL', ...orderedCats];
+  $('accFilters').innerHTML = chips.map((c) => {
+    const count = c === 'ALL' ? state.accounts.length : state.accounts.filter((a) => (a.category || 'Other') === c).length;
+    return `<button class="chip" type="button" data-acc-filter="${esc(c)}" aria-pressed="${String(state.accFilter === c)}">${esc(c === 'ALL' ? t('tasks_all') : c)} (${count})</button>`;
+  }).join('');
+  $('accFilters').querySelectorAll('[data-acc-filter]').forEach((b) => b.addEventListener('click', () => { state.accFilter = b.dataset.accFilter; renderAccounts(); }));
+
+  $('accSummary').textContent = `${state.accounts.length} services · ${orderedCats.length} categories`;
   const box = $('accList');
   if (!state.accounts.length) { box.innerHTML = `<p class="muted">${esc(t('acc_empty'))}</p>`; return; }
-  box.innerHTML = state.accounts.map((a) => `<article class="item-card">
+
+  const catsToShow = state.accFilter === 'ALL' ? orderedCats : [state.accFilter];
+  const card = (a) => `<article class="item-card">
     <div class="item-head">
       <span class="item-id">${esc(a.id)}</span>
-      <span class="badge brain">${esc(a.category)}</span>
-      ${a.mfa_holder ? `<span class="badge admin">2FA: ${esc(a.mfa_holder)}</span>` : ''}
+      <strong>${a.url ? `<a href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">${esc(a.service)} ↗</a>` : esc(a.service)}</strong>
+      ${a.mfa_holder ? `<span class="badge admin" style="margin-left:auto">2FA: ${esc(a.mfa_holder)}</span>` : ''}
     </div>
-    <strong>${a.url ? `<a href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">${esc(a.service)} ↗</a>` : esc(a.service)}</strong>
-    <div class="small">${a.login_identifier ? `<b>Login:</b> <code>${esc(a.login_identifier)}</code>` : ''}${a.recovery_method ? ` · <b>Recovery:</b> ${esc(a.recovery_method)}` : ''}</div>
+    <div class="acc-meta">
+      <div><span class="muted">Login / ID:</span> ${a.login_identifier ? `<code>${esc(a.login_identifier)}</code>` : '—'}</div>
+      <div><span class="muted">Recovery:</span> ${esc(a.recovery_method || '—')}</div>
+    </div>
     ${a.notes ? `<div class="small muted">${esc(a.notes)}</div>` : ''}
     <div class="item-actions"><button class="pill outline" type="button" data-edit-acc="${esc(a.id)}">${esc(t('tasks_edit'))}</button></div>
-  </article>`).join('');
+  </article>`;
+
+  box.innerHTML = catsToShow.map((cat) => {
+    const items = state.accounts.filter((a) => (a.category || 'Other') === cat);
+    if (!items.length) return '';
+    const icon = (ACC_ORDER.find(([k]) => k === cat) || [, '📁'])[1];
+    return `<div class="acc-group"><div class="acc-group-head"><span>${icon}</span><span>${esc(cat)}</span><span class="badge brain">${items.length}</span></div>${items.map(card).join('')}</div>`;
+  }).join('');
   box.querySelectorAll('[data-edit-acc]').forEach((b) => b.addEventListener('click', () => openAccForm(state.accounts.find((a) => a.id === b.dataset.editAcc))));
 }
 
@@ -499,7 +531,7 @@ function openAccForm(item = null) {
   f.reset();
   f.editId.value = item ? item.id : '';
   f.service.value = item ? item.service : '';
-  f.category.value = item ? item.category : 'Cloud/Web';
+  f.category.value = item ? item.category : 'Banking & Accounting';
   f.login_identifier.value = item ? item.login_identifier : '';
   f.mfa_holder.value = item ? item.mfa_holder : 'Amanda Fekete';
   f.recovery_method.value = item ? item.recovery_method : '';

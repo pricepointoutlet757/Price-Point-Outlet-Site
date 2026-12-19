@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Paytone+One&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/portal/assets/portal.css?v=20261218f" />
+  <link rel="stylesheet" href="/portal/assets/portal.css?v=20261218g" />
 </head>
 <body>
   <header class="topbar">
@@ -178,14 +178,16 @@
           <button class="pill mint" type="button" id="newAccBtn" data-i18n="acc_add">Add service</button>
           <span class="status" id="accSummary"></span>
         </div>
-        <p class="muted small" style="margin:0 0 12px" data-i18n="acc_help"></p>
+        <p class="muted small" style="margin:0 0 10px" data-i18n="acc_help"></p>
+        <div class="chips" id="accFilters"></div>
         <form class="card grid cols-2 hidden" id="accForm" style="margin-bottom:14px">
           <input type="hidden" name="editId" />
           <label class="field"><span data-i18n="acc_service">Service / Portal</span><input name="service" maxlength="160" required /></label>
           <label class="field"><span data-i18n="con_cat">Category</span>
             <select name="category">
-              <option>Cloud/Web</option><option>Email/Workspace</option><option>Banking/POS</option><option>Tax/State</option>
-              <option>B2G/Federal</option><option>Social/Marketing</option><option>Insurance/Lease</option><option>Other</option>
+              <option>Banking &amp; Accounting</option><option>Facilities &amp; Utilities</option><option>Insurance</option>
+              <option>State &amp; Local Compliance</option><option>B2G &amp; Federal Procurement</option>
+              <option>Cloud, Web &amp; Devices</option><option>Marketing &amp; Social</option><option>Other</option>
             </select></label>
           <label class="field"><span data-i18n="acc_login">Login identifier (never password)</span><input name="login_identifier" maxlength="180" /></label>
           <label class="field"><span data-i18n="acc_mfa">2FA / MFA holder</span><input name="mfa_holder" maxlength="120" value="Amanda Fekete" /></label>
@@ -290,6 +292,6 @@
     </main>
   </div>
 
-  <script type="module" src="/portal/assets/portal-brain.js?v=20261218g"></script>
+  <script type="module" src="/portal/assets/portal-brain.js?v=20261218h"></script>
 </body>
 </html>
