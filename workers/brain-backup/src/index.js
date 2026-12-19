@@ -60,7 +60,7 @@ async function getAccessToken(env, refreshToken = env.GDRIVE_REFRESH_TOKEN) {
 
 function driveClient(token) {
   const auth = { Authorization: `Bearer ${token}` };
-  const q = (s) => s.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+  const childrenCache = new Map();
 
   async function call(url, init = {}) {
     const res = await fetch(url, { ...init, headers: { ...auth, ...(init.headers || {}) } });
@@ -70,11 +70,17 @@ function driveClient(token) {
     return json;
   }
 
+  async function listChildren(parentId, force = false) {
+    if (!force && childrenCache.has(parentId)) return childrenCache.get(parentId);
+    const url = `${DRIVE}/files?q=${encodeURIComponent(`'${parentId}' in parents and trashed = false`)}&fields=files(id,name,mimeType)&orderBy=name&pageSize=200&supportsAllDrives=true&includeItemsFromAllDrives=true`;
+    const files = (await call(url)).files || [];
+    childrenCache.set(parentId, files);
+    return files;
+  }
+
   async function find(parentId, name, mimeType) {
-    const clauses = [`'${parentId}' in parents`, `name = '${q(name)}'`, 'trashed = false'];
-    if (mimeType) clauses.push(`mimeType = '${mimeType}'`);
-    const url = `${DRIVE}/files?q=${encodeURIComponent(clauses.join(' and '))}&fields=files(id,name,modifiedTime)&supportsAllDrives=true&includeItemsFromAllDrives=true`;
-    return (await call(url)).files || [];
+    const files = await listChildren(parentId);
+    return files.filter((f) => f.name === name && (!mimeType || f.mimeType === mimeType));
   }
 
   async function ensureFolder(parentId, name) {
@@ -85,6 +91,8 @@ function driveClient(token) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name, mimeType: FOLDER_MIME, parents: [parentId] })
     });
+    const list = childrenCache.get(parentId);
+    if (list) list.push({ id: made.id, name, mimeType: FOLDER_MIME });
     return made.id;
   }
 
@@ -97,17 +105,16 @@ function driveClient(token) {
     const url = existing
       ? `${UPLOAD}/files/${encodeURIComponent(existing.id)}?uploadType=multipart&fields=id&supportsAllDrives=true`
       : `${UPLOAD}/files?uploadType=multipart&fields=id&supportsAllDrives=true`;
-    await call(url, {
+    const saved = await call(url, {
       method: existing ? 'PATCH' : 'POST',
       headers: { 'Content-Type': `multipart/related; boundary=${boundary}` },
       body: payload
     });
+    if (!existing && saved?.id) {
+      const list = childrenCache.get(parentId);
+      if (list) list.push({ id: saved.id, name, mimeType: targetMime });
+    }
     return existing ? 'updated' : 'created';
-  }
-
-  async function listChildren(parentId) {
-    const url = `${DRIVE}/files?q=${encodeURIComponent(`'${parentId}' in parents and trashed = false`)}&fields=files(id,name)&orderBy=name&pageSize=200&supportsAllDrives=true&includeItemsFromAllDrives=true`;
-    return (await call(url)).files || [];
   }
 
   async function trash(id) {
@@ -704,14 +711,18 @@ export default {
           await record(env, true, `${gbpSummary} | ${dlSummary}`);
           return;
         }
+        if (event.cron === '30 6 * * *') {
+          const summary = await runPpoBooksSync(env);
+          await record(env, true, summary);
+          return;
+        }
         if (event.cron === '0 13 * * MON') {
           const summary = await sendWeeklyReview(env);
           await record(env, true, summary);
           return;
         }
-        const booksSummary = await runPpoBooksSync(env).catch((e) => `PPO_BOOKS WARN: ${redact(e.message)}`);
         const { summary, lint } = await runBackup(env);
-        await record(env, true, `${booksSummary} | ${summary}`, lint);
+        await record(env, true, summary, lint);
       } catch (err) {
         await record(env, false, `FAILED (${event.cron || 'manual'}): ${err.message}`);
         throw err;
