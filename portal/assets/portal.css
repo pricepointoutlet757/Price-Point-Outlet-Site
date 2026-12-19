@@ -138,6 +138,42 @@ table.list th { font-size: 12px; text-transform: uppercase; letter-spacing: .06e
 .md .md-alert-important { border-left-color: var(--yellow); background: #fffbea; }
 .md hr { border: 0; border-top: 2px dashed var(--line); margin: 20px 0; }
 
+/* Color-coded semantic link badges (WCAG AA contrast on white) */
+.md a, .item-card a {
+  text-decoration: underline; text-underline-offset: 3px; font-weight: 700; border-radius: 6px; transition: background .15s, color .15s;
+}
+/* Internal Brain chapter/tool links -> Brand Magenta (high-contrast AA) */
+.md a[href^="#"], .item-card a[href^="#"] {
+  color: #b80f78; text-decoration-color: var(--magenta); text-decoration-thickness: 2px;
+}
+.md a[href^="#"]:hover, .item-card a[href^="#"]:hover { background: #fff1f8; }
+/* Google Drive PDFs / source files -> Brand Mint pill */
+.md a[href*="drive.google.com/file/"], .item-card a[href*="drive.google.com/file/"] {
+  display: inline-block; padding: 1px 7px; background: #ecfdf5; color: #065f46;
+  border: 1px solid #00d09c; text-decoration: none;
+}
+.md a[href*="drive.google.com/file/"]:hover, .item-card a[href*="drive.google.com/file/"]:hover {
+  background: var(--mint); color: var(--navy);
+}
+/* Google Docs / Sheets / Drive folders -> Navy-blue pill */
+.md a[href*="docs.google.com/"], .item-card a[href*="docs.google.com/"],
+.md a[href*="drive.google.com/drive/"], .item-card a[href*="drive.google.com/drive/"] {
+  display: inline-block; padding: 1px 7px; background: #eff6ff; color: #1e3a8a;
+  border: 1px solid #93c5fd; text-decoration: none;
+}
+.md a[href*="docs.google.com/"]:hover, .item-card a[href*="docs.google.com/"]:hover,
+.md a[href*="drive.google.com/drive/"]:hover, .item-card a[href*="drive.google.com/drive/"]:hover {
+  background: var(--navy); color: var(--yellow); border-color: var(--navy);
+}
+/* Mailto / external web portals -> Deep Navy dotted underline */
+.md a[href^="mailto:"], .item-card a[href^="mailto:"],
+.md a[href^="https://"]:not([href*="google.com/"]), .item-card a[href^="https://"]:not([href*="google.com/"]) {
+  color: var(--navy); text-decoration-style: dotted; text-decoration-color: #64748b;
+}
+.md a[href^="https://"]:not([href*="google.com/"]):hover, .item-card a[href^="https://"]:not([href*="google.com/"]):hover {
+  color: #b80f78;
+}
+
 /* Search */
 .search { width: 100%; min-height: 44px; padding: 8px 12px; border-radius: 12px; border: 2px solid var(--mint); background: #fff; }
 .res { display: block; width: 100%; text-align: left; border: 1px solid var(--line); background: #fff; border-radius: 12px; padding: 8px 10px; margin: 6px 0; cursor: pointer; font-size: 12.5px; line-height: 1.4; min-height: 44px; }
