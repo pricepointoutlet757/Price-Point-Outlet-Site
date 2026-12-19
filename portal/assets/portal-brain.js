@@ -18,6 +18,7 @@ const state = {
   taskFilter: 'ACTIVE',
   conFilter: 'ALL',
   accFilter: 'ALL',
+  focusItemId: '',
   current: null,     // open doc
   editing: false,
   dirty: false,
@@ -266,15 +267,35 @@ function search(term) {
       hits.map((h) => `<button class="res" type="button" data-kind="${h.kind}" data-target="${esc(h.slug || h.id)}"><b>${esc(h.title)} (${h.n})</b>…${esc(h.snip).replace(re, (m) => `<mark>${m}</mark>`)}…</button>`).join('')
     : `<div class="small muted" style="margin:4px 6px">${esc(t('search_none'))}</div>`;
   out.querySelectorAll('.res').forEach((b) => b.addEventListener('click', () => {
-    if (b.dataset.kind === 'todo') { state.taskFilter = 'ALL'; return go('tool=tasks'); }
-    if (b.dataset.kind === 'decision') return go('tool=decisions');
-    if (b.dataset.kind === 'contact') { state.conFilter = 'ALL'; return go('tool=contacts'); }
-    if (b.dataset.kind === 'account') return go('tool=accounts');
+    const k = b.dataset.kind;
+    if (k === 'todo' || k === 'decision' || k === 'contact' || k === 'account') {
+      const toolMap = { todo: 'tasks', decision: 'decisions', contact: 'contacts', account: 'accounts' };
+      const toolName = toolMap[k];
+      if (k === 'todo') state.taskFilter = 'ALL';
+      if (k === 'contact') state.conFilter = 'ALL';
+      if (k === 'account') state.accFilter = 'ALL';
+      state.focusItemId = b.dataset.target;
+      const targetHash = `tool=${toolName}`;
+      if (location.hash.slice(1) === targetHash) openTool(toolName);
+      else go(targetHash);
+      return;
+    }
     state.pendingTerm = term;
     const target = `doc=${encodeURIComponent(b.dataset.target)}`;
     if (location.hash.slice(1) === target) openDoc(b.dataset.target, term);
     else go(target);
   }));
+}
+
+function focusCard() {
+  if (!state.focusItemId) return;
+  const id = state.focusItemId;
+  state.focusItemId = '';
+  const el = document.querySelector(`.item-card[data-item-id="${CSS.escape(id)}"]`);
+  if (!el) return;
+  el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  el.classList.add('item-focus');
+  setTimeout(() => el.classList.remove('item-focus'), 2600);
 }
 
 function highlight(term) {
@@ -312,7 +333,7 @@ function renderTasks() {
   });
   const box = $('tasksList');
   if (!list.length) { box.innerHTML = `<p class="muted">${esc(t('tasks_empty'))}</p>`; return; }
-  box.innerHTML = list.map((x) => `<article class="item-card">
+  box.innerHTML = list.map((x) => `<article class="item-card" data-item-id="${esc(x.id)}">
     <div class="item-head">
       <span class="item-id">${esc(x.id)}</span>
       <span class="badge p-${esc(x.priority)}">${esc(x.priority)}</span>
@@ -348,6 +369,7 @@ function renderTasks() {
     await api(`brain/todos/${encodeURIComponent(b.dataset.reopenTask)}`, { method: 'PUT', body: { status: 'OPEN' } });
     await loadTasks();
   }));
+  focusCard();
 }
 
 function openTaskForm(item = null, prefillDecision = '') {
@@ -379,7 +401,7 @@ function renderDecisions() {
   if (!state.decisions.length) { box.innerHTML = `<p class="muted">${esc(t('dec_empty'))}</p>`; return; }
   box.innerHTML = state.decisions.map((d) => {
     const linked = state.todos.filter((x) => x.decision_id === d.id);
-    return `<article class="item-card">
+    return `<article class="item-card" data-item-id="${esc(d.id)}">
       <div class="item-head">
         <span class="item-id">${esc(d.id)}</span>
         <span class="badge s-${esc(d.status)}">${esc(d.status)}</span>
@@ -404,6 +426,7 @@ function renderDecisions() {
     await openTool('tasks');
     openTaskForm(null, decId);
   }));
+  focusCard();
 }
 
 function openDecForm(item = null) {
@@ -439,7 +462,7 @@ function renderContacts() {
   const list = state.contacts.filter((c) => state.conFilter === 'ALL' || c.category === state.conFilter);
   const box = $('conList');
   if (!list.length) { box.innerHTML = `<p class="muted">${esc(t('con_empty'))}</p>`; return; }
-  box.innerHTML = list.map((c) => `<article class="item-card">
+  box.innerHTML = list.map((c) => `<article class="item-card" data-item-id="${esc(c.id)}">
     <div class="item-head">
       <span class="item-id">${esc(c.id)}</span>
       <span class="badge brain">${esc(c.category)}</span>
@@ -452,6 +475,7 @@ function renderContacts() {
     <div class="item-actions"><button class="pill outline" type="button" data-edit-con="${esc(c.id)}">${esc(t('tasks_edit'))}</button></div>
   </article>`).join('');
   box.querySelectorAll('[data-edit-con]').forEach((b) => b.addEventListener('click', () => openConForm(state.contacts.find((c) => c.id === b.dataset.editCon))));
+  focusCard();
 }
 
 function openConForm(item = null) {
@@ -503,7 +527,7 @@ function renderAccounts() {
   if (!state.accounts.length) { box.innerHTML = `<p class="muted">${esc(t('acc_empty'))}</p>`; return; }
 
   const catsToShow = state.accFilter === 'ALL' ? orderedCats : [state.accFilter];
-  const card = (a) => `<article class="item-card">
+  const card = (a) => `<article class="item-card" data-item-id="${esc(a.id)}">
     <div class="item-head">
       <span class="item-id">${esc(a.id)}</span>
       <strong>${a.url ? `<a href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">${esc(a.service)} ↗</a>` : esc(a.service)}</strong>
@@ -524,6 +548,7 @@ function renderAccounts() {
     return `<div class="acc-group"><div class="acc-group-head"><span>${icon}</span><span>${esc(cat)}</span><span class="badge brain">${items.length}</span></div>${items.map(card).join('')}</div>`;
   }).join('');
   box.querySelectorAll('[data-edit-acc]').forEach((b) => b.addEventListener('click', () => openAccForm(state.accounts.find((a) => a.id === b.dataset.editAcc))));
+  focusCard();
 }
 
 function openAccForm(item = null) {

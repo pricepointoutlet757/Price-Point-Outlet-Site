@@ -61,7 +61,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
 .chip { min-height: 38px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: #fff; font-size: 13px; font-weight: 700; cursor: pointer; }
 .chip[aria-pressed="true"] { background: var(--navy); color: #fff; border-color: var(--navy); }
-.item-card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; display: grid; gap: 8px; min-width: 0; overflow-wrap: anywhere; }
+.item-card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; display: grid; gap: 8px; min-width: 0; overflow-wrap: anywhere; transition: box-shadow .25s, border-color .25s; }
+.item-card.item-focus { border-color: var(--magenta); box-shadow: 0 0 0 4px rgba(255, 31, 169, .25); }
 .item-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .item-id { font-family: ui-monospace, Menlo, monospace; font-size: 12px; font-weight: 800; color: var(--muted); }
 .item-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
