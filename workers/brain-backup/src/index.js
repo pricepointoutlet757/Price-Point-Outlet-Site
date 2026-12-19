@@ -15,6 +15,7 @@ import { renderMarkdown, escapeHtml } from '../../../portal/assets/markdown.js';
 import { lintCorpus, scanSecrets } from '../../../portal/assets/brain-lint.js';
 import { buildGmailQuery, matchInboxRule, parseEmailDate } from '../../../portal/assets/inbox-rules.js';
 import { DRIVE_INDEX_SLUG, buildDriveLinkIndex, autoLinkDriveHtml } from '../../../portal/assets/drive-links.js';
+import { buildGbpCalendarDays } from '../../../portal/assets/gbp-hours.js';
 
 const WIKI_FOLDER = '00_CORPORATE_WIKI';
 const STAFF_FOLDER = '_Staff_Resources';
@@ -154,6 +155,108 @@ export function renderMetricsMarkdown(metrics) {
     `| \`${m.month}\` | ${usd(m.net_store_sales)} | ${usd(m.other_revenue)} | ${m.truckloads} | ${m.cash_eoy ? usd(m.cash_eoy) : '—'} | ${m.heloc_balance ? usd(m.heloc_balance) : '—'} | ${m.notes || '—'} |`
   ).join('\n');
   return `# 12 — Monthly Financial & Operations Dashboard\n\nAuto-exported from Cloudflare D1 (\`ppo-corporate-brain\`). Edit live at \`https://pricepointoutlet.us/portal/brain/#tool=metrics\`.\n\n| Month | Net Store Sales | Other Rev | Truckloads | Ending Cash | HELOC Balance | Notes |\n| :--- | ---: | ---: | ---: | ---: | ---: | :--- |\n${rows || '| — | — | — | — | — | — | No monthly metrics yet |'}\n`;
+}
+
+export async function runGbpCalendarSync(env) {
+  const gbpRefresh = String(env.GBP_REFRESH_TOKEN || '').trim();
+  const gbpLoc = String(env.GBP_LOCATION_NAME || '').trim();
+  const calRefresh = String(env.GCAL_REFRESH_TOKEN || '').trim();
+  if (!gbpRefresh || !gbpLoc || !calRefresh || !env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET) {
+    return 'GBP->CAL SKIPPED: GBP or Calendar secrets not configured';
+  }
+
+  let cals = [];
+  try { cals = JSON.parse(env.GCAL_CALENDAR_IDS || '[]'); } catch { /* ignore */ }
+  const targetCal = cals.find((c) => /ppo\s*store/i.test(c.name || '')) || cals[0] || { id: 'primary', name: 'Primary' };
+
+  const [gbpToken, calToken] = await Promise.all([
+    getAccessToken(env, gbpRefresh),
+    getAccessToken(env, calRefresh)
+  ]);
+
+  const locPath = gbpLoc.startsWith('locations/') ? gbpLoc : `locations/${gbpLoc}`;
+  const gbpRes = await fetch(`https://mybusinessbusinessinformation.googleapis.com/v1/${locPath}?readMask=regularHours,specialHours`, {
+    headers: { Authorization: `Bearer ${gbpToken}` }
+  });
+  const gbpJson = await gbpRes.json().catch(() => ({}));
+  if (!gbpRes.ok) throw new Error(`GBP read failed (HTTP ${gbpRes.status}): ${redact(gbpJson.error?.message)}`);
+
+  const todayIso = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  const desired = buildGbpCalendarDays({
+    regularPeriods: gbpJson.regularHours?.periods || [],
+    specialPeriods: gbpJson.specialHours?.specialHourPeriods || [],
+    startIso: todayIso,
+    days: 60
+  });
+
+  const endDate = new Date(`${todayIso}T00:00:00Z`);
+  endDate.setUTCDate(endDate.getUTCDate() + 61);
+  const calBase = `https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(targetCal.id)}/events`;
+  const listUrl = new URL(calBase);
+  listUrl.searchParams.set('timeMin', `${todayIso}T00:00:00Z`);
+  listUrl.searchParams.set('timeMax', endDate.toISOString());
+  listUrl.searchParams.set('singleEvents', 'true');
+  listUrl.searchParams.set('maxResults', '250');
+
+  const calAuth = { Authorization: `Bearer ${calToken}` };
+  const existingRes = await fetch(listUrl.toString(), { headers: calAuth });
+  const existingJson = await existingRes.json().catch(() => ({}));
+  if (!existingRes.ok) throw new Error(`Calendar list failed (HTTP ${existingRes.status}): ${redact(existingJson.error?.message)}`);
+
+  const managedByDate = new Map();
+  const legacyStoreOpen = [];
+  for (const ev of (existingJson.items || [])) {
+    if (ev.status === 'cancelled') continue;
+    const d = ev.start?.date || '';
+    if (!d) continue;
+    if (ev.extendedProperties?.private?.ppoGbpHours === '1') {
+      managedByDate.set(d, ev);
+    } else if (/^store open$/i.test(String(ev.summary || '').trim())) {
+      legacyStoreOpen.push(ev);
+    }
+  }
+
+  let created = 0;
+  let updated = 0;
+  let deleted = 0;
+
+  // Upsert desired open / special-closed days
+  for (const [iso, spec] of desired.entries()) {
+    const cur = managedByDate.get(iso);
+    const body = {
+      summary: spec.title,
+      description: spec.description,
+      start: { date: spec.date },
+      end: { date: spec.endDate },
+      transparency: 'transparent',
+      extendedProperties: { private: { ppoGbpHours: '1', source: 'gbp' } }
+    };
+    if (cur) {
+      managedByDate.delete(iso);
+      if (cur.summary === spec.title && cur.start?.date === spec.date && cur.end?.date === spec.endDate) continue;
+      const r = await fetch(`${calBase}/${encodeURIComponent(cur.id)}`, {
+        method: 'PATCH',
+        headers: { ...calAuth, 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      if (r.ok) updated++;
+    } else {
+      const r = await fetch(calBase, {
+        method: 'POST',
+        headers: { ...calAuth, 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      if (r.ok) created++;
+    }
+  }
+
+  // Delete stale managed events (days no longer open/special) + legacy duplicate "Store open" events
+  for (const stale of [...managedByDate.values(), ...legacyStoreOpen]) {
+    const r = await fetch(`${calBase}/${encodeURIComponent(stale.id)}`, { method: 'DELETE', headers: calAuth });
+    if (r.ok || r.status === 410) deleted++;
+  }
+
+  return `GBP->CAL (${targetCal.name}): ${desired.size} days synced (${created} created, ${updated} updated, ${deleted} cleaned)`;
 }
 
 export async function runInboxIntake(env) {
@@ -375,6 +478,11 @@ export default {
         if (event.cron === '0 * * * *') {
           const summary = await runInboxIntake(env);
           if (!summary.includes('0 new queued')) await record(env, true, summary);
+          return;
+        }
+        if (event.cron === '0 11 * * *') {
+          const summary = await runGbpCalendarSync(env);
+          await record(env, true, summary);
           return;
         }
         if (event.cron === '0 13 * * MON') {

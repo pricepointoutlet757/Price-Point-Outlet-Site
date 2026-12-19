@@ -6,6 +6,7 @@ import { renderMarkdown } from '../../portal/assets/markdown.js';
 import { parseEmailList, isBrainPath } from '../../portal-backend/auth.js';
 import { buildContextBrief } from '../../portal-backend/context-brief.js';
 import { buildDriveLinkIndex, autoLinkDriveHtml, linkifyEvidenceText } from '../../portal/assets/drive-links.js';
+import { buildGbpCalendarDays } from '../../portal/assets/gbp-hours.js';
 import { renderTodosMarkdown, renderDecisionsMarkdown, renderContactsMarkdown, renderAccountsMarkdown, renderMetricsMarkdown, buildWeeklyReviewHtml } from '../../workers/brain-backup/src/index.js';
 import { buildGmailQuery, matchInboxRule, parseEmailDate } from '../../portal/assets/inbox-rules.js';
 
@@ -155,4 +156,23 @@ test('drive auto-linker: extracts Ch 06 URLs, links filenames/IDs, never nests a
   assert.ok(linked.includes('https://drive.google.com/file/d/169Bl0bQ1iI-gVRhfGJZYQ7CkKDen3cQL/view'));
   const ev = linkifyEvidenceText('S-CORP #02 (169Bl0bQ1iI-gVRhfGJZYQ7CkKDen3cQL)', idx);
   assert.ok(ev.includes('https://drive.google.com/file/d/169Bl0bQ1iI-gVRhfGJZYQ7CkKDen3cQL/view'));
+});
+
+test('gbp-hours: builds open days and overrides with GBP special hours', () => {
+  const days = buildGbpCalendarDays({
+    regularPeriods: [
+      { openDay: 'THURSDAY', openTime: { hours: 10 }, closeTime: { hours: 18 } },
+      { openDay: 'FRIDAY', openTime: { hours: 10 }, closeTime: { hours: 18 } },
+      { openDay: 'SUNDAY', openTime: { hours: 10 }, closeTime: { hours: 17 } }
+    ],
+    specialPeriods: [
+      { startDate: { year: 2026, month: 12, day: 25 }, closed: true }
+    ],
+    startIso: '2026-12-24',
+    days: 4
+  });
+  assert.equal(days.get('2026-12-24').title, 'Store Open: 10a–6p');
+  assert.equal(days.get('2026-12-25').title, 'Store Closed (GBP Special Hours)');
+  assert.equal(days.has('2026-12-26'), false); // Saturday omitted in fixture
+  assert.equal(days.get('2026-12-27').title, 'Store Open: 10a–5p');
 });

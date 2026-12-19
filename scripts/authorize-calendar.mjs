@@ -14,11 +14,13 @@ import http from 'node:http';
 import path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { runGbpCalendarSync } from '../workers/brain-backup/src/index.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DEV_VARS = path.join(ROOT, '.dev.vars');
 const WRANGLER = (process.env.WRANGLER_CMD || 'npx -y wrangler@4.45.0').split(/\s+/);
 const PROJECT = 'price-point-outlet-site';
+const WORKER_CONFIG = 'workers/brain-backup/wrangler.toml';
 const PORT = 53689;
 const REDIRECT_URI = `http://127.0.0.1:${PORT}/callback`;
 
@@ -40,12 +42,15 @@ function upsertDevVar(key, val) {
   fs.writeFileSync(DEV_VARS, content, { mode: 0o600 });
 }
 
-function putSecret(name, value) {
-  const res = spawnSync(WRANGLER[0], [...WRANGLER.slice(1), 'pages', 'secret', 'put', name, '--project-name', PROJECT], {
+function putSecret(name, value, target = 'pages') {
+  const base = target === 'pages'
+    ? ['pages', 'secret', 'put', name, '--project-name', PROJECT]
+    : ['secret', 'put', name, '--config', WORKER_CONFIG];
+  const res = spawnSync(WRANGLER[0], [...WRANGLER.slice(1), ...base], {
     cwd: ROOT, input: `${value}\n`, encoding: 'utf8'
   });
-  if (res.status !== 0) throw new Error(`Failed storing ${name} in Cloudflare Pages.`);
-  console.log(`  ✔ ${name} stored (Pages: ${PROJECT})`);
+  if (res.status !== 0) throw new Error(`Failed storing ${name} (${target}).`);
+  console.log(`  ✔ ${name} stored (${target === 'pages' ? `Pages: ${PROJECT}` : 'Worker: ppo-brain-backup'})`);
 }
 
 async function main() {
@@ -58,7 +63,7 @@ async function main() {
   authUrl.searchParams.set('client_id', clientId);
   authUrl.searchParams.set('redirect_uri', REDIRECT_URI);
   authUrl.searchParams.set('response_type', 'code');
-  authUrl.searchParams.set('scope', 'https://www.googleapis.com/auth/calendar.readonly');
+  authUrl.searchParams.set('scope', 'https://www.googleapis.com/auth/calendar.readonly https://www.googleapis.com/auth/calendar.events');
   authUrl.searchParams.set('access_type', 'offline');
   authUrl.searchParams.set('prompt', 'consent');
 
@@ -105,9 +110,24 @@ async function main() {
   upsertDevVar('GCAL_CALENDAR_IDS', JSON.stringify(cals));
   console.log('  ✔ Saved GCAL_REFRESH_TOKEN & GCAL_CALENDAR_IDS to local .dev.vars (chmod 600)');
 
-  putSecret('GCAL_REFRESH_TOKEN', tok.refresh_token);
-  putSecret('GCAL_CALENDAR_IDS', JSON.stringify(cals));
-  console.log('\nDone! Reply "Done" in Antigravity so the Pages deploy activates the new Calendar secrets.');
+  putSecret('GCAL_REFRESH_TOKEN', tok.refresh_token, 'pages');
+  putSecret('GCAL_CALENDAR_IDS', JSON.stringify(cals), 'pages');
+  putSecret('GCAL_REFRESH_TOKEN', tok.refresh_token, 'worker');
+  putSecret('GCAL_CALENDAR_IDS', JSON.stringify(cals), 'worker');
+  if (vars.GBP_REFRESH_TOKEN) putSecret('GBP_REFRESH_TOKEN', vars.GBP_REFRESH_TOKEN, 'worker');
+  if (vars.GBP_LOCATION_NAME) putSecret('GBP_LOCATION_NAME', vars.GBP_LOCATION_NAME, 'worker');
+
+  console.log('\nRunning first live Google Business Profile -> PPO Store Calendar sync (next 60 days)...');
+  const summary = await runGbpCalendarSync({
+    GOOGLE_CLIENT_ID: clientId,
+    GOOGLE_CLIENT_SECRET: clientSecret,
+    GBP_REFRESH_TOKEN: vars.GBP_REFRESH_TOKEN,
+    GBP_LOCATION_NAME: vars.GBP_LOCATION_NAME,
+    GCAL_REFRESH_TOKEN: tok.refresh_token,
+    GCAL_CALENDAR_IDS: JSON.stringify(cals)
+  });
+  console.log(`  ✔ ${summary}`);
+  console.log('\nDone! Reply "Done" in Antigravity so the Worker deploys the daily 6:00 AM ET cron.');
 }
 
 main().catch((e) => { console.error(`✖ ${e.message}`); process.exit(1); });
