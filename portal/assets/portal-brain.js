@@ -274,6 +274,7 @@ function search(term) {
       hits.map((h) => `<button class="res" type="button" data-kind="${h.kind}" data-target="${esc(h.slug || h.id)}"><b>${esc(h.title)} (${h.n})</b>…${esc(h.snip).replace(re, (m) => `<mark>${m}</mark>`)}…</button>`).join('')
     : `<div class="small muted" style="margin:4px 6px">${esc(t('search_none'))}</div>`;
   out.querySelectorAll('.res').forEach((b) => b.addEventListener('click', () => {
+    closeCmdPalette();
     const k = b.dataset.kind;
     if (k === 'todo' || k === 'decision' || k === 'contact' || k === 'account') {
       const toolMap = { todo: 'tasks', decision: 'decisions', contact: 'contacts', account: 'accounts' };
@@ -300,6 +301,7 @@ function focusCard() {
   state.focusItemId = '';
   const el = document.querySelector(`.item-card[data-item-id="${CSS.escape(id)}"]`);
   if (!el) return;
+  if (el.tagName === 'DETAILS') el.open = true;
   el.scrollIntoView({ behavior: 'smooth', block: 'center' });
   el.classList.add('item-focus');
   setTimeout(() => el.classList.remove('item-focus'), 2600);
@@ -340,26 +342,37 @@ function renderTasks() {
   });
   const box = $('tasksList');
   if (!list.length) { box.innerHTML = `<p class="muted">${esc(t('tasks_empty'))}</p>`; return; }
-  box.innerHTML = list.map((x) => `<article class="item-card" data-item-id="${esc(x.id)}">
-    <div class="item-head">
+  const chev = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>';
+  box.innerHTML = list.map((x) => {
+    const shortTitle = String(x.title || '').split(':')[0].trim() || x.title;
+    return `<details class="item-card row-card" data-item-id="${esc(x.id)}">
+    <summary>
+      ${chev}
+      <span class="status-dot p-${esc(x.priority)}" title="${esc(x.priority)} priority"></span>
       <span class="item-id">${esc(x.id)}</span>
-      <span class="badge p-${esc(x.priority)}">${esc(x.priority)}</span>
+      <span class="row-title" title="${esc(x.title)}">${esc(shortTitle)}</span>
       <span class="badge s-${esc(x.status)}">${esc(x.status)}</span>
-      ${x.due_date ? `<span class="small muted">📅 ${esc(x.due_date)}</span>` : ''}
-      ${x.decision_id ? `<span class="badge brain">🧭 ${esc(x.decision_id)}</span>` : ''}
-      <span class="small muted" style="margin-left:auto">${esc(x.owner)}</span>
+      ${x.due_date ? `<span class="due-pill">${esc(x.due_date)}</span>` : ''}
+    </summary>
+    <div class="row-body">
+      <div class="item-head">
+        <span class="badge p-${esc(x.priority)}">${esc(x.priority)}</span>
+        ${x.domain ? `<span class="badge brain">${esc(x.domain)}</span>` : ''}
+        ${x.decision_id ? `<span class="badge brain">${esc(x.decision_id)}</span>` : ''}
+        <span class="small muted" style="margin-left:auto">${esc(x.owner)}</span>
+      </div>
+      <div style="font-size:14px;font-weight:700;line-height:1.45">${esc(x.title)}</div>
+      ${x.notes ? `<div class="small" style="color:var(--ink-soft);line-height:1.5">${esc(x.notes)}</div>` : ''}
+      ${x.evidence ? `<div class="small muted">Ref: ${linkifyEvidenceText(x.evidence, state.driveIndex)}</div>` : ''}
+      <div class="item-actions">
+        <button class="pill outline" type="button" data-edit-task="${esc(x.id)}">${esc(t('tasks_edit'))}</button>
+        ${x.status !== 'DONE'
+          ? `<button class="pill mint" type="button" data-done-task="${esc(x.id)}">${esc(t('tasks_done_log'))}</button>`
+          : `<button class="pill outline" type="button" data-reopen-task="${esc(x.id)}">${esc(t('tasks_reopen'))}</button>`}
+      </div>
     </div>
-    <strong>${esc(x.title)}</strong>
-    ${x.domain ? `<div class="small muted">${esc(x.domain)}</div>` : ''}
-    ${x.notes ? `<div class="small">${esc(x.notes)}</div>` : ''}
-    ${x.evidence ? `<div class="small muted">📎 ${linkifyEvidenceText(x.evidence, state.driveIndex)}</div>` : ''}
-    <div class="item-actions">
-      <button class="pill outline" type="button" data-edit-task="${esc(x.id)}">${esc(t('tasks_edit'))}</button>
-      ${x.status !== 'DONE'
-        ? `<button class="pill mint" type="button" data-done-task="${esc(x.id)}">${esc(t('tasks_done_log'))}</button>`
-        : `<button class="pill outline" type="button" data-reopen-task="${esc(x.id)}">${esc(t('tasks_reopen'))}</button>`}
-    </div>
-  </article>`).join('');
+  </details>`;
+  }).join('');
   box.querySelectorAll('[data-edit-task]').forEach((b) => b.addEventListener('click', () => openTaskForm(state.todos.find((x) => x.id === b.dataset.editTask))));
   box.querySelectorAll('[data-done-task]').forEach((b) => b.addEventListener('click', async () => {
     const id = b.dataset.doneTask;
@@ -406,25 +419,34 @@ function renderDecisions() {
   $('decSummary').textContent = `${state.decisions.length} recorded`;
   const box = $('decList');
   if (!state.decisions.length) { box.innerHTML = `<p class="muted">${esc(t('dec_empty'))}</p>`; return; }
+  const chev = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>';
   box.innerHTML = state.decisions.map((d) => {
     const linked = state.todos.filter((x) => x.decision_id === d.id);
-    return `<article class="item-card" data-item-id="${esc(d.id)}">
-      <div class="item-head">
+    return `<details class="item-card row-card" data-item-id="${esc(d.id)}">
+      <summary>
+        ${chev}
+        <span class="status-dot s-${esc(d.status)}"></span>
         <span class="item-id">${esc(d.id)}</span>
+        <span class="row-title" title="${esc(d.title)}">${esc(d.title)}</span>
         <span class="badge s-${esc(d.status)}">${esc(d.status)}</span>
-        <span class="small muted">${esc(d.date)} · ${esc(d.decided_by)}</span>
-        ${d.review_date ? `<span class="small muted" style="margin-left:auto">🔁 ${esc(t('dec_review'))}: ${esc(d.review_date)}</span>` : ''}
+        <span class="due-pill">${esc(d.date)}</span>
+      </summary>
+      <div class="row-body">
+        <div class="item-head">
+          <span class="small muted">${esc(d.decided_by)}</span>
+          ${d.review_date ? `<span class="due-pill" style="margin-left:auto">${esc(t('dec_review'))}: ${esc(d.review_date)}</span>` : ''}
+        </div>
+        <div style="font-size:14px;font-weight:700;line-height:1.45">${esc(d.title)}</div>
+        ${d.options_considered ? `<div class="small"><b>${esc(t('dec_options'))}:</b> ${esc(d.options_considered)}</div>` : ''}
+        ${d.rationale ? `<div class="small"><b>${esc(t('dec_rationale'))}:</b> ${esc(d.rationale)}</div>` : ''}
+        ${d.evidence ? `<div class="small muted">Ref: ${linkifyEvidenceText(d.evidence, state.driveIndex)}</div>` : ''}
+        ${linked.length ? `<div class="small muted">Tasks: ${linked.map((x) => `${x.id} (${x.status})`).join(' · ')}</div>` : ''}
+        <div class="item-actions">
+          <button class="pill outline" type="button" data-edit-dec="${esc(d.id)}">${esc(t('tasks_edit'))}</button>
+          <button class="pill mint" type="button" data-link-task="${esc(d.id)}">${esc(t('dec_make_task'))}</button>
+        </div>
       </div>
-      <strong>${esc(d.title)}</strong>
-      ${d.options_considered ? `<div class="small"><b>${esc(t('dec_options'))}:</b> ${esc(d.options_considered)}</div>` : ''}
-      ${d.rationale ? `<div class="small"><b>${esc(t('dec_rationale'))}:</b> ${esc(d.rationale)}</div>` : ''}
-      ${d.evidence ? `<div class="small muted">📎 ${linkifyEvidenceText(d.evidence, state.driveIndex)}</div>` : ''}
-      ${linked.length ? `<div class="small muted">✅ ${linked.map((x) => `${x.id} (${x.status})`).join(' · ')}</div>` : ''}
-      <div class="item-actions">
-        <button class="pill outline" type="button" data-edit-dec="${esc(d.id)}">${esc(t('tasks_edit'))}</button>
-        <button class="pill mint" type="button" data-link-task="${esc(d.id)}">${esc(t('dec_make_task'))}</button>
-      </div>
-    </article>`;
+    </details>`;
   }).join('');
   box.querySelectorAll('[data-edit-dec]').forEach((b) => b.addEventListener('click', () => openDecForm(state.decisions.find((d) => d.id === b.dataset.editDec))));
   box.querySelectorAll('[data-link-task]').forEach((b) => b.addEventListener('click', async () => {
@@ -687,7 +709,7 @@ async function loadMetrics() {
          const h = Math.max(6, Math.round((Number(r.net_store_sales || 0) / maxSales) * 115));
          const x = i * 92 + 16;
          const y = 135 - h;
-         return `<rect x="${x}" y="${y}" width="58" height="${h}" rx="8" fill="#00d09c"/><text x="${x + 29}" y="${y - 5}" text-anchor="middle" font-size="11" font-weight="700" fill="#0a2540">${esc(fmtUsd(r.net_store_sales))}</text><text x="${x + 29}" y="156" text-anchor="middle" font-size="11" fill="#475569">${esc(r.month)}</text>`;
+         return `<rect x="${x}" y="${y}" width="58" height="${h}" rx="8" fill="#00d09c"/><text x="${x + 29}" y="${y - 5}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">${esc(fmtUsd(r.net_store_sales))}</text><text x="${x + 29}" y="156" text-anchor="middle" font-size="11" fill="var(--muted)">${esc(r.month)}</text>`;
        }).join('')}</svg></div>`
     : `<p class="muted">${esc(t('met_empty'))}</p>`;
 
@@ -1024,10 +1046,48 @@ function renderWho() {
   $('who').innerHTML = `${esc(state.me.email)} · <span class="badge admin">${esc(t('role_admin'))}</span>`;
 }
 
+function openCmdPalette() {
+  const dlg = $('cmdPalette');
+  if (!dlg) return;
+  if (!dlg.open) dlg.showModal();
+  const box = $('searchBox');
+  if (box) { box.focus(); box.select(); }
+}
+
+function closeCmdPalette() {
+  const dlg = $('cmdPalette');
+  if (dlg && dlg.open) dlg.close();
+}
+
+function setDrawer(open) {
+  const side = $('sidebar');
+  const bd = $('sideBackdrop');
+  const btn = $('menuBtn');
+  if (!side || !bd) return;
+  side.classList.toggle('open', open);
+  bd.classList.toggle('hidden', !open);
+  if (btn) btn.setAttribute('aria-expanded', String(open));
+}
+
+function toggleTheme() {
+  const root = document.documentElement;
+  const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+  if (next === 'light') root.setAttribute('data-theme', 'light');
+  else root.removeAttribute('data-theme');
+  try { localStorage.setItem('ppo_portal_theme', next); } catch { /* ignore */ }
+}
+
 /* ---------------- Init ---------------- */
 async function init() {
   applyI18n();
   $('langBtn').addEventListener('click', () => toggleLang(() => { renderWho(); renderNav(); route(); }));
+  $('themeBtn')?.addEventListener('click', toggleTheme);
+  $('menuBtn')?.addEventListener('click', () => setDrawer(!$('sidebar').classList.contains('open')));
+  $('sideBackdrop')?.addEventListener('click', () => setDrawer(false));
+  $('cmdOpenBtn')?.addEventListener('click', openCmdPalette);
+  $('cmdCloseBtn')?.addEventListener('click', closeCmdPalette);
+  $('cmdPalette')?.addEventListener('click', (e) => { if (e.target === $('cmdPalette')) closeCmdPalette(); });
+  $('sidebar')?.addEventListener('click', (e) => { if (e.target.closest('.navbtn')) setDrawer(false); });
   $('editBtn').addEventListener('click', () => setEditing(true));
   $('viewBtn').addEventListener('click', () => {
     if (state.editing && state.dirty && !confirm(t('unsaved') + ' — OK?')) return;
@@ -1040,7 +1100,8 @@ async function init() {
   $('editor').addEventListener('input', () => { state.dirty = true; status(t('unsaved'), 'err'); });
   document.addEventListener('keydown', (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's' && state.editing) { e.preventDefault(); save(); }
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); $('searchBox').focus(); }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openCmdPalette(); }
+    if (e.key === 'Escape') setDrawer(false);
   });
   window.addEventListener('beforeunload', (e) => { if (state.dirty) { e.preventDefault(); e.returnValue = ''; } });
   document.querySelectorAll('#navTools .navbtn[data-tool]').forEach((b) => b.addEventListener('click', () => go(`tool=${b.dataset.tool}`)));

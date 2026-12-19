@@ -3,51 +3,115 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark light" />
   <meta name="robots" content="noindex, nofollow, noarchive" />
   <title>Corporate Brain · Price Point Outlet</title>
   <link rel="icon" href="/assets/favicon.png" />
+  <script>try{if(localStorage.getItem('ppo_portal_theme')==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Paytone+One&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/portal/assets/portal.css?v=20261218k" />
+  <link rel="stylesheet" href="/portal/assets/portal.css?v=20261219a" />
 </head>
 <body>
   <header class="topbar">
+    <button class="menu-btn" id="menuBtn" type="button" aria-label="Toggle navigation" aria-expanded="false">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
     <a class="logo" href="/portal/" aria-label="Employee Portal home"><img src="/assets/logo.svg" alt="Price Point Outlet" width="160" height="70" /></a>
     <span class="title" data-i18n="brain_title">Corporate Brain</span>
     <span class="spacer"></span>
+    <button class="cmd-trigger" id="cmdOpenBtn" type="button" aria-label="Search Corporate Brain">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <span class="cmd-lbl" data-i18n="search_label">Search…</span>
+      <span class="kbd">⌘K</span>
+    </button>
     <span class="who" id="who"></span>
-    <button class="pill ghost" id="langBtn" type="button" data-i18n="lang_toggle">Español</button>
-    <a class="pill ghost" href="/portal/" data-i18n="portal_title">Employee Portal</a>
-    <a class="pill ghost" href="/cdn-cgi/access/logout" data-i18n="sign_out">Sign out</a>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Toggle dark/light theme" title="Toggle Dark / Light">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+    </button>
+    <button class="icon-btn" id="langBtn" type="button" data-i18n="lang_toggle">Español</button>
+    <a class="icon-btn hide-xs" href="/portal/" data-i18n="portal_title">Portal</a>
+    <a class="icon-btn hide-xs" href="/cdn-cgi/access/logout" data-i18n="sign_out">Sign out</a>
   </header>
 
-  <div class="app">
-    <aside class="side" aria-label="Documents and tools">
+  <div id="sideBackdrop" class="side-backdrop hidden"></div>
+
+  <dialog id="cmdPalette" class="cmd-dialog" closedby="any" aria-label="Command palette">
+    <div class="cmd-head">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="color:var(--mint)"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <label class="sr-only" for="searchBox" data-i18n="search_label">Search all documents</label>
-      <input id="searchBox" class="search" type="search" autocomplete="off" data-i18n-placeholder="search_ph" placeholder="Search all chapters… (Ctrl+K)" />
-      <div id="searchResults" aria-live="polite"></div>
-      <h3 data-i18n="nav_tools">Corporate Brain</h3>
+      <input id="searchBox" type="search" autocomplete="off" data-i18n-placeholder="search_ph" placeholder="Search chapters, tasks, decisions, contacts, accounts…" />
+      <button class="icon-btn" id="cmdCloseBtn" type="button" aria-label="Close search">Esc</button>
+    </div>
+    <div class="cmd-body">
+      <div id="searchResults" aria-live="polite"><div class="cmd-hint">Type at least 2 characters to search across all Wiki chapters, Tasks, Decisions, Contacts, and Accounts.</div></div>
+    </div>
+  </dialog>
+
+  <div class="app">
+    <aside class="side" id="sidebar" aria-label="Documents and tools">
       <nav id="navTools">
-        <button class="navbtn" type="button" data-tool="overview">🏠 <span data-i18n="tool_overview">Overview</span></button>
-        <button class="navbtn" type="button" data-tool="tasks">✅ <span data-i18n="tool_tasks">Task board</span><span class="nav-pill hidden" id="badgeTasks"></span></button>
-        <button class="navbtn" type="button" data-tool="decisions">🧭 <span data-i18n="tool_decisions">Decisions</span></button>
-        <button class="navbtn" type="button" data-tool="contacts">📇 <span data-i18n="tool_contacts">Contacts</span></button>
-        <button class="navbtn" type="button" data-tool="accounts">🔑 <span data-i18n="tool_accounts">Accounts map</span></button>
-        <button class="navbtn" type="button" data-tool="inbox">📥 <span data-i18n="tool_inbox">Inbox intake</span><span class="nav-pill hidden" id="badgeInbox"></span></button>
-        <button class="navbtn" type="button" data-tool="metrics">📊 <span data-i18n="tool_metrics">Monthly numbers</span></button>
-        <button class="navbtn" type="button" data-tool="log">✍️ <span data-i18n="tool_log">Log activity</span></button>
-        <button class="navbtn" type="button" data-tool="staff">👥 <span data-i18n="tool_staff">Staff access</span></button>
-        <button class="navbtn" type="button" data-tool="audit">🛡️ <span data-i18n="tool_audit">Audit &amp; backups</span><span class="nav-pill hidden" id="badgeAudit"></span></button>
-        <button class="navbtn" type="button" data-tool="new">➕ <span data-i18n="tool_new">New document</span></button>
-        <button class="navbtn" type="button" id="copyAiBtn">📋 <span data-i18n="tool_copy_ai">Copy AI briefing</span></button>
+        <div class="side-sec">Command</div>
+        <button class="navbtn" type="button" data-tool="overview">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+          <span data-i18n="tool_overview">Overview</span>
+        </button>
+        <button class="navbtn" type="button" data-tool="tasks">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <span data-i18n="tool_tasks">Task board</span><span class="nav-pill hidden" id="badgeTasks"></span>
+        </button>
+        <button class="navbtn" type="button" data-tool="inbox">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
+          <span data-i18n="tool_inbox">Inbox intake</span><span class="nav-pill hidden" id="badgeInbox"></span>
+        </button>
+        <button class="navbtn" type="button" data-tool="metrics">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><rect x="7" y="10" width="3" height="7" rx="1"/><rect x="12" y="6" width="3" height="11" rx="1"/><rect x="17" y="13" width="3" height="4" rx="1"/></svg>
+          <span data-i18n="tool_metrics">Monthly numbers</span>
+        </button>
+
+        <div class="side-sec">Operations</div>
+        <button class="navbtn" type="button" data-tool="decisions">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+          <span data-i18n="tool_decisions">Decisions</span>
+        </button>
+        <button class="navbtn" type="button" data-tool="contacts">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span data-i18n="tool_contacts">Contacts</span>
+        </button>
+        <button class="navbtn" type="button" data-tool="accounts">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+          <span data-i18n="tool_accounts">Accounts map</span>
+        </button>
+        <button class="navbtn" type="button" data-tool="log">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          <span data-i18n="tool_log">Log activity</span>
+        </button>
+
+        <div class="side-sec">System</div>
+        <button class="navbtn" type="button" data-tool="audit">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span data-i18n="tool_audit">Audit &amp; backups</span><span class="nav-pill hidden" id="badgeAudit"></span>
+        </button>
+        <button class="navbtn" type="button" data-tool="staff">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+          <span data-i18n="tool_staff">Staff access</span>
+        </button>
+        <button class="navbtn" type="button" data-tool="new">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+          <span data-i18n="tool_new">New document</span>
+        </button>
+        <button class="navbtn" type="button" id="copyAiBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span data-i18n="tool_copy_ai">Copy AI briefing</span>
+        </button>
       </nav>
       <details class="nav-group" id="wikiGroup">
-        <summary>📚 <span data-i18n="nav_docs_brain">Corporate Wiki</span><span class="cnt" id="wikiCount">0</span></summary>
+        <summary><span data-i18n="nav_docs_brain">Corporate Wiki</span><span class="cnt" id="wikiCount">0</span></summary>
         <nav id="navBrain"></nav>
       </details>
       <details class="nav-group" id="staffGroup">
-        <summary>🗂️ <span data-i18n="nav_docs_staff">Staff Resources</span><span class="cnt" id="staffCount">0</span></summary>
+        <summary><span data-i18n="nav_docs_staff">Staff Resources</span><span class="cnt" id="staffCount">0</span></summary>
         <nav id="navStaff"></nav>
       </details>
     </aside>
@@ -325,6 +389,6 @@
     </main>
   </div>
 
-  <script type="module" src="/portal/assets/portal-brain.js?v=20261218n"></script>
+  <script type="module" src="/portal/assets/portal-brain.js?v=20261219a"></script>
 </body>
 </html>
