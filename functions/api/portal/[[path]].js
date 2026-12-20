@@ -1052,11 +1052,10 @@ export async function onRequest(context) {
         <h3 style="margin:0 0 6px;color:#0a2540;font-size:15px">1. Paid On-the-Job Training (OJT) — Virginia Career Works</h3>
         <p style="margin:0 0 8px;font-size:13.5px;color:#1e293b"><strong>Why we do this:</strong> Price Point Outlet partners with Virginia Career Works (Hampton Roads Workforce Council) to offer a structured, paid hands-on training program for new team members. Completing this quick, free eligibility check before your start date lets us set up your official training plan and gives you access to free local career support.</p>
         <ol style="margin:0;padding-left:18px;line-height:1.6">
-          <li><strong>Watch for Virginia Career Works to contact you:</strong> A local career navigator will call or email you to schedule a quick eligibility check.</li>
-          <li>Create a free job-seeker profile at <a href="https://www.vawc.virginia.gov">vawc.virginia.gov</a> (if you do not already have one).</li>
-          <li>Have your <strong>photo ID</strong>, <strong>Social Security card</strong> (or work authorization), and proof of recent income or unemployment ready for your session.</li>
-          <li>Need to reach them directly? Call <strong>Virginia Career Works — Williamsburg Center</strong> at <strong>(757) 920-5344</strong> (4601 Opportunity Way, Room 221) and mention <strong>Price Point Outlet OJT</strong>.</li>
-          <li><strong>After they confirm your eligibility:</strong> Reply to this email to let Amanda know. She will finalize your training plan and send your official job offer via the Employee Portal.</li>
+          <li><strong>Create your free job-seeker profile:</strong> Go to <a href="https://www.vawc.virginia.gov">vawc.virginia.gov</a> and register as a job seeker (skip this if you already have an account).</li>
+          <li><strong>Complete your quick eligibility session:</strong> Watch for a call or email from a <strong>Virginia Career Works — Williamsburg</strong> career navigator to schedule your short session (or call them directly at <strong>(757) 920-5344</strong>, 4601 Opportunity Way, Room 221, and mention <strong>Price Point Outlet On-the-Job Training</strong>).</li>
+          <li><strong>Bring your required documents to the session:</strong> Bring your <strong>photo ID</strong>, <strong>Social Security card</strong> (or work authorization), and proof of recent income or unemployment if applicable.</li>
+          <li><strong>Confirm with Amanda after your session:</strong> Once the career navigator confirms your eligibility, <strong>reply to this email</strong> (attach any confirmation sheet they give you). Amanda will finalize your training plan and send your official job offer through the Employee Portal.</li>
         </ol>
       </div>`);
     }
