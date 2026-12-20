@@ -1190,15 +1190,32 @@ async function init() {
     } catch (err) { toast(String(err.message).replace(/_/g, ' '), true); }
   });
 
+  $('positionChecks')?.addEventListener('change', () => {
+    const picked = [...document.querySelectorAll('#positionChecks input[name="position_opt"]:checked')].map((el) => el.value);
+    if (picked.length) $('hireForm').position.value = picked.join(' / ');
+  });
   $('newHireBtn')?.addEventListener('click', () => { $('hireForm').reset(); $('hireForm').classList.remove('hidden'); $('hireForm').full_name.focus(); });
   $('cancelHireBtn')?.addEventListener('click', () => $('hireForm').classList.add('hidden'));
   $('hireForm')?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const btn = $('saveHireBtn');
     btn.disabled = true;
-    const fd = new FormData(e.target);
+    const f = e.target;
+    const dutiesPicked = [...f.querySelectorAll('input[name="duty_opt"]:checked')].map((el) => el.value);
+    const otherDuty = String(f.duties_other?.value || '').trim();
+    if (otherDuty) dutiesPicked.push(otherDuty);
+    const payload = {
+      full_name: f.full_name.value,
+      email: f.email.value,
+      position: f.position.value,
+      employment_status: f.employment_status.value,
+      hourly_rate: f.hourly_rate.value,
+      start_date: f.start_date.value,
+      schedule: f.schedule.value,
+      duties: dutiesPicked.join('; ')
+    };
     try {
-      const res = await api('brain/hires', { method: 'POST', body: Object.fromEntries(fd.entries()) });
+      const res = await api('brain/hires', { method: 'POST', body: payload });
       $('hireForm').classList.add('hidden');
       toast(res.emailSent ? 'Hire created, Staff access granted & invite emailed!' : 'Hire created & Staff access granted!');
       await loadHires();

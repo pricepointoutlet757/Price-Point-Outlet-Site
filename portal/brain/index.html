@@ -229,13 +229,32 @@
         <form class="card grid cols-2 hidden" id="hireForm" style="margin-bottom:14px">
           <label class="field"><span>Candidate Full Legal Name</span><input name="full_name" required maxlength="160" /></label>
           <label class="field"><span>Candidate Google Email (for Portal Login)</span><input type="email" name="email" required maxlength="160" /></label>
-          <label class="field"><span>Position Title</span><input name="position" value="Warehouse &amp; Inventory Operations Associate" required maxlength="160" /></label>
+          <div class="field" style="grid-column:1/-1">
+            <span>Position Title (check all that apply, or type custom)</span>
+            <div id="positionChecks" style="display:flex;flex-wrap:wrap;gap:8px 14px;margin:4px 0 8px">
+              <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500"><input type="checkbox" name="position_opt" value="Retail Sales &amp; Floor Associate" /> Retail Sales &amp; Floor Associate</label>
+              <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500"><input type="checkbox" name="position_opt" value="Warehouse &amp; Inventory Operations Associate" checked /> Warehouse &amp; Inventory Operations Associate</label>
+              <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500"><input type="checkbox" name="position_opt" value="Cashier / Checkout Associate" /> Cashier / Checkout Associate</label>
+              <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500"><input type="checkbox" name="position_opt" value="Social Media &amp; Inventory Specialist" /> Social Media &amp; Inventory Specialist</label>
+            </div>
+            <label class="field"><input name="position" value="Warehouse &amp; Inventory Operations Associate" required maxlength="240" placeholder="Selected titles auto-fill here, or type custom title" /></label>
+          </div>
           <label class="field"><span>Employment Status</span>
             <select name="employment_status"><option>Full-Time</option><option>Part-Time</option></select></label>
           <label class="field"><span>Hourly Pay Rate ($)</span><input name="hourly_rate" placeholder="16.00" required maxlength="20" /></label>
           <label class="field"><span>Target Start Date</span><input type="date" name="start_date" required /></label>
-          <label class="field" style="grid-column:1/-1"><span>Expected Schedule</span><input name="schedule" placeholder="Thu–Sat 10a–6p, Sun 10a–5p (or Mon–Fri warehouse)" maxlength="200" /></label>
-          <label class="field" style="grid-column:1/-1"><span>Key Duties / Role Scope</span><textarea name="duties" rows="2" maxlength="600" placeholder="Receiving, pallet breakdown, product inspection/testing, showroom restocking, occasional checkout"></textarea></label>
+          <label class="field"><span>Expected Schedule</span><input name="schedule" placeholder="Thu–Sat 10a–6p, Sun 10a–5p (or Mon–Fri warehouse)" maxlength="200" /></label>
+          <div class="field" style="grid-column:1/-1">
+            <span>Key Duties / Role Scope (check all that apply — appears on Offer Letter)</span>
+            <div id="dutyChecks" style="display:grid;gap:6px;margin:4px 0 8px">
+              <label style="display:flex;align-items:flex-start;gap:8px;font-size:13px;font-weight:500"><input type="checkbox" name="duty_opt" value="Warehouse Receiving &amp; Freight Intake (unloading pallets, organizing Suite 9 dock &amp; storage)" style="margin-top:3px" /> <span>Warehouse Receiving &amp; Freight Intake (unloading pallets, organizing Suite 9 dock &amp; storage)</span></label>
+              <label style="display:flex;align-items:flex-start;gap:8px;font-size:13px;font-weight:500"><input type="checkbox" name="duty_opt" value="Inventory Logistics &amp; Pricing (opening, inspecting, testing items &amp; researching online prices)" style="margin-top:3px" /> <span>Inventory Logistics &amp; Pricing (opening, inspecting, testing items &amp; researching online prices)</span></label>
+              <label style="display:flex;align-items:flex-start;gap:8px;font-size:13px;font-weight:500"><input type="checkbox" name="duty_opt" value="Showroom Restocking &amp; Merchandising (stocking Suite E shelves and discount bins)" style="margin-top:3px" /> <span>Showroom Restocking &amp; Merchandising (stocking Suite E shelves and discount bins)</span></label>
+              <label style="display:flex;align-items:flex-start;gap:8px;font-size:13px;font-weight:500"><input type="checkbox" name="duty_opt" value="Retail Floor &amp; Checkout Support (assisting customers &amp; operating Helcim POS register)" style="margin-top:3px" /> <span>Retail Floor &amp; Checkout Support (assisting customers &amp; operating Helcim POS register)</span></label>
+              <label style="display:flex;align-items:flex-start;gap:8px;font-size:13px;font-weight:500"><input type="checkbox" name="duty_opt" value="Digital Presence &amp; Social Media Marketing (photographing deals, posting to Facebook/social &amp; customer messaging)" style="margin-top:3px" /> <span>Digital Presence &amp; Social Media Marketing (photographing deals, posting to Facebook/social &amp; customer messaging)</span></label>
+            </div>
+            <label class="field"><input name="duties_other" maxlength="300" placeholder="Optional: additional custom duties" /></label>
+          </div>
           <div class="item-actions" style="grid-column:1/-1">
             <button class="pill mint" type="submit" id="saveHireBtn">Create Hire, Grant Portal Access &amp; Email Invite</button>
             <button class="pill outline" type="button" id="cancelHireBtn">Cancel</button>
@@ -430,6 +449,6 @@
     </main>
   </div>
 
-  <script type="module" src="/portal/assets/portal-brain.js?v=20261220a"></script>
+  <script type="module" src="/portal/assets/portal-brain.js?v=20261220b"></script>
 </body>
 </html>
