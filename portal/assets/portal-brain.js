@@ -1190,14 +1190,60 @@ async function init() {
     } catch (err) { toast(String(err.message).replace(/_/g, ' '), true); }
   });
 
+  const fmt12 = (hhmm) => {
+    const [hStr, mStr = '00'] = String(hhmm || '').split(':');
+    const h = Number(hStr);
+    if (!Number.isFinite(h)) return hhmm;
+    const ampm = h >= 12 ? 'PM' : 'AM';
+    const h12 = (h % 12) || 12;
+    return `${h12}:${mStr} ${ampm}`;
+  };
+  const syncSchedule = () => {
+    const rows = [...document.querySelectorAll('#schedGrid .sched-row')];
+    const parts = [];
+    let totalMins = 0;
+    for (const r of rows) {
+      const on = r.querySelector('.sched-on');
+      const s = r.querySelector('.sched-start');
+      const e = r.querySelector('.sched-end');
+      s.disabled = !on.checked;
+      e.disabled = !on.checked;
+      if (on.checked && s.value && e.value) {
+        parts.push(`${r.dataset.day} ${fmt12(s.value)}–${fmt12(e.value)}`);
+        const [sh, sm] = s.value.split(':').map(Number);
+        const [eh, em] = e.value.split(':').map(Number);
+        const diff = (eh * 60 + em) - (sh * 60 + sm);
+        if (diff > 0) totalMins += diff;
+      }
+    }
+    const hrs = Math.round((totalMins / 60) * 10) / 10;
+    const summary = parts.length ? `${parts.join('; ')} (${hrs} hrs/wk)` : '';
+    if ($('hireForm')?.schedule) $('hireForm').schedule.value = summary;
+    if ($('schedPreview')) $('schedPreview').textContent = summary ? `Offer Letter Schedule: ${summary}` : 'No days selected yet.';
+  };
+  const applySchedPreset = (map) => {
+    document.querySelectorAll('#schedGrid .sched-row').forEach((r) => {
+      const cfg = map[r.dataset.day];
+      r.querySelector('.sched-on').checked = Boolean(cfg);
+      if (cfg) {
+        r.querySelector('.sched-start').value = cfg[0];
+        r.querySelector('.sched-end').value = cfg[1];
+      }
+    });
+    syncSchedule();
+  };
+  $('schedGrid')?.addEventListener('change', syncSchedule);
+  $('schedPresetClear')?.addEventListener('click', () => applySchedPreset({}));
+
   $('positionChecks')?.addEventListener('change', () => {
     const picked = [...document.querySelectorAll('#positionChecks input[name="position_opt"]:checked')].map((el) => el.value);
     if (picked.length) $('hireForm').position.value = picked.join(' / ');
   });
-  $('newHireBtn')?.addEventListener('click', () => { $('hireForm').reset(); $('hireForm').classList.remove('hidden'); $('hireForm').full_name.focus(); });
+  $('newHireBtn')?.addEventListener('click', () => { $('hireForm').reset(); syncSchedule(); $('hireForm').classList.remove('hidden'); $('hireForm').full_name.focus(); });
   $('cancelHireBtn')?.addEventListener('click', () => $('hireForm').classList.add('hidden'));
   $('hireForm')?.addEventListener('submit', async (e) => {
     e.preventDefault();
+    syncSchedule();
     const btn = $('saveHireBtn');
     btn.disabled = true;
     const f = e.target;
