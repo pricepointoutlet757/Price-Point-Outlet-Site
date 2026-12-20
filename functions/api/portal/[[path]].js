@@ -404,17 +404,38 @@ export async function onRequest(context) {
     const hire = await db.prepare('SELECT * FROM hires WHERE lower(email) = lower(?1)').bind(user.email).first();
     if (!hire) return fail(404, 'no_active_onboarding');
     const body = await request.json().catch(() => null);
-    if (!body || !String(body.full_name || '').trim()) return fail(400, 'full_name_required');
+    const firstName = String(body?.first_name || '').trim().slice(0, 80);
+    const middleInitial = String(body?.middle_initial || '').trim().slice(0, 10);
+    const lastName = String(body?.last_name || '').trim().slice(0, 80);
+    const composedName = [firstName, middleInitial, lastName].filter(Boolean).join(' ') || String(body?.full_name || hire.full_name || '').trim().slice(0, 160);
+    if (!body || !composedName) return fail(400, 'full_name_required');
+    let prev = {};
+    try { prev = JSON.parse(hire.intake_json || '{}'); } catch { prev = {}; }
+    const city = String(body.city || '').trim().slice(0, 80);
+    const stateCode = String(body.state || 'VA').trim().toUpperCase().slice(0, 4);
+    const zip = String(body.zip || '').trim().slice(0, 16);
     const intake = {
-      full_name: String(body.full_name || hire.full_name).trim().slice(0, 160),
+      ...prev,
+      first_name: firstName,
+      middle_initial: middleInitial,
+      last_name: lastName,
+      full_name: composedName,
       dob: String(body.dob || '').trim().slice(0, 30),
       phone: String(body.phone || '').trim().slice(0, 40),
       street: String(body.street || '').trim().slice(0, 200),
-      city_state_zip: String(body.city_state_zip || '').trim().slice(0, 140),
+      apt: String(body.apt || '').trim().slice(0, 40),
+      city,
+      state: stateCode,
+      zip,
+      city_state_zip: [city, stateCode, zip].filter(Boolean).join(', ') || String(body.city_state_zip || '').trim().slice(0, 140),
       emergency_name: String(body.emergency_name || '').trim().slice(0, 140),
       emergency_phone: String(body.emergency_phone || '').trim().slice(0, 40),
       w4_status: String(body.w4_status || 'Single or Married filing separately').trim().slice(0, 80),
+      w4_multiple_jobs: String(body.w4_multiple_jobs || 'No').trim().slice(0, 10),
+      w4_dependents: String(body.w4_dependents || '0').replace(/[^0-9.]/g, '').slice(0, 12) || '0',
+      w4_extra: String(body.w4_extra || '0').replace(/[^0-9.]/g, '').slice(0, 12) || '0',
       va4_exemptions: String(body.va4_exemptions || '1').replace(/[^0-9]/g, '').slice(0, 2) || '1',
+      i9_status: String(body.i9_status || 'U.S. Citizen').trim().slice(0, 80),
       submitted_at: new Date().toISOString().replace(/\.\d{3}Z$/, 'Z')
     };
     const hit = scanForbidden(JSON.stringify(intake));
@@ -1170,8 +1191,17 @@ export async function onRequest(context) {
       subject: `Welcome to Price Point Outlet — Complete Your Onboarding in the Employee Portal`,
       html: onboardingEmailHtml({
         heading: 'Welcome to Price Point Outlet!',
-        lead: `${position} · ${employmentStatus}${hourlyRate ? ` · $${hourlyRate}/hr` : ''}`,
-        body: `<p>Hi ${fullName},</p><p>We are excited to welcome you to the Price Point Outlet team! Your Employee Portal account is now active. Sign in with this Google account (${email}) to complete your onboarding information and review your documents.</p>${startDate ? `<p><strong>Target Start Date:</strong> ${startDate}</p>` : ''}`,
+        lead: `${escHtml(position)} · ${escHtml(employmentStatus)}${hourlyRate ? ` · $${escHtml(hourlyRate)}/hr` : ''}`,
+        body: `<p>Hi ${escHtml(fullName)},</p>
+          <p>Your Price Point Outlet Employee Portal account is now active. Complete your onboarding in 4 quick steps:</p>
+          <ol style="margin:8px 0 12px;padding-left:20px;line-height:1.65">
+            <li><strong>Sign in to the Employee Portal:</strong> Click the green button below and sign in with this Google account (<code>${escHtml(email)}</code>).</li>
+            <li><strong>Complete Step 1 (Personal &amp; Contact):</strong> Enter your legal name, birth date, address, phone, and emergency contact. <em>Do not enter your SSN in the portal.</em></li>
+            <li><strong>Complete Step 2 (Tax &amp; Work Authorization):</strong> Enter your Federal W-4, Virginia VA-4, and Form I-9 selections, then click <strong>Save &amp; Generate SignWell Packet</strong>.</li>
+            <li><strong>Complete Step 3 (Encrypted E-Signature):</strong> Click the SignWell link inside your portal to enter your SSN securely and sign your Offer Letter, W-4, and VA-4.</li>
+          </ol>
+          ${startDate ? `<p><strong>Target Start Date:</strong> ${escHtml(startDate)}</p>` : ''}
+          ${schedule ? `<p><strong>Expected Schedule:</strong> ${escHtml(schedule)}</p>` : ''}`,
         ctaText: 'Open Employee Portal',
         ctaUrl: 'https://pricepointoutlet.us/portal/'
       })
