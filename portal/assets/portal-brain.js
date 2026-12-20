@@ -1252,25 +1252,58 @@ async function init() {
   const syncSchedule = () => {
     const rows = [...document.querySelectorAll('#schedGrid .sched-row')];
     const parts = [];
-    let totalMins = 0;
+    let grossMins = 0;
+    let lunchMins = 0;
     for (const r of rows) {
       const on = r.querySelector('.sched-on');
       const s = r.querySelector('.sched-start');
       const e = r.querySelector('.sched-end');
+      const l = r.querySelector('.sched-lunch');
+      const out = r.querySelector('.sched-day-hrs');
       s.disabled = !on.checked;
       e.disabled = !on.checked;
+      if (l) l.disabled = !on.checked;
       if (on.checked && s.value && e.value) {
-        parts.push(`${r.dataset.day} ${fmt12(s.value)}–${fmt12(e.value)}`);
         const [sh, sm] = s.value.split(':').map(Number);
         const [eh, em] = e.value.split(':').map(Number);
         const diff = (eh * 60 + em) - (sh * 60 + sm);
-        if (diff > 0) totalMins += diff;
+        const lVal = l ? Number(l.value || 0) : 0;
+        const net = Math.max(0, diff - lVal);
+        if (diff > 0) {
+          grossMins += diff;
+          lunchMins += Math.min(diff, lVal);
+          const gHrs = Math.round((diff / 60) * 100) / 100;
+          const nHrs = Math.round((net / 60) * 100) / 100;
+          if (out) out.textContent = lVal > 0 ? `${nHrs}h paid (${gHrs}h shift − ${lVal}m lunch)` : `${nHrs}h paid`;
+          parts.push(`${r.dataset.day} ${fmt12(s.value)}–${fmt12(e.value)}${lVal ? ` (${lVal}m lunch)` : ''}`);
+        } else if (out) {
+          out.textContent = 'Check end time';
+        }
+      } else if (out) {
+        out.textContent = '';
       }
     }
-    const hrs = Math.round((totalMins / 60) * 10) / 10;
-    const summary = parts.length ? `${parts.join('; ')} (${hrs} hrs/wk)` : '';
+    const grossHrs = Math.round((grossMins / 60) * 100) / 100;
+    const lunchHrs = Math.round((lunchMins / 60) * 100) / 100;
+    const netHrs = Math.round(((grossMins - lunchMins) / 60) * 100) / 100;
+    const empStatus = $('hireForm')?.employment_status?.value || 'Full-Time';
+    const summary = parts.length ? `${parts.join('; ')} (${netHrs} net paid hrs/wk)` : '';
     if ($('hireForm')?.schedule) $('hireForm').schedule.value = summary;
-    if ($('schedPreview')) $('schedPreview').textContent = summary ? `Offer Letter Schedule: ${summary}` : 'No days selected yet.';
+    if ($('schedPreview')) {
+      let sanity = '';
+      if (!parts.length) {
+        sanity = '<span class="muted">Select at least one work day above.</span>';
+      } else if (netHrs > 40) {
+        sanity = `<div style="color:var(--yellow);font-weight:700;margin-top:4px">⚠ Overtime Alert: ${netHrs} net paid hrs/wk exceeds 40 hrs — FLSA requires 1.5× overtime pay above 40 hrs/wk.</div>`;
+      } else if (empStatus === 'Full-Time' && netHrs < 32) {
+        sanity = `<div style="color:var(--yellow);font-weight:700;margin-top:4px">⚠ Full-Time Sanity Check: ${netHrs} net paid hrs/wk is below 32 hrs/wk (HRWC OJT / standard FT threshold). Add hours or switch to Part-Time.</div>`;
+      } else if (empStatus === 'Part-Time' && netHrs >= 32) {
+        sanity = `<div style="color:var(--yellow);font-weight:700;margin-top:4px">⚠ Part-Time Sanity Check: ${netHrs} net paid hrs/wk is 32+ hrs/wk — consider Full-Time status.</div>`;
+      } else {
+        sanity = `<div style="color:var(--mint);font-weight:700;margin-top:4px">✓ ${esc(empStatus)} Sanity Check Passed: ${netHrs} net paid hrs/wk (${grossHrs}h gross − ${lunchHrs}h unpaid lunches · 0 OT).</div>`;
+      }
+      $('schedPreview').innerHTML = `${parts.length ? `<div><strong>Weekly Totals:</strong> ${netHrs} net paid hrs/wk (${grossHrs}h shift time − ${lunchHrs}h unpaid lunches)</div>` : ''}${sanity}<div class="muted" style="margin-top:4px"><strong>VA/FLSA Break Rule:</strong> Virginia does not mandate meal/rest breaks for adults (16+); short rest breaks (5–20 min) must be paid, and 30-min meal breaks are unpaid when duty-free (mandatory for minors &lt;16 working 5+ hrs).</div>`;
+    }
   };
   const applySchedPreset = (map) => {
     document.querySelectorAll('#schedGrid .sched-row').forEach((r) => {
@@ -1284,6 +1317,7 @@ async function init() {
     syncSchedule();
   };
   $('schedGrid')?.addEventListener('change', syncSchedule);
+  $('hireForm')?.employment_status?.addEventListener('change', syncSchedule);
   $('schedPresetClear')?.addEventListener('click', () => applySchedPreset({}));
 
   const evalPreOfferGate = () => {
