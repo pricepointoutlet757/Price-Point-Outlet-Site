@@ -363,12 +363,15 @@
           <label class="field"><span>Candidate Full Legal Name</span><input name="full_name" required maxlength="160" /></label>
           <label class="field"><span>Candidate Google Email (for Portal Login)</span><input type="email" name="email" required maxlength="160" /></label>
           <div class="field" style="grid-column:1/-1">
-            <span>Position Title (check all that apply, or type custom)</span>
+            <span>Position Title (check all that apply — drives Key Duties &amp; Benefit Qualification)</span>
+            <div class="small muted" style="margin:3px 0 6px;line-height:1.45">
+              <strong>Note for Amanda (HRWC OJT Role Rule):</strong> <strong>Warehouse &amp; Inventory Operations Associate</strong> is the qualifying <em>primary</em> role for HRWC Policy 412 OJT ($5,000). <strong>Retail Sales</strong>, <strong>Cashier</strong>, and <strong>Social Media Specialist</strong> do <strong>not</strong> qualify as standalone primary roles — they are allowed only as secondary backup alongside Warehouse/Logistics. <em>(All roles qualify for Federal WOTC.)</em>
+            </div>
             <div id="positionChecks" style="display:flex;flex-wrap:wrap;gap:8px 14px;margin:4px 0 8px">
-              <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500"><input type="checkbox" name="position_opt" value="Retail Sales &amp; Floor Associate" /> Retail Sales &amp; Floor Associate</label>
-              <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500"><input type="checkbox" name="position_opt" value="Warehouse &amp; Inventory Operations Associate" checked /> Warehouse &amp; Inventory Operations Associate</label>
-              <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500"><input type="checkbox" name="position_opt" value="Cashier / Checkout Associate" /> Cashier / Checkout Associate</label>
-              <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500"><input type="checkbox" name="position_opt" value="Social Media &amp; Inventory Specialist" /> Social Media &amp; Inventory Specialist</label>
+              <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500"><input type="checkbox" name="position_opt" value="Warehouse &amp; Inventory Operations Associate" checked /> Warehouse &amp; Inventory Operations Associate <em class="muted small">(OJT Primary)</em></label>
+              <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500"><input type="checkbox" name="position_opt" value="Retail Sales &amp; Floor Associate" /> Retail Sales &amp; Floor Associate <em class="muted small">(Secondary)</em></label>
+              <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500"><input type="checkbox" name="position_opt" value="Cashier / Checkout Associate" /> Cashier / Checkout Associate <em class="muted small">(Secondary)</em></label>
+              <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500"><input type="checkbox" name="position_opt" value="Social Media &amp; Inventory Specialist" /> Social Media &amp; Inventory Specialist <em class="muted small">(Secondary)</em></label>
             </div>
             <label class="field"><input name="position" value="Warehouse &amp; Inventory Operations Associate" required maxlength="240" placeholder="Selected titles auto-fill here, or type custom title" /></label>
           </div>
@@ -403,7 +406,7 @@
               <label style="display:flex;align-items:flex-start;gap:8px;font-size:13px;font-weight:500"><input type="checkbox" name="duty_opt" data-ojt-core="1" value="Inventory Logistics &amp; Pricing (opening, inspecting, testing items &amp; researching online prices)" style="margin-top:3px" /> <span>Inventory Logistics &amp; Pricing (opening, inspecting, testing items &amp; researching online prices) <em class="muted small">· OJT Core</em></span></label>
               <label style="display:flex;align-items:flex-start;gap:8px;font-size:13px;font-weight:500"><input type="checkbox" name="duty_opt" data-ojt-core="0" value="Showroom Restocking &amp; Merchandising (stocking Suite E shelves and discount bins)" style="margin-top:3px" /> <span>Showroom Restocking &amp; Merchandising (stocking Suite E shelves and discount bins) <em class="muted small">· Retail</em></span></label>
               <label style="display:flex;align-items:flex-start;gap:8px;font-size:13px;font-weight:500"><input type="checkbox" name="duty_opt" data-ojt-core="0" value="Retail Floor &amp; Checkout Support (assisting customers &amp; operating Helcim POS register)" style="margin-top:3px" /> <span>Retail Floor &amp; Checkout Support (assisting customers &amp; operating Helcim POS register) <em class="muted small">· Retail</em></span></label>
-              <label style="display:flex;align-items:flex-start;gap:8px;font-size:13px;font-weight:500"><input type="checkbox" name="duty_opt" data-ojt-core="1" value="Digital Presence &amp; Social Media Marketing (photographing deals, posting to Facebook/social &amp; customer messaging)" style="margin-top:3px" /> <span>Digital Presence &amp; Social Media Marketing (photographing deals, posting to Facebook/social &amp; customer messaging) <em class="muted small">· OJT Core</em></span></label>
+              <label style="display:flex;align-items:flex-start;gap:8px;font-size:13px;font-weight:500"><input type="checkbox" name="duty_opt" data-ojt-core="0" value="Digital Presence &amp; Social Media Marketing (photographing deals, posting to Facebook/social &amp; customer messaging)" style="margin-top:3px" /> <span>Digital Presence &amp; Social Media Marketing (photographing deals, posting to Facebook/social &amp; customer messaging) <em class="muted small">· Secondary</em></span></label>
             </div>
             <label class="field"><input name="duties_other" maxlength="300" placeholder="Optional: additional custom duties" /></label>
           </div>
@@ -602,6 +605,6 @@
     </main>
   </div>
 
-  <script type="module" src="/portal/assets/portal-brain.js?v=20261220l"></script>
+  <script type="module" src="/portal/assets/portal-brain.js?v=20261220m"></script>
 </body>
 </html>
