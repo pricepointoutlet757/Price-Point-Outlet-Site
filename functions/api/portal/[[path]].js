@@ -241,48 +241,216 @@ async function ensureHireComplianceTasks(db, hire) {
   ).bind(`HIRE-WOTC-${tag}`, `Submit 28-Day Federal WOTC (Form 8850 + ETA 9061) for ${hire.full_name}`, due28, `Ensure IRS Form 8850 Page 1 signed on/before offer date. Submit within 28 days of ${startIso}.`).run();
 }
 
+function pdfSafeText(s) {
+  return String(s ?? '')
+    .replace(/[\u2013\u2014]/g, '-')
+    .replace(/[\u2018\u2019]/g, "'")
+    .replace(/[\u201C\u201D]/g, '"')
+    .replace(/[^\x20-\x7E]/g, ' ')
+    .replace(/\\/g, '\\\\')
+    .replace(/\(/g, '\\(')
+    .replace(/\)/g, '\\)');
+}
+
+function wrapPdfLines(text, maxChars = 76) {
+  const words = String(text || '').trim().split(/\s+/).filter(Boolean);
+  const lines = [];
+  let cur = '';
+  for (const w of words) {
+    if ((cur ? `${cur} ${w}` : w).length > maxChars && cur) {
+      lines.push(cur);
+      cur = w;
+    } else {
+      cur = cur ? `${cur} ${w}` : w;
+    }
+  }
+  if (cur) lines.push(cur);
+  return lines.length ? lines : ['(Not specified)'];
+}
+
+function fmtUsDate(iso) {
+  const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return m ? `${m[2]}/${m[3]}/${m[1]}` : String(iso || todayEastern());
+}
+
+function buildOfferLetterPdfBase64(hire, intake) {
+  const offerDate = fmtUsDate(todayEastern());
+  const startDate = fmtUsDate(hire.start_date || todayEastern());
+  const fullName = intake.full_name || hire.full_name || 'Employee';
+  const streetFull = [intake.street, intake.apt ? `Apt ${intake.apt}` : ''].filter(Boolean).join(', ');
+  const cityStateZip = [intake.city, intake.state || 'VA', intake.zip].filter(Boolean).join(', ') || intake.city_state_zip || '';
+  const ops = [];
+  let y = 742;
+  const line = (txt, { x = 54, bold = false, size = 10, dy = 15, color = '0.04 0.15 0.25' } = {}) => {
+    ops.push(`BT /${bold ? 'F2' : 'F1'} ${size} Tf ${color} rg 1 0 0 1 ${x} ${y} Tm (${pdfSafeText(txt)}) Tj ET`);
+    y -= dy;
+  };
+  const kv = (label, value, { maxChars = 66 } = {}) => {
+    const wrapped = wrapPdfLines(value, maxChars);
+    ops.push(`BT /F2 9.5 Tf 0.04 0.15 0.25 rg 1 0 0 1 54 ${y} Tm (${pdfSafeText(label)}) Tj ET`);
+    wrapped.forEach((wl, idx) => {
+      ops.push(`BT /F1 9.5 Tf 0.12 0.16 0.23 rg 1 0 0 1 196 ${y - idx * 13} Tm (${pdfSafeText(wl)}) Tj ET`);
+    });
+    y -= Math.max(15, wrapped.length * 13 + 3);
+  };
+  const hr = () => {
+    ops.push(`0.82 0.86 0.90 RG 0.75 w 54 ${y + 6} m 558 ${y + 6} l S`);
+    y -= 10;
+  };
+
+  // Header banner
+  ops.push('0.04 0.15 0.25 rg 54 720 504 48 re f');
+  ops.push('1 0.12 0.66 rg 54 717 504 3 re f');
+  ops.push(`BT /F2 15 Tf 1 0.87 0.35 rg 1 0 0 1 68 746 Tm (PRICE POINT OUTLET - AT-WILL EMPLOYMENT OFFER LETTER) Tj ET`);
+  ops.push(`BT /F1 9 Tf 0.90 0.94 0.98 rg 1 0 0 1 68 730 Tm (DP Productions Incorporated | 7521 Richmond Rd, Suite E & Suite 9, Williamsburg, VA 23188 | FEIN 82-2440326) Tj ET`);
+  y = 696;
+
+  line(`Offer Date: ${offerDate}`, { bold: true, size: 10, dy: 18 });
+  line(`Dear ${fullName},`, { bold: true, size: 10.5, dy: 16 });
+  for (const l of wrapPdfLines('We are pleased to offer you employment with DP Productions Incorporated DBA Price Point Outlet under the terms below. Please review all details carefully and sign at the bottom to accept.', 86)) {
+    line(l, { size: 9.5, dy: 13 });
+  }
+  y -= 6;
+  hr();
+
+  line('1. POSITION, SCHEDULE & COMPENSATION', { bold: true, size: 10.5, dy: 16 });
+  kv('Employee Legal Name:', fullName);
+  kv('Position Title:', hire.position || 'Warehouse & Inventory Operations Associate');
+  kv('Employment Status:', hire.employment_status || 'Full-Time');
+  kv('Starting Hourly Rate:', hire.hourly_rate ? `$${hire.hourly_rate} per hour (non-exempt; 1.5x overtime above 40 hrs/wk)` : 'As agreed');
+  kv('Target Start Date:', startDate);
+  kv('Work Location:', '7521 Richmond Rd, Suite E (Showroom) & Suite 9 (Warehouse), Williamsburg, VA 23188');
+  kv('Expected Schedule:', hire.schedule || 'As scheduled by Owner');
+  kv('Key Duties / Role Scope:', hire.duties || 'Warehouse receiving, inventory inspection/pricing, and showroom support');
+  kv('Payroll Method:', 'Company Business Check (issued bi-weekly)');
+  y -= 4;
+  hr();
+
+  line('2. EMPLOYEE CONTACT & EMERGENCY INFORMATION', { bold: true, size: 10.5, dy: 16 });
+  kv('Email & Mobile Phone:', `${hire.email}  |  ${intake.phone || '(On file)'}`);
+  kv('Date of Birth:', fmtUsDate(intake.dob || ''));
+  kv('Home Address:', `${streetFull}${streetFull && cityStateZip ? ', ' : ''}${cityStateZip}`);
+  kv('Emergency Contact:', `${intake.emergency_name || '(On file)'}  |  ${intake.emergency_phone || ''}`);
+  kv('Form I-9 Status:', `${intake.i9_status || 'U.S. Citizen'} (Original ID verified in person within 3 business days of start)`);
+  y -= 4;
+  hr();
+
+  line('3. AT-WILL EMPLOYMENT & ACKNOWLEDGMENT', { bold: true, size: 10.5, dy: 15 });
+  for (const l of wrapPdfLines('Employment with DP Productions Incorporated DBA Price Point Outlet is at-will under Virginia law. Either you or the Company may end the employment relationship at any time, with or without cause or advance notice. This letter sets forth the complete terms of our offer and supersedes prior verbal discussions.', 86)) {
+    line(l, { size: 9, dy: 12.5 });
+  }
+
+  // Employer pre-authorization & Employee acceptance signature block (fixed coordinates at bottom)
+  ops.push('0.82 0.86 0.90 RG 0.75 w 54 152 m 558 152 l S');
+  ops.push(`BT /F2 9.5 Tf 0.04 0.15 0.25 rg 1 0 0 1 54 136 Tm (EMPLOYER AUTHORIZATION (PRE-APPROVED):) Tj ET`);
+  ops.push(`BT /F1 9.5 Tf 0.12 0.16 0.23 rg 1 0 0 1 54 122 Tm (Amanda Fekete, Owner & Founder - DP Productions Inc. DBA Price Point Outlet   |   Date: ${pdfSafeText(offerDate)}) Tj ET`);
+  ops.push(`BT /F2 9.5 Tf 0.04 0.15 0.25 rg 1 0 0 1 54 96 Tm (EMPLOYEE ACCEPTANCE (SIGN & DATE BELOW):) Tj ET`);
+  ops.push('0.30 0.35 0.42 RG 0.8 w 54 64 m 360 64 l S');
+  ops.push('0.30 0.35 0.42 RG 0.8 w 400 64 m 558 64 l S');
+  ops.push(`BT /F1 8.5 Tf 0.40 0.45 0.52 rg 1 0 0 1 54 52 Tm (Employee Signature - ${pdfSafeText(fullName)}) Tj ET`);
+  ops.push(`BT /F1 8.5 Tf 0.40 0.45 0.52 rg 1 0 0 1 400 52 Tm (Date Signed) Tj ET`);
+
+  const stream = ops.join('\n');
+  const objects = [
+    '1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n',
+    '2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n',
+    '3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>\nendobj\n',
+    '4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n',
+    '5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>\nendobj\n',
+    `6 0 obj\n<< /Length ${stream.length} >>\nstream\n${stream}\nendstream\nendobj\n`
+  ];
+  let pdf = '%PDF-1.4\n';
+  const offsets = [0];
+  for (const obj of objects) {
+    offsets.push(pdf.length);
+    pdf += obj;
+  }
+  const xrefPos = pdf.length;
+  pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+  for (let i = 1; i <= objects.length; i++) {
+    pdf += `${String(offsets[i]).padStart(10, '0')} 00000 n \n`;
+  }
+  pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF`;
+  return btoa(pdf);
+}
+
 async function createSignWellPacket(env, hire, intake) {
   const apiKey = String(env.SIGNWELL_API_KEY || '').trim();
   if (!apiKey) return { ok: false, error: 'SIGNWELL_API_KEY not configured' };
-  const templateId = String(env.SIGNWELL_TEMPLATE_ID || 'eacac27d-eebf-48d9-9716-88f60700f1d1').trim();
   const hdrs = { 'X-Api-Key': apiKey, 'Content-Type': 'application/json', Accept: 'application/json' };
 
-  // Fetch template metadata to match exact placeholder names dynamically
-  let empPlaceholder = 'Employee';
-  let ownerPlaceholder = '';
-  try {
-    const tRes = await fetch(`https://www.signwell.com/api/v1/document_templates/${encodeURIComponent(templateId)}/`, { headers: hdrs });
-    if (tRes.ok) {
-      const tJson = await tRes.json();
-      const phs = Array.isArray(tJson.placeholders) ? tJson.placeholders : [];
-      const emp = phs.find((p) => /employee|hire|candidate|worker|staff/i.test(p.name || '')) || phs[0];
-      const own = phs.find((p) => p !== emp && /owner|employer|amanda|manager|company/i.test(p.name || ''));
-      if (emp?.name) empPlaceholder = emp.name;
-      if (own?.name) ownerPlaceholder = own.name;
-    }
-  } catch { /* fallback to default */ }
+  const firstAndMi = [intake.first_name, intake.middle_initial].filter(Boolean).join(' ') || String(intake.full_name || hire.full_name || '').split(/\s+/)[0] || '';
+  const lastName = intake.last_name || String(intake.full_name || hire.full_name || '').split(/\s+/).slice(1).join(' ') || '';
+  const streetFull = [intake.street, intake.apt ? `Apt ${intake.apt}` : ''].filter(Boolean).join(', ');
+  const cityStateZip = [intake.city, intake.state || 'VA', intake.zip].filter(Boolean).join(', ') || intake.city_state_zip || '';
+  const startUs = fmtUsDate(hire.start_date || todayEastern());
+  const va4Ex = String(intake.va4_exemptions ?? '1');
+  const w4Status = String(intake.w4_status || '');
+  const w4Dep = Number(intake.w4_dependents || 0);
+  const w4Extra = Number(intake.w4_extra || 0);
 
-  const recipients = [{ id: '1', placeholder_name: empPlaceholder, name: hire.full_name, email: hire.email, send_email: false }];
-  if (ownerPlaceholder) {
-    recipients.push({ id: '2', placeholder_name: ownerPlaceholder, name: 'Amanda Fekete', email: 'amanda@pricepointoutlet.us', send_email: true });
-  }
+  const safeSlug = String(intake.full_name || hire.full_name || 'Employee').replace(/[^A-Za-z0-9]+/g, '_').slice(0, 40);
+  const offerBase64 = buildOfferLetterPdfBase64(hire, intake);
 
-  const res = await fetch('https://www.signwell.com/api/v1/document_templates/documents/', {
+  const files = [
+    { name: `01_Offer_Letter_${safeSlug}.pdf`, file_base64: offerBase64 },
+    { name: `03_IRS_Form_W4_${safeSlug}.pdf`, file_url: 'https://pricepointoutlet.us/assets/forms/03_IRS_Form_W4.pdf' },
+    { name: `04_VA_Form_VA4_${safeSlug}.pdf`, file_url: 'https://pricepointoutlet.us/assets/forms/04_VA_Form_VA4.pdf' }
+  ];
+
+  // Exact top-left coordinates (612x792 US Letter) extracted from official IRS W-4 & VA-4 AcroForms
+  const offerFields = [
+    { x: 56, y: 702, page: 1, recipient_id: '1', type: 'signature', required: true },
+    { x: 402, y: 706, page: 1, recipient_id: '1', type: 'date', required: true, lock_sign_date: true }
+  ];
+
+  const w4Fields = [
+    { x: 96, y: 95, page: 1, recipient_id: '1', type: 'text', required: false, value: firstAndMi },
+    { x: 276, y: 95, page: 1, recipient_id: '1', type: 'text', required: false, value: lastName },
+    { x: 96, y: 119, page: 1, recipient_id: '1', type: 'text', required: false, value: streetFull },
+    { x: 96, y: 143, page: 1, recipient_id: '1', type: 'text', required: false, value: cityStateZip },
+    { x: 477, y: 95, page: 1, recipient_id: '1', type: 'text', required: true, label: 'Social Security Number', value: '' },
+    { x: 115, y: /married filing jointly/i.test(w4Status) ? 170 : (/head of household/i.test(w4Status) ? 182 : 158), page: 1, recipient_id: '1', type: 'checkbox', required: false, value: true },
+    ...(String(intake.w4_multiple_jobs || '').toUpperCase() === 'YES' ? [{ x: 564, y: 404, page: 1, recipient_id: '1', type: 'checkbox', required: false, value: true }] : []),
+    ...(w4Dep > 0 ? [{ x: 512, y: 516, page: 1, recipient_id: '1', type: 'text', required: false, value: String(w4Dep) }] : []),
+    ...(w4Extra > 0 ? [{ x: 512, y: 606, page: 1, recipient_id: '1', type: 'text', required: false, value: String(w4Extra) }] : []),
+    { x: 105, y: 682, page: 1, recipient_id: '1', type: 'signature', required: true },
+    { x: 477, y: 688, page: 1, recipient_id: '1', type: 'date', required: true, lock_sign_date: true },
+    { x: 96, y: 728, page: 1, recipient_id: '1', type: 'text', required: false, value: 'DP Productions Inc. DBA Price Point Outlet, 7521-E Richmond Rd, Williamsburg, VA 23188' },
+    { x: 391, y: 744, page: 1, recipient_id: '1', type: 'text', required: false, value: startUs },
+    { x: 470, y: 744, page: 1, recipient_id: '1', type: 'text', required: false, value: '82-2440326' }
+  ];
+
+  const va4Fields = [
+    { x: 38, y: 423, page: 1, recipient_id: '1', type: 'text', required: true, label: 'Social Security Number', value: '' },
+    { x: 173, y: 423, page: 1, recipient_id: '1', type: 'text', required: false, value: intake.full_name || hire.full_name || '' },
+    { x: 38, y: 452, page: 1, recipient_id: '1', type: 'text', required: false, value: streetFull },
+    { x: 38, y: 481, page: 1, recipient_id: '1', type: 'text', required: false, value: intake.city || '' },
+    { x: 308, y: 481, page: 1, recipient_id: '1', type: 'text', required: false, value: intake.state || 'VA' },
+    { x: 442, y: 481, page: 1, recipient_id: '1', type: 'text', required: false, value: intake.zip || '' },
+    { x: 493, y: 536, page: 1, recipient_id: '1', type: 'text', required: false, value: va4Ex },
+    { x: 493, y: 581, page: 1, recipient_id: '1', type: 'text', required: false, value: va4Ex },
+    { x: 38, y: 690, page: 1, recipient_id: '1', type: 'signature', required: true },
+    { x: 432, y: 696, page: 1, recipient_id: '1', type: 'date', required: true, lock_sign_date: true }
+  ];
+
+  const res = await fetch('https://www.signwell.com/api/v1/documents/', {
     method: 'POST',
     headers: hdrs,
     body: JSON.stringify({
-      template_id: templateId,
-      name: `Price Point Outlet Onboarding — ${hire.full_name} (${hire.position})`,
-      subject: `Sign your Price Point Outlet onboarding packet (${hire.full_name})`,
-      message: `Welcome to Price Point Outlet! Please complete and sign your onboarding documents via the Employee Portal.`,
+      name: `Price Point Outlet Onboarding — ${intake.full_name || hire.full_name} (${hire.position})`,
+      subject: `Sign your Price Point Outlet onboarding packet (${intake.full_name || hire.full_name})`,
+      message: 'Welcome to Price Point Outlet! Your Offer Letter, Federal W-4, and Virginia VA-4 are pre-filled. Enter your SSN securely inside SignWell and sign each page.',
       embedded_signing: true,
       draft: false,
       test_mode: String(env.SIGNWELL_TEST_MODE || '') === '1',
-      recipients
+      recipients: [{ id: '1', name: intake.full_name || hire.full_name, email: hire.email, send_email: false }],
+      files,
+      fields: [offerFields, w4Fields, va4Fields]
     })
   });
   const j = await res.json().catch(() => ({}));
-  if (!res.ok) return { ok: false, error: `SignWell HTTP ${res.status}: ${j.message || JSON.stringify(j.errors || j).slice(0, 180)}` };
+  if (!res.ok) return { ok: false, error: `SignWell HTTP ${res.status}: ${j.message || JSON.stringify(j.errors || j).slice(0, 220)}` };
   const rec = (j.recipients || []).find((r) => String(r.email || '').toLowerCase() === hire.email.toLowerCase()) || (j.recipients || [])[0] || {};
   return { ok: true, docId: String(j.id || ''), signUrl: String(rec.embedded_signing_url || rec.signing_url || '') };
 }
