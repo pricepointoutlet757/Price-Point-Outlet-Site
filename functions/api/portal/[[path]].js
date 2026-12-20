@@ -1049,37 +1049,39 @@ export async function onRequest(context) {
     const blocks = [];
     if (useOjt) {
       blocks.push(`<div style="padding:12px 14px;border:1px solid #d1fae5;background:#f0fdf4;border-radius:10px;margin:12px 0">
-        <h3 style="margin:0 0 8px;color:#0a2540;font-size:15px">1. Hampton Roads Workforce Council (HRWC) Eligibility Session</h3>
+        <h3 style="margin:0 0 6px;color:#0a2540;font-size:15px">1. Paid On-the-Job Training (OJT) — Virginia Career Works</h3>
+        <p style="margin:0 0 8px;font-size:13.5px;color:#1e293b"><strong>Why we do this:</strong> Price Point Outlet partners with Virginia Career Works (Hampton Roads Workforce Council) to offer a structured, paid hands-on training program for new team members. Completing this quick, free eligibility check before your start date lets us set up your official training plan and gives you access to free local career support.</p>
         <ol style="margin:0;padding-left:18px;line-height:1.6">
-          <li><strong>Watch for HRWC to contact you:</strong> Virginia Career Works — Hampton Roads Workforce Council will call or email you to schedule a quick WIOA eligibility check.</li>
+          <li><strong>Watch for Virginia Career Works to contact you:</strong> A local career navigator will call or email you to schedule a quick eligibility check.</li>
           <li>Create a free job-seeker profile at <a href="https://www.vawc.virginia.gov">vawc.virginia.gov</a> (if you do not already have one).</li>
           <li>Have your <strong>photo ID</strong>, <strong>Social Security card</strong> (or work authorization), and proof of recent income or unemployment ready for your session.</li>
           <li>Need to reach them directly? Call <strong>Virginia Career Works — Williamsburg Center</strong> at <strong>(757) 920-5344</strong> (4601 Opportunity Way, Room 221) and mention <strong>Price Point Outlet OJT</strong>.</li>
-          <li><strong>After HRWC approves you:</strong> Reply to this email to let Amanda know. She will finalize the HRWC Training Agreement and send your official job offer via the Employee Portal.</li>
+          <li><strong>After they confirm your eligibility:</strong> Reply to this email to let Amanda know. She will finalize your training plan and send your official job offer via the Employee Portal.</li>
         </ol>
       </div>`);
     }
     if (useWotc) {
       blocks.push(`<div style="padding:12px 14px;border:1px solid #fef3c7;background:#fffbeb;border-radius:10px;margin:12px 0">
-        <h3 style="margin:0 0 8px;color:#0a2540;font-size:15px">2. Federal WOTC Pre-Screening (IRS Form 8850 — Page 1 Only)</h3>
+        <h3 style="margin:0 0 6px;color:#0a2540;font-size:15px">2. Quick 1-Page Federal Workforce Pre-Screening (IRS Form 8850)</h3>
+        <p style="margin:0 0 8px;font-size:13.5px;color:#1e293b"><strong>Why we do this:</strong> As a growing local Virginia small business, we participate in a federal workforce program that supports local hiring. This 1-page form is completely voluntary, confidential, and takes about 2 minutes — federal rules just require it to be signed before we issue your official job offer.</p>
         <ol style="margin:0;padding-left:18px;line-height:1.6">
           <li>Download <a href="https://www.irs.gov/pub/irs-pdf/f8850.pdf">IRS Form 8850 (PDF)</a>.</li>
-          <li>Complete <strong>Page 1 only</strong> (name, address, SSN, and check any statements 1–7 that apply). This form is voluntary, confidential, and does not affect hiring.</li>
+          <li>Complete <strong>Page 1 only</strong> (name, address, SSN, and check any statements 1–7 that apply). Your answers stay confidential and do not affect your hiring decision.</li>
           <li>Sign and date Page 1 <strong>today (on or before your job offer date)</strong>.</li>
           <li><strong>After you sign Page 1:</strong> Reply to this email with a photo or scan attached (or bring it to Price Point Outlet). You can also upload it inside the Employee Portal once your offer is issued.</li>
         </ol>
       </div>`);
     }
-    const progLabel = [useOjt ? 'HRWC OJT' : '', useWotc ? 'WOTC Form 8850' : ''].filter(Boolean).join(' & ');
+    const progLabel = [useOjt ? 'Virginia Career Works OJT' : '', useWotc ? 'Form 8850' : ''].filter(Boolean).join(' & ');
     const emailRes = await sendPortalEmail(env, {
       to: candEmail,
       subject: `Price Point Outlet — Quick Pre-Offer Step (${progLabel})`,
       html: onboardingEmailHtml({
-        heading: `Pre-Offer Next Steps for ${escHtml(candName)}`,
+        heading: `Welcome to Your Next Step, ${escHtml(candName)}!`,
         lead: `Price Point Outlet · Williamsburg, VA (${progLabel})`,
-        body: `<p>Hi ${escHtml(candName)},</p><p>Before we send your official job offer and Employee Portal invite, please complete the quick step(s) below. Once complete, reply to this email so Amanda can unlock your offer right away.</p>${blocks.join('')}`,
+        body: `<p>Hi ${escHtml(candName)},</p><p>We are excited about moving forward with you at Price Point Outlet! Before we send your official job offer and Employee Portal invite, please complete the quick pre-offer step(s) below. Reply to this email once done so Amanda can send your offer right away.</p>${blocks.join('')}`,
         ctaText: 'Visit Price Point Outlet',
-        ctaUrl: 'https://pricepointoutlet.us/portal/'
+        ctaUrl: 'https://pricepointoutlet.us'
       })
     });
 
