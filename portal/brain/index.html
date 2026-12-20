@@ -229,7 +229,14 @@
             <h3 style="margin:0;font-size:15px">Step 1: Pre-Offer Compliance Gate (Required Before Issuing Offer)</h3>
             <button class="pill outline" type="button" id="cancelGateBtn" style="padding:3px 10px;font-size:12px">Cancel</button>
           </div>
-          <p class="small muted" style="margin:0 0 12px">Complete both checks below before you issue an offer. You must confirm all active program steps before the Offer Form unlocks.</p>
+          <p class="small muted" style="margin:0 0 10px">Enter the candidate's basic info once below (auto-fills Step 2), then complete both program checks before unlocking the Offer Form.</p>
+
+          <!-- Candidate Info Bar (top of Step 1, auto-carries into Step 2) -->
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-bottom:12px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:rgba(255,255,255,.02)">
+            <label class="field"><span>Candidate Name</span><input id="preCandName" maxlength="140" placeholder="Jane Doe" /></label>
+            <label class="field"><span>Candidate Email</span><input type="email" id="preCandEmail" maxlength="160" placeholder="candidate@gmail.com" /></label>
+            <label class="field"><span>Candidate Phone</span><input type="tel" id="preCandPhone" maxlength="40" placeholder="(757) 555-0100" /></label>
+          </div>
 
           <!-- Gate A: HRWC Policy 412 OJT -->
           <div style="padding:10px 12px;border:1px solid var(--border);border-radius:10px;margin-bottom:10px">
@@ -273,6 +280,18 @@
               </div>
             </details>
             <div id="gateOjtSteps" class="hidden" style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);font-size:12.5px;line-height:1.5">
+              <div style="padding:10px 12px;border:1px solid rgba(0,208,156,.35);background:rgba(0,208,156,.06);border-radius:10px;margin-bottom:10px">
+                <div style="font-weight:700;font-size:13px;margin-bottom:6px">1-Click HRWC OJT Automation (Auto-Carries to Step 2)</div>
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;align-items:end">
+                  <label class="field"><span>Proposed Pay ($/hr, $15.50+)</span><input id="preCandRate" maxlength="12" placeholder="16.00" /></label>
+                  <label class="field"><span>Target Start Date</span><input type="date" id="preCandStart" /></label>
+                  <label class="field"><span>Proposed Position</span><input id="preCandPos" maxlength="160" value="Warehouse &amp; Inventory Operations Associate" /></label>
+                </div>
+                <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:10px">
+                  <label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;cursor:pointer"><input type="checkbox" id="chkSendToHrwc" /> <span>Also email OJT Enrollment Request directly to <strong>LJ Fogarty (HRWC)</strong> (uncheck during tests)</span></label>
+                  <button class="pill mint" type="button" id="sendOjtEmailBtn">Send HRWC OJT Packet</button>
+                </div>
+              </div>
               <div style="font-weight:700;color:var(--yellow);margin-bottom:4px">STOP — Confirm Both Items Before Unlocking Offer Form:</div>
               <label style="display:flex;align-items:flex-start;gap:8px;margin-bottom:4px;cursor:pointer"><input type="checkbox" id="chkOjtEligible" style="margin-top:3px" /> <span>Confirmed: HRWC verified candidate WIOA eligibility.</span></label>
               <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer"><input type="checkbox" id="chkOjtSigned" style="margin-top:3px" /> <span>Confirmed: HRWC countersigned the OJT Training Agreement (or gave written approval to issue offer).</span></label>
@@ -318,26 +337,15 @@
               </div>
             </details>
             <div id="gateWotcSteps" class="hidden" style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);font-size:12.5px;line-height:1.5">
+              <div style="padding:10px 12px;border:1px solid rgba(0,208,156,.35);background:rgba(0,208,156,.06);border-radius:10px;margin-bottom:10px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px">
+                <div>
+                  <div style="font-weight:700;font-size:13px">1-Click Federal WOTC Pre-Screening Automation</div>
+                  <div class="small muted">Emails the candidate <code>IRS Form 8850</code> (Page 1 PDF) with ASD-STE100 steps to sign today before the offer.</div>
+                </div>
+                <button class="pill mint" type="button" id="sendWotcEmailBtn">Email WOTC Form 8850 to Candidate</button>
+              </div>
               <div style="font-weight:700;color:var(--yellow);margin-bottom:4px">STOP — Confirm Before Unlocking Offer Form:</div>
               <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer"><input type="checkbox" id="chkWotcSigned" style="margin-top:3px" /> <span>Confirmed: Candidate signed and dated IRS Form 8850 Page 1 on or before today's offer date.</span></label>
-            </div>
-          </div>
-
-          <!-- Automated Pre-Offer Candidate & HRWC Email Sender (shows when OJT or WOTC = Yes) -->
-          <div id="preOfferEmailBox" class="hidden" style="padding:10px 12px;border:1px solid rgba(0,208,156,.35);background:rgba(0,208,156,.06);border-radius:10px;margin-bottom:12px">
-            <div style="font-weight:700;font-size:13px;margin-bottom:4px">1-Click Pre-Offer Automation (Emails Candidate &amp; Optional HRWC Request — Auto-Carries to Step 2)</div>
-            <p class="small muted" style="margin:0 0 8px">Enter candidate details once below. Everything carries into Step 2 automatically so you never type it twice.</p>
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;align-items:end">
-              <label class="field"><span>Candidate Name</span><input id="preCandName" maxlength="140" placeholder="Jane Doe" /></label>
-              <label class="field"><span>Candidate Email</span><input type="email" id="preCandEmail" maxlength="160" placeholder="candidate@gmail.com" /></label>
-              <label class="field"><span>Candidate Phone</span><input type="tel" id="preCandPhone" maxlength="40" placeholder="(757) 555-0100" /></label>
-              <label class="field" id="preOjtRateWrap"><span>Proposed Pay ($/hr)</span><input id="preCandRate" maxlength="12" placeholder="16.00" /></label>
-              <label class="field" id="preOjtStartWrap"><span>Target Start Date</span><input type="date" id="preCandStart" /></label>
-              <label class="field" id="preOjtPosWrap"><span>Proposed Position</span><input id="preCandPos" maxlength="160" value="Warehouse &amp; Inventory Operations Associate" /></label>
-            </div>
-            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:10px">
-              <label id="sendToHrwcWrap" class="hidden" style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;cursor:pointer"><input type="checkbox" id="chkSendToHrwc" /> <span>Also email OJT Enrollment Request directly to <strong>LJ Fogarty (HRWC)</strong> (leave unchecked during tests)</span></label>
-              <button class="pill mint" type="button" id="sendPreOfferEmailBtn">Send Pre-Offer Packet Now</button>
             </div>
           </div>
 
@@ -590,6 +598,6 @@
     </main>
   </div>
 
-  <script type="module" src="/portal/assets/portal-brain.js?v=20261220f"></script>
+  <script type="module" src="/portal/assets/portal-brain.js?v=20261220g"></script>
 </body>
 </html>
