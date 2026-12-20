@@ -14,7 +14,7 @@ crons = [
   "30 6 * * *",   # Nightly 06:30 UTC (1:30 AM EST / 2:30 AM EDT) -> PPO Books Master -> D1 monthly_metrics
   "0 7 * * *",    # Nightly 07:00 UTC (2:00 AM EST / 3:00 AM EDT) -> Drive backup + Tier 3 lint (batched lookups)
   "0 11 * * *",   # Daily 11:00 UTC (6:00 AM EST / 7:00 AM EDT) -> GBP Hours + Compliance Deadlines Calendar sync
-  "0 13 * * MON"  # Mondays 13:00 UTC (8:00 AM EST / 9:00 AM EDT) -> Weekly Corporate Brain review email
+  "0 0 * * MON"   # Sundays 7:00 PM EST / 8:00 PM EDT (00:00 UTC Mon) -> Weekly Corporate Brain & Traffic review email
 ]
 
 [vars]

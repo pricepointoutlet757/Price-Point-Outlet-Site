@@ -573,11 +573,12 @@ export async function fetchWeeklyTraffic(env) {
   const gscUrl = 'https://www.googleapis.com/webmasters/v3/sites/sc-domain%3Apricepointoutlet.us/searchAnalytics/query';
   const gscPost = (body) => fetch(gscUrl, { method: 'POST', headers: { ...auth, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 
-  const [perfRes, pageRes, prevPageRes, queryRes] = await Promise.all([
+  const [perfRes, pageRes, prevPageRes, queryRes, devRes] = await Promise.all([
     fetch(perfUrl.toString(), { headers: auth }).catch(() => null),
     gscPost({ startDate: curStartIso, endDate: endIso, dimensions: ['page'], rowLimit: 25 }).catch(() => null),
     gscPost({ startDate: iso(prevStart), endDate: iso(prevEnd), dimensions: ['page'], rowLimit: 25 }).catch(() => null),
-    gscPost({ startDate: curStartIso, endDate: endIso, dimensions: ['query'], rowLimit: 10 }).catch(() => null)
+    gscPost({ startDate: curStartIso, endDate: endIso, dimensions: ['query'], rowLimit: 10 }).catch(() => null),
+    gscPost({ startDate: curStartIso, endDate: endIso, dimensions: ['device'], rowLimit: 5 }).catch(() => null)
   ]);
 
   let gbp = null;
@@ -590,12 +591,14 @@ export async function fetchWeeklyTraffic(env) {
     const pJson = await pageRes.json().catch(() => ({}));
     const ppJson = prevPageRes && prevPageRes.ok ? await prevPageRes.json().catch(() => ({})) : {};
     const qJson = queryRes && queryRes.ok ? await queryRes.json().catch(() => ({})) : {};
+    const dJson = devRes && devRes.ok ? await devRes.json().catch(() => ({})) : {};
     const rows = pJson.rows || [];
     const prevRows = ppJson.rows || [];
     gsc = {
       clicks: rows.reduce((a, r) => a + (r.clicks || 0), 0),
       impressions: rows.reduce((a, r) => a + (r.impressions || 0), 0),
       prevClicks: prevRows.reduce((a, r) => a + (r.clicks || 0), 0),
+      devices: (dJson.rows || []).map((r) => ({ device: String(r.keys?.[0] || '').toLowerCase(), clicks: r.clicks || 0, impressions: r.impressions || 0 })),
       topPages: rows.map((r) => ({ page: r.keys?.[0] || '/', clicks: r.clicks || 0, impressions: r.impressions || 0 })),
       topQueries: (qJson.rows || []).map((r) => ({ query: r.keys?.[0] || '', clicks: r.clicks || 0, impressions: r.impressions || 0, position: Number(r.position || 0) }))
     };
@@ -785,7 +788,7 @@ export default {
           await record(env, true, summary);
           return;
         }
-        if (event.cron === '0 13 * * MON') {
+        if (event.cron === '0 0 * * MON' || event.cron === '0 13 * * MON') {
           const summary = await sendWeeklyReview(env);
           await record(env, true, summary);
           return;

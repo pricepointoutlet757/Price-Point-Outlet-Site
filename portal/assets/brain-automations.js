@@ -261,26 +261,24 @@ function gbpDateIso(d) {
  * Split a 14-day GBP Performance multiDailyMetricTimeSeries into current 7d vs prior 7d totals.
  */
 export function summarizeGbpTraffic({ perfJson, curStartIso }) {
-  const cur = { searchImp: 0, mapsImp: 0, websiteClicks: 0, directions: 0, calls: 0 };
-  const prev = { searchImp: 0, mapsImp: 0, websiteClicks: 0, directions: 0, calls: 0 };
-  const mapMetric = (m) => {
-    if (m === 'BUSINESS_IMPRESSIONS_DESKTOP_SEARCH' || m === 'BUSINESS_IMPRESSIONS_MOBILE_SEARCH') return 'searchImp';
-    if (m === 'BUSINESS_IMPRESSIONS_DESKTOP_MAPS' || m === 'BUSINESS_IMPRESSIONS_MOBILE_MAPS') return 'mapsImp';
-    if (m === 'WEBSITE_CLICKS') return 'websiteClicks';
-    if (m === 'BUSINESS_DIRECTION_REQUESTS') return 'directions';
-    if (m === 'CALL_CLICKS') return 'calls';
-    return '';
-  };
+  const cur = { searchImp: 0, mapsImp: 0, mobileImp: 0, desktopImp: 0, websiteClicks: 0, directions: 0, calls: 0 };
+  const prev = { searchImp: 0, mapsImp: 0, mobileImp: 0, desktopImp: 0, websiteClicks: 0, directions: 0, calls: 0 };
   for (const group of (perfJson?.multiDailyMetricTimeSeries || [])) {
     for (const series of (group?.dailyMetricTimeSeries || [])) {
-      const bucket = mapMetric(series?.dailyMetric);
-      if (!bucket) continue;
+      const m = series?.dailyMetric;
+      if (!m) continue;
       for (const dv of (series?.timeSeries?.datedValues || [])) {
         const iso = gbpDateIso(dv?.date);
         const val = Number(dv?.value || 0);
         if (!iso || Number.isNaN(val)) continue;
-        if (iso >= curStartIso) cur[bucket] += val;
-        else prev[bucket] += val;
+        const t = iso >= curStartIso ? cur : prev;
+        if (m === 'BUSINESS_IMPRESSIONS_MOBILE_SEARCH') { t.searchImp += val; t.mobileImp += val; }
+        else if (m === 'BUSINESS_IMPRESSIONS_DESKTOP_SEARCH') { t.searchImp += val; t.desktopImp += val; }
+        else if (m === 'BUSINESS_IMPRESSIONS_MOBILE_MAPS') { t.mapsImp += val; t.mobileImp += val; }
+        else if (m === 'BUSINESS_IMPRESSIONS_DESKTOP_MAPS') { t.mapsImp += val; t.desktopImp += val; }
+        else if (m === 'WEBSITE_CLICKS') t.websiteClicks += val;
+        else if (m === 'BUSINESS_DIRECTION_REQUESTS') t.directions += val;
+        else if (m === 'CALL_CLICKS') t.calls += val;
       }
     }
   }
@@ -305,8 +303,11 @@ export function renderWeeklyTrafficHtml(traffic) {
   const parts = [`<h2 style="font-size:15px;color:#ff1fa9;margin:18px 0 6px">4. Weekly Google Business Profile &amp; Website Traffic (${esc(traffic.windowLabel || 'Last 7d')})</h2>`];
   if (traffic.gbp) {
     const { cur, prev } = traffic.gbp;
+    const mobPct = cur.totalImp ? Math.round((cur.mobileImp / cur.totalImp) * 100) : 0;
+    const deskPct = cur.totalImp ? 100 - mobPct : 0;
     parts.push(table(['Google Business Profile Metric', 'This Week (7d)', 'Prior 7d', 'WoW'], [
       row(['<strong>Total Google Views (Search + Maps)</strong>', cur.totalImp.toLocaleString('en-US'), prev.totalImp.toLocaleString('en-US'), fmtDelta(cur.totalImp, prev.totalImp)]),
+      row(['&nbsp;&nbsp;↳ Mobile / Desktop Views', `${cur.mobileImp.toLocaleString('en-US')} (${mobPct}%) / ${cur.desktopImp.toLocaleString('en-US')} (${deskPct}%)`, `${prev.mobileImp.toLocaleString('en-US')} / ${prev.desktopImp.toLocaleString('en-US')}`, '—']),
       row(['&nbsp;&nbsp;↳ Google Search / Google Maps', `${cur.searchImp.toLocaleString('en-US')} / ${cur.mapsImp.toLocaleString('en-US')}`, `${prev.searchImp.toLocaleString('en-US')} / ${prev.mapsImp.toLocaleString('en-US')}`, '—']),
       row(['<strong>Website Clicks (from Google)</strong>', cur.websiteClicks.toLocaleString('en-US'), prev.websiteClicks.toLocaleString('en-US'), fmtDelta(cur.websiteClicks, prev.websiteClicks)]),
       row(['<strong>Driving Direction Requests</strong>', cur.directions.toLocaleString('en-US'), prev.directions.toLocaleString('en-US'), fmtDelta(cur.directions, prev.directions)]),
@@ -316,7 +317,10 @@ export function renderWeeklyTrafficHtml(traffic) {
   if (traffic.gsc) {
     const g = traffic.gsc;
     const ctr = g.impressions ? `${((g.clicks / g.impressions) * 100).toFixed(1)}%` : '0.0%';
-    parts.push(`<p style="font-size:13px;margin:6px 0"><strong>Website Organic Search (pricepointoutlet.us):</strong> ${g.clicks.toLocaleString('en-US')} clicks (${fmtDelta(g.clicks, g.prevClicks)} WoW) · ${g.impressions.toLocaleString('en-US')} impressions · ${ctr} CTR</p>`);
+    const devText = g.devices?.length
+      ? ` · Devices: ${g.devices.map((d) => `${d.device} ${d.clicks} clicks / ${d.impressions} imp`).join(', ')}`
+      : '';
+    parts.push(`<p style="font-size:13px;margin:6px 0"><strong>Website Organic Search (pricepointoutlet.us):</strong> ${g.clicks.toLocaleString('en-US')} clicks (${fmtDelta(g.clicks, g.prevClicks)} WoW) · ${g.impressions.toLocaleString('en-US')} impressions · ${ctr} CTR${esc(devText)}</p>`);
     if (g.topPages?.length) {
       parts.push(table(['Top Website Pages (7d)', 'Clicks', 'Impressions'], g.topPages.slice(0, 6).map((p) => row([esc(p.page.replace(/^https?:\/\/[^/]+/, '') || '/'), String(p.clicks), String(p.impressions)]))));
     }
