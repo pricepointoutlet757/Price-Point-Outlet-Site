@@ -23,7 +23,9 @@ import {
   parsePpoBooksCsv,
   parseOnboardingSheets,
   normalizeStartDateIso,
-  addDaysIso
+  addDaysIso,
+  summarizeGbpTraffic,
+  renderWeeklyTrafficHtml
 } from '../../../portal/assets/brain-automations.js';
 
 const WIKI_FOLDER = '00_CORPORATE_WIKI';
@@ -507,7 +509,7 @@ export async function runOnboardingWatcher(env) {
   return `ONBOARDING WATCH: ${candidates.length} intake row(s) checked, ${newHires} new hire(s) processed`;
 }
 
-export function buildWeeklyReviewHtml({ date, lint, todos, decisions }) {
+export function buildWeeklyReviewHtml({ date, lint, todos, decisions, traffic = null }) {
   const activeTodos = (todos || []).filter((t) => t.status !== 'DONE');
   const highTodos = activeTodos.filter((t) => t.priority === 'HIGH');
   const dueSoonTodos = activeTodos.filter((t) => t.due_date && t.due_date <= addDays(date, 14));
@@ -522,7 +524,7 @@ export function buildWeeklyReviewHtml({ date, lint, todos, decisions }) {
   return `<!doctype html><html><body style="font-family:Arial,sans-serif;color:#0a2540;max-width:720px;margin:0 auto;padding:16px">
 <div style="background:#0a2540;color:#fff;padding:16px 20px;border-radius:14px;border-bottom:4px solid #ff1fa9">
   <h1 style="margin:0;font-size:20px;color:#ffde59">Price Point Outlet — Monday Corporate Brain Review</h1>
-  <p style="margin:6px 0 0;font-size:13px;color:#e2e8f0">${escapeHtml(date)} · Zero-AI automated compliance digest · <a href="https://pricepointoutlet.us/portal/brain/" style="color:#00d09c">Open Corporate Brain ↗</a></p>
+  <p style="margin:6px 0 0;font-size:13px;color:#e2e8f0">${escapeHtml(date)} · Zero-AI automated compliance &amp; traffic digest · <a href="https://pricepointoutlet.us/portal/brain/" style="color:#00d09c">Open Corporate Brain ↗</a></p>
 </div>
 <p style="font-size:13px;margin:14px 0"><strong>Health:</strong> ${lint.errors.length} lint error(s), ${lint.warnings.length} warning(s) · <strong>Active tasks:</strong> ${activeTodos.length} (${highTodos.length} HIGH) · <strong>Decisions to review:</strong> ${revisitDecs.length}</p>
 <h2 style="font-size:15px;color:#ff1fa9;margin:16px 0 6px">1. Deadline &amp; Credential Radar Alerts</h2>
@@ -531,8 +533,74 @@ ${table(['Milestone', 'Due', 'Days Left', 'Status'], radarAlerts.map((r) => row(
 ${table(['ID', 'Priority', 'Status', 'Task', 'Due'], [...new Map([...dueSoonTodos, ...highTodos].map((t) => [t.id, t])).values()].map((t) => row([escapeHtml(t.id), escapeHtml(t.priority), escapeHtml(t.status), escapeHtml(t.title), escapeHtml(t.due_date || '—')])))}
 <h2 style="font-size:15px;color:#ff1fa9;margin:16px 0 6px">3. Decisions Due for Review</h2>
 ${table(['ID', 'Status', 'Decision', 'Review Date'], revisitDecs.map((d) => row([escapeHtml(d.id), escapeHtml(d.status), escapeHtml(d.title), escapeHtml(d.review_date || '—')])))}
+${renderWeeklyTrafficHtml(traffic)}
 <p style="font-size:11px;color:#64748b;border-top:1px solid #e2e8f0;padding-top:10px">Automated weekly digest from Cloudflare Worker <code>ppo-brain-backup</code>. Zero AI tokens used.</p>
 </body></html>`;
+}
+
+export async function fetchWeeklyTraffic(env) {
+  const gbpRefresh = String(env.GBP_REFRESH_TOKEN || '').trim();
+  const gbpLoc = String(env.GBP_LOCATION_NAME || '').trim();
+  if (!gbpRefresh || !gbpLoc || !env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET) return null;
+
+  const token = await getAccessToken(env, gbpRefresh);
+  const auth = { Accept: 'application/json', Authorization: `Bearer ${token}` };
+  const locMatch = gbpLoc.match(/(locations\/[^/]+)/);
+  const locPath = locMatch ? locMatch[1] : `locations/${gbpLoc}`;
+
+  // 3-day reporting lag for Google Business Profile & Search Console
+  const end = new Date(Date.now() - 3 * 86400000);
+  const curStart = new Date(end.getTime() - 6 * 86400000);
+  const prevStart = new Date(end.getTime() - 13 * 86400000);
+  const prevEnd = new Date(end.getTime() - 7 * 86400000);
+  const iso = (d) => d.toISOString().slice(0, 10);
+  const curStartIso = iso(curStart);
+  const endIso = iso(end);
+
+  const perfUrl = new URL(`https://businessprofileperformance.googleapis.com/v1/${locPath}:fetchMultiDailyMetricsTimeSeries`);
+  for (const m of [
+    'BUSINESS_DIRECTION_REQUESTS', 'CALL_CLICKS', 'WEBSITE_CLICKS',
+    'BUSINESS_IMPRESSIONS_DESKTOP_MAPS', 'BUSINESS_IMPRESSIONS_MOBILE_MAPS',
+    'BUSINESS_IMPRESSIONS_DESKTOP_SEARCH', 'BUSINESS_IMPRESSIONS_MOBILE_SEARCH'
+  ]) perfUrl.searchParams.append('dailyMetrics', m);
+  perfUrl.searchParams.set('dailyRange.start_date.year', String(prevStart.getUTCFullYear()));
+  perfUrl.searchParams.set('dailyRange.start_date.month', String(prevStart.getUTCMonth() + 1));
+  perfUrl.searchParams.set('dailyRange.start_date.day', String(prevStart.getUTCDate()));
+  perfUrl.searchParams.set('dailyRange.end_date.year', String(end.getUTCFullYear()));
+  perfUrl.searchParams.set('dailyRange.end_date.month', String(end.getUTCMonth() + 1));
+  perfUrl.searchParams.set('dailyRange.end_date.day', String(end.getUTCDate()));
+
+  const gscUrl = 'https://www.googleapis.com/webmasters/v3/sites/sc-domain%3Apricepointoutlet.us/searchAnalytics/query';
+  const gscPost = (body) => fetch(gscUrl, { method: 'POST', headers: { ...auth, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+
+  const [perfRes, pageRes, prevPageRes, queryRes] = await Promise.all([
+    fetch(perfUrl.toString(), { headers: auth }).catch(() => null),
+    gscPost({ startDate: curStartIso, endDate: endIso, dimensions: ['page'], rowLimit: 25 }).catch(() => null),
+    gscPost({ startDate: iso(prevStart), endDate: iso(prevEnd), dimensions: ['page'], rowLimit: 25 }).catch(() => null),
+    gscPost({ startDate: curStartIso, endDate: endIso, dimensions: ['query'], rowLimit: 10 }).catch(() => null)
+  ]);
+
+  let gbp = null;
+  if (perfRes && perfRes.ok) {
+    gbp = summarizeGbpTraffic({ perfJson: await perfRes.json().catch(() => ({})), curStartIso });
+  }
+
+  let gsc = null;
+  if (pageRes && pageRes.ok) {
+    const pJson = await pageRes.json().catch(() => ({}));
+    const ppJson = prevPageRes && prevPageRes.ok ? await prevPageRes.json().catch(() => ({})) : {};
+    const qJson = queryRes && queryRes.ok ? await queryRes.json().catch(() => ({})) : {};
+    const rows = pJson.rows || [];
+    const prevRows = ppJson.rows || [];
+    gsc = {
+      clicks: rows.reduce((a, r) => a + (r.clicks || 0), 0),
+      impressions: rows.reduce((a, r) => a + (r.impressions || 0), 0),
+      prevClicks: prevRows.reduce((a, r) => a + (r.clicks || 0), 0),
+      topPages: rows.map((r) => ({ page: r.keys?.[0] || '/', clicks: r.clicks || 0, impressions: r.impressions || 0 })),
+      topQueries: (qJson.rows || []).map((r) => ({ query: r.keys?.[0] || '', clicks: r.clicks || 0, impressions: r.impressions || 0, position: Number(r.position || 0) }))
+    };
+  }
+  return (gbp || gsc) ? { windowLabel: `${curStartIso} to ${endIso}`, gbp, gsc } : null;
 }
 
 function addDays(isoDate, days) {
@@ -594,7 +662,8 @@ export async function sendWeeklyReview(env) {
 
   const date = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date());
   const lint = lintCorpus(docs);
-  const html = buildWeeklyReviewHtml({ date, lint, todos, decisions });
+  const traffic = await fetchWeeklyTraffic(env).catch(() => null);
+  const html = buildWeeklyReviewHtml({ date, lint, todos, decisions, traffic });
   const subject = `PPO Corporate Brain Weekly Review (${date}) — ${lint.errors.length} err, ${todos.filter((t) => t.status !== 'DONE').length} active tasks`;
   const json = await sendGmailHtml(env, { to, subject, html });
   return `WEEKLY EMAIL SENT (${date}) · msg ${json?.id || 'ok'} · ${todos.filter((t) => t.status !== 'DONE').length} active tasks`;

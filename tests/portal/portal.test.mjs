@@ -9,7 +9,7 @@ import { buildDriveLinkIndex, autoLinkDriveHtml, linkifyEvidenceText } from '../
 import { buildGbpCalendarDays } from '../../portal/assets/gbp-hours.js';
 import { renderTodosMarkdown, renderDecisionsMarkdown, renderContactsMarkdown, renderAccountsMarkdown, renderMetricsMarkdown, buildWeeklyReviewHtml } from '../../workers/brain-backup/src/index.js';
 import { buildGmailQuery, matchInboxRule, parseEmailDate } from '../../portal/assets/inbox-rules.js';
-import { isTier1InboxAlert, buildTier1AlertHtml, buildDeadlineEvents, parsePpoBooksCsv, parseOnboardingSheets, normalizeStartDateIso } from '../../portal/assets/brain-automations.js';
+import { isTier1InboxAlert, buildTier1AlertHtml, buildDeadlineEvents, parsePpoBooksCsv, parseOnboardingSheets, normalizeStartDateIso, summarizeGbpTraffic, renderWeeklyTrafficHtml } from '../../portal/assets/brain-automations.js';
 
 const LOG = (rows) => `# 07\n<!-- ACTIVITY_LOG_TABLE_START -->\n| Date | C | E | V |\n| :--- | :--- | :--- | :--- |\n${rows.map((d) => `| **\`${d}\`** | Cat | Event | Ref |`).join('\n')}\n<!-- ACTIVITY_LOG_TABLE_END -->\n`;
 
@@ -208,4 +208,21 @@ test('brain-automations: Tier-1 alerts, deadline calendar builder, PPO Books CSV
   assert.equal(hires.length, 1);
   assert.equal(hires[0].rate, '16.50');
   assert.equal(normalizeStartDateIso(hires[0].startDate, '2027-01-05'), '2027-01-15');
+
+  const gbpSum = summarizeGbpTraffic({
+    curStartIso: '2026-12-11',
+    perfJson: {
+      multiDailyMetricTimeSeries: [{
+        dailyMetricTimeSeries: [
+          { dailyMetric: 'BUSINESS_IMPRESSIONS_MOBILE_SEARCH', timeSeries: { datedValues: [{ date: { year: 2026, month: 12, day: 10 }, value: '50' }, { date: { year: 2026, month: 12, day: 12 }, value: '120' }] } },
+          { dailyMetric: 'WEBSITE_CLICKS', timeSeries: { datedValues: [{ date: { year: 2026, month: 12, day: 12 }, value: '25' }] } }
+        ]
+      }]
+    }
+  });
+  assert.equal(gbpSum.cur.totalImp, 120);
+  assert.equal(gbpSum.prev.totalImp, 50);
+  const trafficHtml = renderWeeklyTrafficHtml({ windowLabel: '2026-12-11 to 2026-12-17', gbp: gbpSum, gsc: { clicks: 40, prevClicks: 30, impressions: 500, topPages: [{ page: 'https://pricepointoutlet.us/visit', clicks: 20, impressions: 200 }], topQueries: [{ query: 'price point outlet', clicks: 15, impressions: 100, position: 1.2 }] } });
+  assert.ok(trafficHtml.includes('Total Google Views'));
+  assert.ok(trafficHtml.includes('/visit'));
 });

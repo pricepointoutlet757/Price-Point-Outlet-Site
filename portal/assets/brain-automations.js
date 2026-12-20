@@ -252,4 +252,79 @@ export function normalizeStartDateIso(rawDate, fallbackIso) {
   return fallbackIso;
 }
 
+function gbpDateIso(d) {
+  if (!d || !d.year || !d.month || !d.day) return '';
+  return `${d.year}-${String(d.month).padStart(2, '0')}-${String(d.day).padStart(2, '0')}`;
+}
+
+/**
+ * Split a 14-day GBP Performance multiDailyMetricTimeSeries into current 7d vs prior 7d totals.
+ */
+export function summarizeGbpTraffic({ perfJson, curStartIso }) {
+  const cur = { searchImp: 0, mapsImp: 0, websiteClicks: 0, directions: 0, calls: 0 };
+  const prev = { searchImp: 0, mapsImp: 0, websiteClicks: 0, directions: 0, calls: 0 };
+  const mapMetric = (m) => {
+    if (m === 'BUSINESS_IMPRESSIONS_DESKTOP_SEARCH' || m === 'BUSINESS_IMPRESSIONS_MOBILE_SEARCH') return 'searchImp';
+    if (m === 'BUSINESS_IMPRESSIONS_DESKTOP_MAPS' || m === 'BUSINESS_IMPRESSIONS_MOBILE_MAPS') return 'mapsImp';
+    if (m === 'WEBSITE_CLICKS') return 'websiteClicks';
+    if (m === 'BUSINESS_DIRECTION_REQUESTS') return 'directions';
+    if (m === 'CALL_CLICKS') return 'calls';
+    return '';
+  };
+  for (const group of (perfJson?.multiDailyMetricTimeSeries || [])) {
+    for (const series of (group?.dailyMetricTimeSeries || [])) {
+      const bucket = mapMetric(series?.dailyMetric);
+      if (!bucket) continue;
+      for (const dv of (series?.timeSeries?.datedValues || [])) {
+        const iso = gbpDateIso(dv?.date);
+        const val = Number(dv?.value || 0);
+        if (!iso || Number.isNaN(val)) continue;
+        if (iso >= curStartIso) cur[bucket] += val;
+        else prev[bucket] += val;
+      }
+    }
+  }
+  cur.totalImp = cur.searchImp + cur.mapsImp;
+  prev.totalImp = prev.searchImp + prev.mapsImp;
+  return { cur, prev };
+}
+
+function fmtDelta(cur, prev) {
+  if (!prev) return cur > 0 ? '+100%' : '—';
+  const pct = Math.round(((cur - prev) / prev) * 100);
+  return `${pct >= 0 ? '+' : ''}${pct}%`;
+}
+
+export function renderWeeklyTrafficHtml(traffic) {
+  if (!traffic) return '';
+  const row = (cols) => `<tr>${cols.map((c) => `<td style="border:1px solid #e2e8f0;padding:6px 8px;vertical-align:top">${c}</td>`).join('')}</tr>`;
+  const table = (heads, rows) => rows.length
+    ? `<table style="border-collapse:collapse;width:100%;font-size:13px;margin:8px 0 14px"><thead><tr>${heads.map((h) => `<th style="background:#0a2540;color:#fff;text-align:left;padding:6px 8px">${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`
+    : `<p style="color:#475569;font-size:13px;margin:4px 0 12px">No data in window.</p>`;
+
+  const parts = [`<h2 style="font-size:15px;color:#ff1fa9;margin:18px 0 6px">4. Weekly Google Business Profile &amp; Website Traffic (${esc(traffic.windowLabel || 'Last 7d')})</h2>`];
+  if (traffic.gbp) {
+    const { cur, prev } = traffic.gbp;
+    parts.push(table(['Google Business Profile Metric', 'This Week (7d)', 'Prior 7d', 'WoW'], [
+      row(['<strong>Total Google Views (Search + Maps)</strong>', cur.totalImp.toLocaleString('en-US'), prev.totalImp.toLocaleString('en-US'), fmtDelta(cur.totalImp, prev.totalImp)]),
+      row(['&nbsp;&nbsp;↳ Google Search / Google Maps', `${cur.searchImp.toLocaleString('en-US')} / ${cur.mapsImp.toLocaleString('en-US')}`, `${prev.searchImp.toLocaleString('en-US')} / ${prev.mapsImp.toLocaleString('en-US')}`, '—']),
+      row(['<strong>Website Clicks (from Google)</strong>', cur.websiteClicks.toLocaleString('en-US'), prev.websiteClicks.toLocaleString('en-US'), fmtDelta(cur.websiteClicks, prev.websiteClicks)]),
+      row(['<strong>Driving Direction Requests</strong>', cur.directions.toLocaleString('en-US'), prev.directions.toLocaleString('en-US'), fmtDelta(cur.directions, prev.directions)]),
+      row(['<strong>Phone Call Clicks</strong>', cur.calls.toLocaleString('en-US'), prev.calls.toLocaleString('en-US'), fmtDelta(cur.calls, prev.calls)])
+    ]));
+  }
+  if (traffic.gsc) {
+    const g = traffic.gsc;
+    const ctr = g.impressions ? `${((g.clicks / g.impressions) * 100).toFixed(1)}%` : '0.0%';
+    parts.push(`<p style="font-size:13px;margin:6px 0"><strong>Website Organic Search (pricepointoutlet.us):</strong> ${g.clicks.toLocaleString('en-US')} clicks (${fmtDelta(g.clicks, g.prevClicks)} WoW) · ${g.impressions.toLocaleString('en-US')} impressions · ${ctr} CTR</p>`);
+    if (g.topPages?.length) {
+      parts.push(table(['Top Website Pages (7d)', 'Clicks', 'Impressions'], g.topPages.slice(0, 6).map((p) => row([esc(p.page.replace(/^https?:\/\/[^/]+/, '') || '/'), String(p.clicks), String(p.impressions)]))));
+    }
+    if (g.topQueries?.length) {
+      parts.push(table(['Top Google Search Queries (7d)', 'Clicks', 'Impressions', 'Avg Pos'], g.topQueries.slice(0, 6).map((q) => row([esc(q.query), String(q.clicks), String(q.impressions), q.position.toFixed(1)]))));
+    }
+  }
+  return parts.join('\n');
+}
+
 export { addDaysIso };
