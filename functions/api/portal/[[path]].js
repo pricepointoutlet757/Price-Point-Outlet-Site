@@ -150,6 +150,135 @@ async function nextSequenceId(db, table, prefix, pad) {
   return `${prefix}-${String(max + 1).padStart(pad, '0')}`;
 }
 
+function toBase64Url(str) {
+  const bytes = new TextEncoder().encode(str);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+async function sendPortalEmail(env, { to, subject, html }) {
+  const clientId = String(env.GOOGLE_CLIENT_ID || env.GBP_CLIENT_ID || '').trim();
+  const clientSecret = String(env.GOOGLE_CLIENT_SECRET || env.GBP_CLIENT_SECRET || '').trim();
+  const refresh = String(env.GMAIL_REFRESH_TOKEN || env.GDRIVE_REFRESH_TOKEN || '').trim();
+  if (!to || !clientId || !clientSecret || !refresh) return { sent: false, reason: 'gmail_not_configured' };
+  try {
+    const tokRes = await fetch('https://oauth2.googleapis.com/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ client_id: clientId, client_secret: clientSecret, refresh_token: refresh, grant_type: 'refresh_token' })
+    });
+    const tok = await tokRes.json().catch(() => ({}));
+    if (!tokRes.ok || !tok.access_token) return { sent: false, reason: 'oauth_failed' };
+    const mime = [`To: ${to}`, `Subject: ${subject}`, 'MIME-Version: 1.0', 'Content-Type: text/html; charset=UTF-8', '', html].join('\r\n');
+    const r = await fetch('https://gmail.googleapis.com/gmail/v1/users/me/messages/send', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${tok.access_token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ raw: toBase64Url(mime) })
+    });
+    return { sent: r.ok, status: r.status };
+  } catch {
+    return { sent: false, reason: 'send_error' };
+  }
+}
+
+async function logEmployeeActivity(db, email, actorName, action, detail = '') {
+  try {
+    await db.prepare('INSERT INTO employee_activity (email, actor_name, action, detail) VALUES (?1, ?2, ?3, ?4)')
+      .bind(String(email || '').toLowerCase(), String(actorName || '').slice(0, 120), String(action || '').slice(0, 80), String(detail || '').slice(0, 500)).run();
+  } catch { /* non-fatal */ }
+}
+
+function addDaysIsoStr(isoDate, days) {
+  const base = /^\d{4}-\d{2}-\d{2}$/.test(String(isoDate || '')) ? isoDate : todayEastern();
+  const [y, m, d] = base.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
+}
+
+async function ensureHireComplianceTasks(db, hire) {
+  const tag = String(hire.full_name || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 8).toUpperCase() || hire.id.replace(/[^A-Z0-9]/g, '');
+  const startIso = /^\d{4}-\d{2}-\d{2}$/.test(String(hire.start_date || '')) ? hire.start_date : todayEastern();
+  const due20 = addDaysIsoStr(startIso, 20);
+  const due28 = addDaysIsoStr(startIso, 28);
+  await db.prepare(
+    "INSERT OR IGNORE INTO todos (id, title, domain, priority, status, owner, due_date, decision_id, evidence, notes, updated_by) VALUES (?1,?2,'HR & Governance','HIGH','OPEN','Amanda Fekete',?3,'DEC-003','va-newhire.com',?4,'portal:onboarding')"
+  ).bind(`HIRE-VA-${tag}`, `File 20-Day Virginia New-Hire Report for ${hire.full_name} (Start ${startIso})`, due20, `Mandatory va-newhire.com report within 20 days of hire (${hire.email}).`).run();
+  await db.prepare(
+    "INSERT OR IGNORE INTO todos (id, title, domain, priority, status, owner, due_date, decision_id, evidence, notes, updated_by) VALUES (?1,?2,'HR & Governance','HIGH','OPEN','Amanda Fekete',?3,'DEC-003','virginiaworks.gov (WOTC)',?4,'portal:onboarding')"
+  ).bind(`HIRE-WOTC-${tag}`, `Submit 28-Day Federal WOTC (Form 8850 + ETA 9061) for ${hire.full_name}`, due28, `Ensure IRS Form 8850 Page 1 signed on/before offer date. Submit within 28 days of ${startIso}.`).run();
+}
+
+async function createSignWellPacket(env, hire, intake) {
+  const apiKey = String(env.SIGNWELL_API_KEY || '').trim();
+  if (!apiKey) return { ok: false, error: 'SIGNWELL_API_KEY not configured' };
+  const templateId = String(env.SIGNWELL_TEMPLATE_ID || 'eacac27d-eebf-48d9-9716-88f60700f1d1').trim();
+  const hdrs = { 'X-Api-Key': apiKey, 'Content-Type': 'application/json', Accept: 'application/json' };
+
+  // Fetch template metadata to match exact placeholder names dynamically
+  let empPlaceholder = 'Employee';
+  let ownerPlaceholder = '';
+  try {
+    const tRes = await fetch(`https://www.signwell.com/api/v1/document_templates/${encodeURIComponent(templateId)}/`, { headers: hdrs });
+    if (tRes.ok) {
+      const tJson = await tRes.json();
+      const phs = Array.isArray(tJson.placeholders) ? tJson.placeholders : [];
+      const emp = phs.find((p) => /employee|hire|candidate|worker|staff/i.test(p.name || '')) || phs[0];
+      const own = phs.find((p) => p !== emp && /owner|employer|amanda|manager|company/i.test(p.name || ''));
+      if (emp?.name) empPlaceholder = emp.name;
+      if (own?.name) ownerPlaceholder = own.name;
+    }
+  } catch { /* fallback to default */ }
+
+  const recipients = [{ id: '1', placeholder_name: empPlaceholder, name: hire.full_name, email: hire.email, send_email: false }];
+  if (ownerPlaceholder) {
+    recipients.push({ id: '2', placeholder_name: ownerPlaceholder, name: 'Amanda Fekete', email: 'amanda@pricepointoutlet.us', send_email: true });
+  }
+
+  const res = await fetch('https://www.signwell.com/api/v1/document_templates/documents/', {
+    method: 'POST',
+    headers: hdrs,
+    body: JSON.stringify({
+      template_id: templateId,
+      name: `Price Point Outlet Onboarding — ${hire.full_name} (${hire.position})`,
+      subject: `Sign your Price Point Outlet onboarding packet (${hire.full_name})`,
+      message: `Welcome to Price Point Outlet! Please complete and sign your onboarding documents via the Employee Portal.`,
+      embedded_signing: true,
+      draft: false,
+      test_mode: String(env.SIGNWELL_TEST_MODE || '') === '1',
+      recipients
+    })
+  });
+  const j = await res.json().catch(() => ({}));
+  if (!res.ok) return { ok: false, error: `SignWell HTTP ${res.status}: ${j.message || JSON.stringify(j.errors || j).slice(0, 180)}` };
+  const rec = (j.recipients || []).find((r) => String(r.email || '').toLowerCase() === hire.email.toLowerCase()) || (j.recipients || [])[0] || {};
+  return { ok: true, docId: String(j.id || ''), signUrl: String(rec.embedded_signing_url || rec.signing_url || '') };
+}
+
+async function checkSignWellCompleted(env, docId) {
+  const apiKey = String(env.SIGNWELL_API_KEY || '').trim();
+  if (!apiKey || !docId) return false;
+  try {
+    const r = await fetch(`https://www.signwell.com/api/v1/documents/${encodeURIComponent(docId)}/`, {
+      headers: { 'X-Api-Key': apiKey, Accept: 'application/json' }
+    });
+    if (!r.ok) return false;
+    const j = await r.json().catch(() => ({}));
+    return /completed|signed/i.test(String(j.status || ''));
+  } catch { return false; }
+}
+
+function onboardingEmailHtml({ heading, lead, body, ctaText, ctaUrl }) {
+  return `<!doctype html><html><body style="font-family:Arial,sans-serif;color:#0a2540;max-width:620px;margin:0 auto;padding:16px">
+<div style="background:#0a2540;color:#fff;padding:18px 22px;border-radius:14px;border-bottom:4px solid #ff1fa9">
+  <h1 style="margin:0;font-size:20px;color:#ffde59">${heading}</h1>
+  <p style="margin:6px 0 0;font-size:13px;color:#e2e8f0">${lead}</p>
+</div>
+<div style="padding:18px 4px;font-size:14px;line-height:1.6">${body}</div>
+<p style="margin:14px 0"><a href="${ctaUrl}" style="display:inline-block;background:#00d09c;color:#0a2540;font-weight:800;text-decoration:none;padding:12px 22px;border-radius:10px">${ctaText} ↗</a></p>
+<p style="font-size:12px;color:#64748b;border-top:1px solid #e2e8f0;padding-top:10px">Price Point Outlet (DP Productions Inc.) · 7521-E Richmond Rd, Williamsburg, VA 23188</p>
+</body></html>`;
+}
+
 export async function onRequest(context) {
   const { request, env, params, data } = context;
   const db = env.BRAIN_DB;
@@ -177,6 +306,95 @@ export async function onRequest(context) {
       if (!doc) return fail(404, 'not_found');
       return json({ ok: true, doc });
     }
+  }
+
+  // ---------- Shared: Employee Onboarding Portal Flow ----------
+  if (route === 'onboarding' && method === 'GET') {
+    let hire = await db.prepare('SELECT * FROM hires WHERE lower(email) = lower(?1)').bind(user.email).first();
+    if (hire && hire.stage === 'READY_TO_SIGN' && hire.signwell_doc_id && env.SIGNWELL_API_KEY) {
+      const done = await checkSignWellCompleted(env, hire.signwell_doc_id);
+      if (done) {
+        const nowIso = new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
+        await db.prepare("UPDATE hires SET stage = 'COMPLETED', completed_at = ?1, updated_at = ?1 WHERE id = ?2").bind(nowIso, hire.id).run();
+        await logEmployeeActivity(db, hire.email, hire.full_name, 'HIRE_COMPLETED', `Completed SignWell packet (${hire.signwell_doc_id})`);
+        await ensureHireComplianceTasks(db, hire);
+        await sendPortalEmail(env, {
+          to: `${hire.email}, amanda@pricepointoutlet.us`,
+          subject: `Onboarding Complete — Welcome to Price Point Outlet (${hire.full_name})`,
+          html: onboardingEmailHtml({
+            heading: 'Onboarding Complete!',
+            lead: `${hire.full_name} · ${hire.position}`,
+            body: `<p>All onboarding documents are signed and recorded in the Price Point Outlet Employee Portal. 20-day Virginia New-Hire and 28-day WOTC compliance reminders have been scheduled automatically.</p>`,
+            ctaText: 'Open Employee Portal',
+            ctaUrl: 'https://pricepointoutlet.us/portal/'
+          })
+        });
+        hire = await db.prepare('SELECT * FROM hires WHERE id = ?1').bind(hire.id).first();
+      }
+    }
+    return json({ ok: true, hire: hire || null, signwellConfigured: Boolean(env.SIGNWELL_API_KEY) });
+  }
+
+  if (route === 'onboarding/intake' && method === 'POST') {
+    const hire = await db.prepare('SELECT * FROM hires WHERE lower(email) = lower(?1)').bind(user.email).first();
+    if (!hire) return fail(404, 'no_active_onboarding');
+    const body = await request.json().catch(() => null);
+    if (!body || !String(body.full_name || '').trim()) return fail(400, 'full_name_required');
+    const intake = {
+      full_name: String(body.full_name || hire.full_name).trim().slice(0, 160),
+      dob: String(body.dob || '').trim().slice(0, 30),
+      phone: String(body.phone || '').trim().slice(0, 40),
+      street: String(body.street || '').trim().slice(0, 200),
+      city_state_zip: String(body.city_state_zip || '').trim().slice(0, 140),
+      emergency_name: String(body.emergency_name || '').trim().slice(0, 140),
+      emergency_phone: String(body.emergency_phone || '').trim().slice(0, 40),
+      w4_status: String(body.w4_status || 'Single or Married filing separately').trim().slice(0, 80),
+      va4_exemptions: String(body.va4_exemptions || '1').replace(/[^0-9]/g, '').slice(0, 2) || '1',
+      submitted_at: new Date().toISOString().replace(/\.\d{3}Z$/, 'Z')
+    };
+    const hit = scanForbidden(JSON.stringify(intake));
+    if (hit) return fail(422, `blocked_sensitive_data: ${hit}`);
+
+    await db.prepare(
+      "UPDATE hires SET full_name = ?1, intake_json = ?2, stage = 'INTAKE_SUBMITTED', updated_at = strftime('%Y-%m-%dT%H:%M:%SZ','now') WHERE id = ?3"
+    ).bind(intake.full_name, JSON.stringify(intake), hire.id).run();
+    await logEmployeeActivity(db, user.email, intake.full_name, 'INTAKE_SUBMITTED', `Submitted onboarding intake via Employee Portal (${hire.position})`);
+
+    const updatedHire = { ...hire, full_name: intake.full_name };
+    let signwellError = '';
+    const sw = await createSignWellPacket(env, updatedHire, intake);
+    if (sw.ok) {
+      await db.prepare(
+        "UPDATE hires SET stage = 'READY_TO_SIGN', signwell_doc_id = ?1, signwell_url = ?2, updated_at = strftime('%Y-%m-%dT%H:%M:%SZ','now') WHERE id = ?3"
+      ).bind(sw.docId, sw.signUrl, hire.id).run();
+      await logEmployeeActivity(db, user.email, intake.full_name, 'SIGNWELL_READY', `SignWell packet generated (${sw.docId}) — ready to sign in portal`);
+      await sendPortalEmail(env, {
+        to: hire.email,
+        subject: 'Action Required: Sign Your Price Point Outlet Onboarding Packet',
+        html: onboardingEmailHtml({
+          heading: 'Your Onboarding Packet Is Ready to Sign',
+          lead: `Price Point Outlet · ${hire.position}`,
+          body: `<p>Hi ${intake.full_name},</p><p>Thank you for submitting your onboarding details. Your Offer Letter, Form I-9, Form W-4, and Virginia Form VA-4 are ready for encrypted e-signature. Log back into the Employee Portal to complete signing.</p>`,
+          ctaText: 'Sign Documents in Portal',
+          ctaUrl: 'https://pricepointoutlet.us/portal/'
+        })
+      });
+    } else {
+      signwellError = sw.error || 'signwell_failed';
+    }
+    await sendPortalEmail(env, {
+      to: 'amanda@pricepointoutlet.us',
+      subject: `[PPO Portal] ${intake.full_name} Submitted Onboarding Intake`,
+      html: onboardingEmailHtml({
+        heading: 'New Hire Intake Submitted',
+        lead: `${intake.full_name} · ${hire.position}`,
+        body: `<p><strong>${intake.full_name}</strong> (${hire.email}) submitted their onboarding intake through the Employee Portal.</p><p><strong>SignWell Status:</strong> ${sw.ok ? `Ready to sign (${sw.docId})` : `Pending (${signwellError})`}</p>`,
+        ctaText: 'View Employee Activity in Corporate Brain',
+        ctaUrl: 'https://pricepointoutlet.us/portal/brain/#tool=hires'
+      })
+    });
+    const fresh = await db.prepare('SELECT * FROM hires WHERE id = ?1').bind(hire.id).first();
+    return json({ ok: true, hire: fresh, signwellError });
   }
 
   if (seg[0] !== 'brain') return fail(404, 'not_found');
@@ -744,6 +962,83 @@ export async function onRequest(context) {
     allEvents.sort((a, b) => String(a.start).localeCompare(String(b.start)));
     const ym = `${year}-${String(monthIdx + 1).padStart(2, '0')}`;
     return json({ ok: true, configured: true, month: ym, calendars: cals.map((c) => c.name), events: allEvents });
+  }
+
+  if (route === 'brain/hires' && method === 'GET') {
+    const { results: hires } = await db.prepare('SELECT * FROM hires ORDER BY created_at DESC LIMIT 50').all();
+    const { results: activity } = await db.prepare('SELECT * FROM employee_activity ORDER BY id DESC LIMIT 30').all();
+    return json({ ok: true, hires, activity, signwellConfigured: Boolean(env.SIGNWELL_API_KEY) });
+  }
+
+  if (route === 'brain/hires' && method === 'POST') {
+    const body = await request.json().catch(() => null);
+    const email = String(body?.email || '').trim().toLowerCase();
+    const fullName = String(body?.full_name || '').trim().slice(0, 160);
+    const position = String(body?.position || 'Warehouse & Inventory Operations Associate').trim().slice(0, 160);
+    if (!email || !email.includes('@') || !fullName) return fail(400, 'name_and_email_required');
+
+    const id = await nextSequenceId(db, 'hires', 'HIRE', 3);
+    const employmentStatus = String(body?.employment_status || 'Full-Time').trim().slice(0, 40);
+    const hourlyRate = String(body?.hourly_rate || '').replace(/[^0-9.]/g, '').slice(0, 20);
+    const startDate = String(body?.start_date || '').trim().slice(0, 20);
+    const schedule = String(body?.schedule || '').trim().slice(0, 200);
+    const duties = String(body?.duties || '').trim().slice(0, 600);
+
+    await db.prepare(
+      `INSERT INTO hires (id, email, full_name, position, employment_status, hourly_rate, start_date, schedule, duties, stage, created_by)
+       VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,'INVITED',?10)
+       ON CONFLICT(email) DO UPDATE SET full_name=excluded.full_name, position=excluded.position, employment_status=excluded.employment_status,
+         hourly_rate=excluded.hourly_rate, start_date=excluded.start_date, schedule=excluded.schedule, duties=excluded.duties,
+         stage='INVITED', signwell_doc_id='', signwell_url='', completed_at='', updated_at=strftime('%Y-%m-%dT%H:%M:%SZ','now')`
+    ).bind(id, email, fullName, position, employmentStatus, hourlyRate, startDate, schedule, duties, user.email).run();
+
+    // Auto-grant immediate Staff access to /portal/
+    await db.prepare(
+      'INSERT INTO staff (email, name, active, added_by) VALUES (?1, ?2, 1, ?3) ON CONFLICT(email) DO UPDATE SET name=excluded.name, active=1, added_by=excluded.added_by'
+    ).bind(email, fullName, user.email).run();
+
+    await logEmployeeActivity(db, email, fullName, 'HIRE_CREATED', `Offer created for ${position} ($${hourlyRate || 'TBD'}/hr, ${employmentStatus}) — Staff portal access granted`);
+    await audit(db, user.email, 'hire.create', `${email} (${position})`);
+
+    const emailRes = await sendPortalEmail(env, {
+      to: email,
+      subject: `Welcome to Price Point Outlet — Complete Your Onboarding in the Employee Portal`,
+      html: onboardingEmailHtml({
+        heading: 'Welcome to Price Point Outlet!',
+        lead: `${position} · ${employmentStatus}${hourlyRate ? ` · $${hourlyRate}/hr` : ''}`,
+        body: `<p>Hi ${fullName},</p><p>We are excited to welcome you to the Price Point Outlet team! Your Employee Portal account is now active. Sign in with this Google account (${email}) to complete your onboarding information and review your documents.</p>${startDate ? `<p><strong>Target Start Date:</strong> ${startDate}</p>` : ''}`,
+        ctaText: 'Open Employee Portal',
+        ctaUrl: 'https://pricepointoutlet.us/portal/'
+      })
+    });
+    const saved = await db.prepare('SELECT * FROM hires WHERE lower(email) = lower(?1)').bind(email).first();
+    return json({ ok: true, hire: saved, emailSent: Boolean(emailRes.sent) }, 201);
+  }
+
+  if (seg[0] === 'brain' && seg[1] === 'hires' && seg.length === 4 && seg[3] === 'complete' && method === 'POST') {
+    const hire = await db.prepare('SELECT * FROM hires WHERE id = ?1').bind(seg[2]).first();
+    if (!hire) return fail(404, 'not_found');
+    const nowIso = new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
+    await db.prepare("UPDATE hires SET stage = 'COMPLETED', completed_at = ?1, updated_at = ?1 WHERE id = ?2").bind(nowIso, hire.id).run();
+    await logEmployeeActivity(db, hire.email, hire.full_name, 'HIRE_COMPLETED', `Marked onboarding complete by ${user.email}`);
+    await ensureHireComplianceTasks(db, hire);
+    await sendPortalEmail(env, {
+      to: `${hire.email}, amanda@pricepointoutlet.us`,
+      subject: `Onboarding Confirmed — Welcome to Price Point Outlet (${hire.full_name})`,
+      html: onboardingEmailHtml({
+        heading: 'Onboarding Confirmed',
+        lead: `${hire.full_name} · ${hire.position}`,
+        body: `<p>Your onboarding at Price Point Outlet is confirmed complete. You can log into the Employee Portal anytime to view your First Day Checklist and Store Playbook.</p>`,
+        ctaText: 'Open Employee Portal',
+        ctaUrl: 'https://pricepointoutlet.us/portal/'
+      })
+    });
+    return json({ ok: true });
+  }
+
+  if (seg[0] === 'brain' && seg[1] === 'hires' && seg.length === 3 && method === 'DELETE') {
+    await db.prepare('DELETE FROM hires WHERE id = ?1').bind(seg[2]).run();
+    return json({ ok: true });
   }
 
   if (route === 'brain/audit' && method === 'GET') {

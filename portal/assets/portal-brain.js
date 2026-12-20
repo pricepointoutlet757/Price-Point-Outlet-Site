@@ -4,7 +4,7 @@ import { lintDocument } from './brain-lint.js';
 import { DRIVE_INDEX_SLUG, buildDriveLinkIndex, autoLinkDriveHtml, linkifyEvidenceText } from './drive-links.js';
 
 const $ = (id) => document.getElementById(id);
-const PANES = ['overviewPane', 'docPane', 'tasksPane', 'decisionsPane', 'contactsPane', 'accountsPane', 'inboxPane', 'metricsPane', 'logPane', 'staffPane', 'auditPane', 'newPane'];
+const PANES = ['overviewPane', 'docPane', 'tasksPane', 'hiresPane', 'decisionsPane', 'contactsPane', 'accountsPane', 'inboxPane', 'metricsPane', 'logPane', 'staffPane', 'auditPane', 'newPane'];
 
 const state = {
   me: null,
@@ -795,12 +795,50 @@ async function refreshBadges() {
   } catch { return { items: [], report: null }; }
 }
 
+async function loadHires() {
+  const { hires = [], activity = [], signwellConfigured } = await api('brain/hires');
+  $('hiresSummary').textContent = `${hires.length} hire(s) · SignWell API: ${signwellConfigured ? 'Connected' : 'Pending key'}`;
+  const stageBadge = (st) => ({ INVITED: 's-TRIGGERED', INTAKE_SUBMITTED: 's-IN_PROGRESS', READY_TO_SIGN: 's-IN_PROGRESS', COMPLETED: 's-OPEN' }[st] || 'brain');
+  const box = $('hiresList');
+  box.innerHTML = hires.length ? hires.map((h) => `<article class="item-card">
+    <div class="item-head">
+      <span class="item-id">${esc(h.id)}</span>
+      <span class="badge ${stageBadge(h.stage)}">${esc(h.stage)}</span>
+      <strong>${esc(h.full_name)}</strong>
+      <span class="small muted">${esc(h.email)}</span>
+      ${h.start_date ? `<span class="due-pill" style="margin-left:auto">Start ${esc(h.start_date)}</span>` : ''}
+    </div>
+    <div class="small">${esc(h.position)} · ${esc(h.employment_status)}${h.hourly_rate ? ` · $${esc(h.hourly_rate)}/hr` : ''}${h.schedule ? ` · ${esc(h.schedule)}` : ''}</div>
+    ${h.signwell_url ? `<div class="small"><a href="${esc(h.signwell_url)}" target="_blank" rel="noopener noreferrer">SignWell Signing Link ↗</a></div>` : ''}
+    <div class="item-actions">
+      ${h.stage !== 'COMPLETED' ? `<button class="pill mint" type="button" data-complete-hire="${esc(h.id)}">Mark Completed &amp; Create Compliance Tasks</button>` : ''}
+      <button class="pill outline" type="button" data-del-hire="${esc(h.id)}">Remove</button>
+    </div>
+  </article>`).join('') : '<p class="muted small">No hires started yet. Click "+ Start New Hire" to launch portal-first onboarding.</p>';
+
+  box.querySelectorAll('[data-complete-hire]').forEach((b) => b.addEventListener('click', async () => {
+    b.disabled = true;
+    try { await api(`brain/hires/${encodeURIComponent(b.dataset.completeHire)}/complete`, { method: 'POST', body: {} }); toast('Onboarding marked complete & compliance tasks created'); await loadHires(); }
+    catch (err) { toast(String(err.message), true); b.disabled = false; }
+  }));
+  box.querySelectorAll('[data-del-hire]').forEach((b) => b.addEventListener('click', async () => {
+    if (!confirm(`Remove hire record ${b.dataset.delHire}?`)) return;
+    await api(`brain/hires/${encodeURIComponent(b.dataset.delHire)}`, { method: 'DELETE' });
+    await loadHires();
+  }));
+
+  $('empActivityTable').innerHTML = `<thead><tr><th>When</th><th>Employee</th><th>Action</th><th>Details</th></tr></thead><tbody>${
+    activity.length ? activity.map((a) => `<tr><td class="small">${esc(fmtDate(a.at))}</td><td class="small">${esc(a.actor_name || a.email)}</td><td><span class="badge brain">${esc(a.action)}</span></td><td class="small">${esc(a.detail)}</td></tr>`).join('')
+      : '<tr><td colspan="4" class="muted">No employee activity logged yet.</td></tr>'}</tbody>`;
+}
+
 async function loadOverview() {
-  const [{ items = [], report }, { metrics = [] }, { runs = [] }, calRes] = await Promise.all([
+  const [{ items = [], report }, { metrics = [] }, { runs = [] }, calRes, hireRes] = await Promise.all([
     refreshBadges(),
     api('brain/metrics'),
     api('brain/backups'),
-    api(`brain/calendar?month=${encodeURIComponent(state.calMonth)}`).catch(() => ({ configured: false, events: [] }))
+    api(`brain/calendar?month=${encodeURIComponent(state.calMonth)}`).catch(() => ({ configured: false, events: [] })),
+    api('brain/hires').catch(() => ({ hires: [], activity: [] }))
   ]);
   state.calData = calRes;
   renderOverviewCalendar();
@@ -842,6 +880,15 @@ async function loadOverview() {
   $('ovLog').innerHTML = logRows.length
     ? logRows.map((c) => `<div class="ov-row"><strong>${esc(c[0])}</strong><span class="badge brain">${esc(c[1])}</span><span style="flex:1;min-width:200px">${esc(c[2])}</span></div>`).join('')
     : '<p class="muted small">—</p>';
+
+  const hires = hireRes?.hires || [];
+  const empAct = hireRes?.activity || [];
+  const empBox = $('ovEmployees');
+  if (empBox) {
+    const hireRows = hires.slice(0, 4).map((h) => `<div class="ov-row"><span class="item-id">${esc(h.id)}</span><span class="badge ${h.stage === 'COMPLETED' ? 's-OPEN' : 's-IN_PROGRESS'}">${esc(h.stage)}</span><strong>${esc(h.full_name)}</strong><span class="small muted">${esc(h.position)}</span>${h.start_date ? `<span class="due-pill" style="margin-left:auto">${esc(h.start_date)}</span>` : ''}</div>`).join('');
+    const actRows = empAct.slice(0, 4).map((a) => `<div class="ov-row"><span class="small muted">${esc(fmtDate(a.at))}</span><span class="badge brain">${esc(a.action)}</span><span style="flex:1;min-width:160px">${esc(a.actor_name || a.email)}: ${esc(a.detail)}</span></div>`).join('');
+    empBox.innerHTML = (hireRows || actRows) ? `${hireRows}${actRows}` : '<p class="muted small">No active hires or employee activity yet. Click "+ Start New Hire" to begin onboarding.</p>';
+  }
 
   $('overviewPane').querySelectorAll('[data-jump]').forEach((b) => b.addEventListener('click', () => go(b.dataset.jump)));
 }
@@ -967,6 +1014,10 @@ async function openTool(tool) {
     showPane('tasksPane');
     $('taskForm').classList.add('hidden');
     await loadTasks();
+  } else if (tool === 'hires') {
+    showPane('hiresPane');
+    $('hireForm').classList.add('hidden');
+    await loadHires();
   } else if (tool === 'decisions') {
     showPane('decisionsPane');
     $('decForm').classList.add('hidden');
@@ -1137,6 +1188,22 @@ async function init() {
       toast(t('tasks_saved'));
       await loadTasks();
     } catch (err) { toast(String(err.message).replace(/_/g, ' '), true); }
+  });
+
+  $('newHireBtn')?.addEventListener('click', () => { $('hireForm').reset(); $('hireForm').classList.remove('hidden'); $('hireForm').full_name.focus(); });
+  $('cancelHireBtn')?.addEventListener('click', () => $('hireForm').classList.add('hidden'));
+  $('hireForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = $('saveHireBtn');
+    btn.disabled = true;
+    const fd = new FormData(e.target);
+    try {
+      const res = await api('brain/hires', { method: 'POST', body: Object.fromEntries(fd.entries()) });
+      $('hireForm').classList.add('hidden');
+      toast(res.emailSent ? 'Hire created, Staff access granted & invite emailed!' : 'Hire created & Staff access granted!');
+      await loadHires();
+    } catch (err) { toast(String(err.message || err).replace(/_/g, ' '), true); }
+    btn.disabled = false;
   });
 
   $('newDecBtn').addEventListener('click', () => openDecForm());
