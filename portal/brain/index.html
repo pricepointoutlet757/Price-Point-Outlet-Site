@@ -243,6 +243,7 @@
             <div class="small muted" style="margin-top:8px;line-height:1.48">
               <div><strong>Why use this:</strong> Hampton Roads Workforce Council pays back <strong>50% to 75% of the new hire's wages (up to $5,000)</strong> while you train them on the job.</div>
               <div><strong>Who qualifies:</strong> Local workers who are unemployed, laid off, low-income, veterans, or need hands-on job training (HRWC checks eligibility for free).</div>
+              <div><strong>What jobs qualify:</strong> <strong>Full-Time only</strong> (32+ hrs/wk, <strong>$15.50+/hr</strong>, healthcare offered). Must be primarily <strong>Warehouse / Freight Intake / Inventory Logistics</strong> or <strong>Business / Marketing</strong> (occasional retail/checkout backup is OK, but pure retail cashier or part-time roles do <strong>not</strong> qualify).</div>
               <div><strong>Before you hire:</strong> Do <strong>not</strong> start payroll or give a final start date yet. Have HRWC approve the candidate and sign the OJT Agreement first, or the subsidy is lost.</div>
             </div>
             <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;font-size:12px">
@@ -289,6 +290,7 @@
             <div class="small muted" style="margin-top:8px;line-height:1.48">
               <div><strong>Why use this:</strong> Cuts your federal income taxes by <strong>$1,500 to $9,600 per hire</strong> (flows straight to your S-Corp tax return).</div>
               <div><strong>Who qualifies:</strong> Veterans, people who received SNAP (food stamps) or TANF, long-term unemployed (27+ weeks), SSI recipients, or ex-felons.</div>
+              <div><strong>What jobs qualify:</strong> <strong>Any role</strong> (retail checkout, showroom, warehouse, or marketing) — <strong>Part-Time OR Full-Time</strong>. Employee just needs to work at least <strong>120 hours</strong> (partial credit) or <strong>400+ hours</strong> (full credit).</div>
               <div><strong>Before you hire:</strong> The candidate <strong>must</strong> sign and date <code>IRS Form 8850</code> Page 1 <strong>on or before the day you offer the job</strong>. Even one day late voids the credit.</div>
             </div>
             <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;font-size:12px">
@@ -317,6 +319,17 @@
             <div id="gateWotcSteps" class="hidden" style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);font-size:12.5px;line-height:1.5">
               <div style="font-weight:700;color:var(--yellow);margin-bottom:4px">STOP — Confirm Before Unlocking Offer Form:</div>
               <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer"><input type="checkbox" id="chkWotcSigned" style="margin-top:3px" /> <span>Confirmed: Candidate signed and dated IRS Form 8850 Page 1 on or before today's offer date.</span></label>
+            </div>
+          </div>
+
+          <!-- Automated Pre-Offer Candidate Email Sender (shows when OJT or WOTC = Yes) -->
+          <div id="preOfferEmailBox" class="hidden" style="padding:10px 12px;border:1px solid rgba(0,208,156,.35);background:rgba(0,208,156,.06);border-radius:10px;margin-bottom:12px">
+            <div style="font-weight:700;font-size:13px;margin-bottom:4px">Candidate Has Not Completed Screening Yet? Email ASD-STE100 Instructions Automatically</div>
+            <p class="small muted" style="margin:0 0 8px">Sends the exact links and step-by-step instructions for every program marked <strong>Yes</strong> above, plus what to send back so Amanda can unlock the offer.</p>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;align-items:end">
+              <label class="field"><span>Candidate Name</span><input id="preCandName" maxlength="140" placeholder="Jane Doe" /></label>
+              <label class="field"><span>Candidate Email</span><input type="email" id="preCandEmail" maxlength="160" placeholder="candidate@gmail.com" /></label>
+              <button class="pill mint" type="button" id="sendPreOfferEmailBtn" style="height:42px">Email Pre-Offer Instructions</button>
             </div>
           </div>
 
@@ -569,6 +582,6 @@
     </main>
   </div>
 
-  <script type="module" src="/portal/assets/portal-brain.js?v=20261220d"></script>
+  <script type="module" src="/portal/assets/portal-brain.js?v=20261220e"></script>
 </body>
 </html>

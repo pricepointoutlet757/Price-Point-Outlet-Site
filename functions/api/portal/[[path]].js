@@ -182,6 +182,38 @@ async function sendPortalEmail(env, { to, subject, html }) {
   }
 }
 
+async function uploadOnboardingDocToDrive(env, { fileName, mimeType, bytes }) {
+  const clientId = String(env.GOOGLE_CLIENT_ID || env.GBP_CLIENT_ID || '').trim();
+  const clientSecret = String(env.GOOGLE_CLIENT_SECRET || env.GBP_CLIENT_SECRET || '').trim();
+  const refresh = String(env.GDRIVE_REFRESH_TOKEN || '').trim();
+  const folderId = String(env.HR_DRIVE_FOLDER_ID || '1jh5rh488_eszwBO9nqML07kHZebLsoBQ').trim();
+  if (!clientId || !clientSecret || !refresh) return { ok: false, error: 'drive_not_configured' };
+  const tokRes = await fetch('https://oauth2.googleapis.com/token', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ client_id: clientId, client_secret: clientSecret, refresh_token: refresh, grant_type: 'refresh_token' })
+  });
+  const tok = await tokRes.json().catch(() => ({}));
+  if (!tokRes.ok || !tok.access_token) return { ok: false, error: 'drive_oauth_failed' };
+  const boundary = `ppo_${Date.now()}_${Math.random().toString(36).slice(2)}`;
+  const meta = JSON.stringify({ name: fileName, parents: [folderId] });
+  const enc = new TextEncoder();
+  const part1 = enc.encode(`--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${meta}\r\n--${boundary}\r\nContent-Type: ${mimeType || 'application/octet-stream'}\r\n\r\n`);
+  const part3 = enc.encode(`\r\n--${boundary}--`);
+  const body = new Uint8Array(part1.length + bytes.length + part3.length);
+  body.set(part1, 0);
+  body.set(bytes, part1.length);
+  body.set(part3, part1.length + bytes.length);
+  const upRes = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,webViewLink', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${tok.access_token}`, 'Content-Type': `multipart/related; boundary=${boundary}` },
+    body
+  });
+  const up = await upRes.json().catch(() => ({}));
+  if (!upRes.ok || !up.id) return { ok: false, error: up?.error?.message || `drive_http_${upRes.status}` };
+  return { ok: true, fileId: up.id, name: up.name, webViewLink: up.webViewLink || `https://drive.google.com/file/d/${up.id}/view` };
+}
+
 async function logEmployeeActivity(db, email, actorName, action, detail = '') {
   try {
     await db.prepare('INSERT INTO employee_activity (email, actor_name, action, detail) VALUES (?1, ?2, ?3, ?4)')
@@ -333,6 +365,34 @@ export async function onRequest(context) {
       }
     }
     return json({ ok: true, hire: hire || null, signwellConfigured: Boolean(env.SIGNWELL_API_KEY) });
+  }
+
+  if (route === 'onboarding/upload' && method === 'POST') {
+    const hire = await db.prepare('SELECT * FROM hires WHERE lower(email) = lower(?1)').bind(user.email).first();
+    if (!hire) return fail(404, 'no_active_onboarding');
+    const fd = await request.formData().catch(() => null);
+    const file = fd?.get('file');
+    const docType = String(fd?.get('doc_type') || 'PRE_OFFER_DOC').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40) || 'PRE_OFFER_DOC';
+    if (!file || typeof file.arrayBuffer !== 'function') return fail(400, 'file_required');
+    const allowed = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'];
+    const mime = String(file.type || 'application/octet-stream');
+    if (!allowed.includes(mime)) return fail(400, 'only_pdf_jpg_png_allowed');
+    const ab = await file.arrayBuffer();
+    if (ab.byteLength === 0 || ab.byteLength > 8 * 1024 * 1024) return fail(400, 'file_size_max_8mb');
+    const safeOrig = String(file.name || 'document').replace(/[^A-Za-z0-9._-]/g, '_').slice(0, 80);
+    const safeName = `${hire.id}_${docType}_${todayEastern()}_${safeOrig}`;
+    const up = await uploadOnboardingDocToDrive(env, { fileName: safeName, mimeType: mime, bytes: new Uint8Array(ab) });
+    if (!up.ok) return fail(502, up.error || 'drive_upload_failed');
+    let prev = {};
+    try { prev = JSON.parse(hire.intake_json || '{}'); } catch { prev = {}; }
+    const docsList = Array.isArray(prev.uploaded_docs) ? prev.uploaded_docs : [];
+    const entry = { doc_type: docType, file_name: up.name, webViewLink: up.webViewLink, uploaded_at: new Date().toISOString().replace(/\.\d{3}Z$/, 'Z') };
+    docsList.push(entry);
+    prev.uploaded_docs = docsList;
+    const nowIso = new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
+    await db.prepare('UPDATE hires SET intake_json = ?1, updated_at = ?2 WHERE id = ?3').bind(JSON.stringify(prev), nowIso, hire.id).run();
+    await logEmployeeActivity(db, hire.email, hire.full_name, 'PRE_OFFER_DOC_UPLOADED', `${docType}: ${up.name} (${up.webViewLink})`);
+    return json({ ok: true, uploaded: entry, uploaded_docs: docsList });
   }
 
   if (route === 'onboarding/intake' && method === 'POST') {
@@ -962,6 +1022,55 @@ export async function onRequest(context) {
     allEvents.sort((a, b) => String(a.start).localeCompare(String(b.start)));
     const ym = `${year}-${String(monthIdx + 1).padStart(2, '0')}`;
     return json({ ok: true, configured: true, month: ym, calendars: cals.map((c) => c.name), events: allEvents });
+  }
+
+  if (route === 'brain/hires/pre-offer-email' && method === 'POST') {
+    const body = await request.json().catch(() => null);
+    const candEmail = String(body?.candidate_email || '').trim().toLowerCase();
+    const candName = String(body?.candidate_name || 'Candidate').trim().slice(0, 140);
+    const useOjt = Boolean(body?.ojt);
+    const useWotc = Boolean(body?.wotc);
+    if (!candEmail || !candEmail.includes('@')) return fail(400, 'valid_candidate_email_required');
+    if (!useOjt && !useWotc) return fail(400, 'select_at_least_one_program');
+
+    const blocks = [];
+    if (useOjt) {
+      blocks.push(`<div style="padding:12px 14px;border:1px solid #d1fae5;background:#f0fdf4;border-radius:10px;margin:12px 0">
+        <h3 style="margin:0 0 8px;color:#0a2540;font-size:15px">1. Hampton Roads Workforce Council (HRWC) Eligibility Check</h3>
+        <ol style="margin:0;padding-left:18px;line-height:1.6">
+          <li>Create a free job-seeker account at <a href="https://www.vawc.virginia.gov">vawc.virginia.gov</a>.</li>
+          <li>Call or visit <strong>Virginia Career Works — Williamsburg Center</strong> (4601 Opportunity Way, Room 221, Williamsburg, VA 23188 · <strong>(757) 920-5344</strong>).</li>
+          <li>Tell the career navigator you are applying for a <strong>WIOA On-the-Job Training (OJT) position with Price Point Outlet</strong>.</li>
+          <li>Bring a photo ID, Social Security card (or work authorization), and proof of recent income or unemployment if applicable.</li>
+          <li><strong>After HRWC approves you:</strong> Reply to this email with your approval confirmation (or upload it when you receive your Employee Portal invite). Amanda will finalize the HRWC Training Agreement and send your formal job offer.</li>
+        </ol>
+      </div>`);
+    }
+    if (useWotc) {
+      blocks.push(`<div style="padding:12px 14px;border:1px solid #fef3c7;background:#fffbeb;border-radius:10px;margin:12px 0">
+        <h3 style="margin:0 0 8px;color:#0a2540;font-size:15px">2. Federal WOTC Pre-Screening (IRS Form 8850 — Page 1 Only)</h3>
+        <ol style="margin:0;padding-left:18px;line-height:1.6">
+          <li>Download <a href="https://www.irs.gov/pub/irs-pdf/f8850.pdf">IRS Form 8850 (PDF)</a>.</li>
+          <li>Complete <strong>Page 1 only</strong> (name, address, SSN, and check any statements 1–7 that apply to you). This form is voluntary, confidential, and does not affect your hiring decision.</li>
+          <li>Sign and date Page 1 <strong>today (before you receive your formal job offer)</strong>.</li>
+          <li><strong>After you sign Page 1:</strong> Reply to this email with a photo or scan attached (or bring the signed sheet to Price Point Outlet). You can also upload it directly inside the Employee Portal once your offer is issued.</li>
+        </ol>
+      </div>`);
+    }
+    const progLabel = [useOjt ? 'HRWC OJT' : '', useWotc ? 'WOTC Form 8850' : ''].filter(Boolean).join(' & ');
+    const emailRes = await sendPortalEmail(env, {
+      to: candEmail,
+      subject: `Price Point Outlet — Quick Pre-Offer Step (${progLabel})`,
+      html: onboardingEmailHtml({
+        heading: `Pre-Offer Next Steps for ${escHtml(candName)}`,
+        lead: `Price Point Outlet · Williamsburg, VA (${progLabel})`,
+        body: `<p>Hi ${escHtml(candName)},</p><p>Before we send your official job offer and Employee Portal invite, please complete the quick step(s) below. Once complete, reply to this email so Amanda can unlock your offer right away.</p>${blocks.join('')}`,
+        ctaText: 'Visit Price Point Outlet',
+        ctaUrl: 'https://pricepointoutlet.us/portal/'
+      })
+    });
+    await logEmployeeActivity(db, candEmail, user.email, 'PRE_OFFER_EMAIL_SENT', `Sent ${progLabel} ASD-STE100 instructions to ${candName} <${candEmail}> (sent=${emailRes.sent})`);
+    return json({ ok: true, emailSent: emailRes.sent, reason: emailRes.reason || '', programs: progLabel });
   }
 
   if (route === 'brain/hires' && method === 'GET') {

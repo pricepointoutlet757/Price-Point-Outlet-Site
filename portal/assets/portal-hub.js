@@ -59,6 +59,10 @@ async function loadOnboarding() {
     }
     let prev = {};
     try { prev = JSON.parse(hire.intake_json || '{}'); } catch { /* ignore */ }
+    const uploadedDocs = Array.isArray(prev.uploaded_docs) ? prev.uploaded_docs : [];
+    const docsHtml = uploadedDocs.length
+      ? `<div class="small" style="margin-top:8px"><strong>On Record (Secure HR Vault):</strong> ${uploadedDocs.map((d) => `<a href="${esc(d.webViewLink)}" target="_blank" rel="noopener noreferrer">${esc(d.doc_type)}: ${esc(d.file_name)}</a>`).join(' · ')}</div>`
+      : '';
     card.innerHTML = `<div class="item-head"><span class="badge s-TRIGGERED">STEP 1 OF 2 · COMPLETE ONBOARDING</span><strong>Welcome, ${esc(hire.full_name)}! (${esc(hire.position)})</strong></div>
       <p class="small muted" style="margin:6px 0 12px">${esc(hire.employment_status)}${hire.hourly_rate ? ` · $${esc(hire.hourly_rate)}/hr` : ''}${hire.start_date ? ` · Target Start: ${esc(hire.start_date)}` : ''}. Fill in your details below — do NOT enter your SSN here (you will enter it safely inside encrypted SignWell in Step 2).</p>
       <form id="empIntakeForm" class="grid cols-2">
@@ -76,7 +80,38 @@ async function loadOnboarding() {
         <label class="field"><span>Emergency Contact Name</span><input name="emergency_name" value="${esc(prev.emergency_name || '')}" required maxlength="140" /></label>
         <label class="field"><span>Emergency Contact Phone</span><input type="tel" name="emergency_phone" value="${esc(prev.emergency_phone || '')}" required maxlength="40" /></label>
         <div class="item-actions" style="grid-column:1/-1"><button class="pill mint" type="submit" id="empIntakeSubmit">Submit &amp; Generate SignWell Packet</button></div>
-      </form>`;
+      </form>
+      <div style="margin-top:14px;padding-top:12px;border-top:1px dashed var(--border)">
+        <div style="font-weight:700;font-size:13px;margin-bottom:4px">Optional: Upload Pre-Offer / Eligibility Document (HRWC WIOA Approval or Signed Form 8850)</div>
+        <p class="small muted" style="margin:0 0 8px">Uploads directly to Price Point Outlet's private HR vault (PDF, JPG, or PNG, max 8 MB).</p>
+        <form id="empDocUploadForm" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+          <select name="doc_type" style="padding:7px 10px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--ink);font-size:12.5px">
+            <option value="HRWC_OJT_APPROVAL">HRWC WIOA / OJT Approval</option>
+            <option value="WOTC_FORM_8850">Signed IRS Form 8850 (Page 1)</option>
+            <option value="OTHER_PRE_OFFER">Other Eligibility Document</option>
+          </select>
+          <input type="file" name="file" accept=".pdf,image/jpeg,image/png,image/webp" required style="font-size:12.5px" />
+          <button class="pill outline" type="submit" id="empDocUploadBtn">Upload to HR Vault</button>
+        </form>
+        ${docsHtml}
+      </div>`;
+    $('empDocUploadForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = $('empDocUploadBtn');
+      btn.disabled = true;
+      btn.textContent = 'Uploading…';
+      try {
+        const res = await fetch('/api/portal/onboarding/upload', { method: 'POST', credentials: 'same-origin', body: new FormData(e.target) });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        toast('Document uploaded securely to HR vault!');
+        await loadOnboarding();
+      } catch (err) {
+        toast(String(err.message || err).replace(/_/g, ' '), true);
+        btn.disabled = false;
+        btn.textContent = 'Upload to HR Vault';
+      }
+    });
     $('empIntakeForm')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       const btn = $('empIntakeSubmit');
