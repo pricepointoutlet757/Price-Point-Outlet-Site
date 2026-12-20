@@ -1241,6 +1241,7 @@ async function init() {
     $('gateOjtSteps')?.classList.toggle('hidden', ojt !== 'YES');
     $('gateWotcSteps')?.classList.toggle('hidden', wotc !== 'YES');
     $('preOfferEmailBox')?.classList.toggle('hidden', ojt !== 'YES' && wotc !== 'YES');
+    ['preOjtRateWrap', 'preOjtStartWrap', 'preOjtPosWrap', 'sendToHrwcWrap'].forEach((id) => $(id)?.classList.toggle('hidden', ojt !== 'YES'));
     const ojtOk = ojt === 'NO' || (ojt === 'YES' && $('chkOjtEligible')?.checked && $('chkOjtSigned')?.checked);
     const wotcOk = wotc === 'NO' || (wotc === 'YES' && $('chkWotcSigned')?.checked);
     const ready = Boolean(ojt && wotc && ojtOk && wotcOk);
@@ -1264,6 +1265,11 @@ async function init() {
     const g = evalPreOfferGate();
     const candidate_name = String($('preCandName')?.value || '').trim();
     const candidate_email = String($('preCandEmail')?.value || '').trim();
+    const candidate_phone = String($('preCandPhone')?.value || '').trim();
+    const hourly_rate = String($('preCandRate')?.value || '').trim();
+    const start_date = String($('preCandStart')?.value || '').trim();
+    const position = String($('preCandPos')?.value || '').trim();
+    const send_to_hrwc = Boolean($('chkSendToHrwc')?.checked);
     if (!candidate_email || !candidate_email.includes('@')) return toast('Enter a valid candidate email address first.', true);
     const btn = $('sendPreOfferEmailBtn');
     btn.disabled = true;
@@ -1271,13 +1277,16 @@ async function init() {
     try {
       const res = await api('brain/hires/pre-offer-email', {
         method: 'POST',
-        body: { candidate_name: candidate_name || 'Candidate', candidate_email, ojt: g.ojt === 'YES', wotc: g.wotc === 'YES' }
+        body: { candidate_name: candidate_name || 'Candidate', candidate_email, candidate_phone, hourly_rate, start_date, position, ojt: g.ojt === 'YES', wotc: g.wotc === 'YES', send_to_hrwc }
       });
-      toast(res.emailSent ? `Pre-offer ${res.programs} instructions emailed to ${candidate_email}!` : `Logged pre-offer send (${res.reason || 'check Gmail secret'})`, !res.emailSent);
+      const msg = res.emailSent
+        ? `Sent ${res.programs} instructions to ${candidate_email}${res.hrwcSent ? ' + OJT Request emailed to HRWC!' : '!'}`
+        : `Logged pre-offer send (${res.reason || 'check Gmail secret'})`;
+      toast(msg, !res.emailSent);
       await loadHires();
     } catch (err) { toast(String(err.message || err).replace(/_/g, ' '), true); }
     btn.disabled = false;
-    btn.textContent = 'Email Pre-Offer Instructions';
+    btn.textContent = 'Send Pre-Offer Packet Now';
   });
   $('unlockOfferBtn')?.addEventListener('click', () => {
     const g = evalPreOfferGate();
@@ -1286,6 +1295,9 @@ async function init() {
     $('gateClearedText').textContent = `Pre-Offer Gate Cleared — HRWC 412 OJT: ${g.ojt === 'YES' ? 'Yes (Verified)' : 'No'} · Federal WOTC: ${g.wotc === 'YES' ? 'Yes (Form 8850 Signed)' : 'No'}`;
     if ($('preCandName')?.value && !$('hireForm').full_name.value) $('hireForm').full_name.value = $('preCandName').value.trim();
     if ($('preCandEmail')?.value && !$('hireForm').email.value) $('hireForm').email.value = $('preCandEmail').value.trim();
+    if ($('preCandRate')?.value && !$('hireForm').hourly_rate.value) $('hireForm').hourly_rate.value = $('preCandRate').value.trim();
+    if ($('preCandStart')?.value && !$('hireForm').start_date.value) $('hireForm').start_date.value = $('preCandStart').value.trim();
+    if ($('preCandPos')?.value) $('hireForm').position.value = $('preCandPos').value.trim();
     $('hireForm').classList.remove('hidden');
     $('hireForm').full_name.focus();
   });

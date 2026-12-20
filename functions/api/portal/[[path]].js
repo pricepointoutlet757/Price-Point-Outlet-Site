@@ -1028,21 +1028,29 @@ export async function onRequest(context) {
     const body = await request.json().catch(() => null);
     const candEmail = String(body?.candidate_email || '').trim().toLowerCase();
     const candName = String(body?.candidate_name || 'Candidate').trim().slice(0, 140);
+    const candPhone = String(body?.candidate_phone || '').trim().slice(0, 40);
+    const position = String(body?.position || 'Warehouse & Inventory Operations Associate').trim().slice(0, 160);
+    const hourlyRate = String(body?.hourly_rate || '').replace(/[^0-9.]/g, '').slice(0, 12);
+    const startDate = String(body?.start_date || '').trim().slice(0, 20);
     const useOjt = Boolean(body?.ojt);
     const useWotc = Boolean(body?.wotc);
+    const sendToHrwc = Boolean(body?.send_to_hrwc) && useOjt;
     if (!candEmail || !candEmail.includes('@')) return fail(400, 'valid_candidate_email_required');
     if (!useOjt && !useWotc) return fail(400, 'select_at_least_one_program');
+
+    const rateNum = Number(hourlyRate);
+    const ojtHours = (Number.isFinite(rateNum) && rateNum >= 15.5) ? Math.round(5000 / (0.5 * rateNum)) : null;
 
     const blocks = [];
     if (useOjt) {
       blocks.push(`<div style="padding:12px 14px;border:1px solid #d1fae5;background:#f0fdf4;border-radius:10px;margin:12px 0">
-        <h3 style="margin:0 0 8px;color:#0a2540;font-size:15px">1. Hampton Roads Workforce Council (HRWC) Eligibility Check</h3>
+        <h3 style="margin:0 0 8px;color:#0a2540;font-size:15px">1. Hampton Roads Workforce Council (HRWC) Eligibility Session</h3>
         <ol style="margin:0;padding-left:18px;line-height:1.6">
-          <li>Create a free job-seeker account at <a href="https://www.vawc.virginia.gov">vawc.virginia.gov</a>.</li>
-          <li>Call or visit <strong>Virginia Career Works — Williamsburg Center</strong> (4601 Opportunity Way, Room 221, Williamsburg, VA 23188 · <strong>(757) 920-5344</strong>).</li>
-          <li>Tell the career navigator you are applying for a <strong>WIOA On-the-Job Training (OJT) position with Price Point Outlet</strong>.</li>
-          <li>Bring a photo ID, Social Security card (or work authorization), and proof of recent income or unemployment if applicable.</li>
-          <li><strong>After HRWC approves you:</strong> Reply to this email with your approval confirmation (or upload it when you receive your Employee Portal invite). Amanda will finalize the HRWC Training Agreement and send your formal job offer.</li>
+          <li><strong>Watch for HRWC to contact you:</strong> Virginia Career Works — Hampton Roads Workforce Council will call or email you to schedule a quick WIOA eligibility check.</li>
+          <li>Create a free job-seeker profile at <a href="https://www.vawc.virginia.gov">vawc.virginia.gov</a> (if you do not already have one).</li>
+          <li>Have your <strong>photo ID</strong>, <strong>Social Security card</strong> (or work authorization), and proof of recent income or unemployment ready for your session.</li>
+          <li>Need to reach them directly? Call <strong>Virginia Career Works — Williamsburg Center</strong> at <strong>(757) 920-5344</strong> (4601 Opportunity Way, Room 221) and mention <strong>Price Point Outlet OJT</strong>.</li>
+          <li><strong>After HRWC approves you:</strong> Reply to this email to let Amanda know. She will finalize the HRWC Training Agreement and send your official job offer via the Employee Portal.</li>
         </ol>
       </div>`);
     }
@@ -1051,9 +1059,9 @@ export async function onRequest(context) {
         <h3 style="margin:0 0 8px;color:#0a2540;font-size:15px">2. Federal WOTC Pre-Screening (IRS Form 8850 — Page 1 Only)</h3>
         <ol style="margin:0;padding-left:18px;line-height:1.6">
           <li>Download <a href="https://www.irs.gov/pub/irs-pdf/f8850.pdf">IRS Form 8850 (PDF)</a>.</li>
-          <li>Complete <strong>Page 1 only</strong> (name, address, SSN, and check any statements 1–7 that apply to you). This form is voluntary, confidential, and does not affect your hiring decision.</li>
-          <li>Sign and date Page 1 <strong>today (before you receive your formal job offer)</strong>.</li>
-          <li><strong>After you sign Page 1:</strong> Reply to this email with a photo or scan attached (or bring the signed sheet to Price Point Outlet). You can also upload it directly inside the Employee Portal once your offer is issued.</li>
+          <li>Complete <strong>Page 1 only</strong> (name, address, SSN, and check any statements 1–7 that apply). This form is voluntary, confidential, and does not affect hiring.</li>
+          <li>Sign and date Page 1 <strong>today (on or before your job offer date)</strong>.</li>
+          <li><strong>After you sign Page 1:</strong> Reply to this email with a photo or scan attached (or bring it to Price Point Outlet). You can also upload it inside the Employee Portal once your offer is issued.</li>
         </ol>
       </div>`);
     }
@@ -1069,8 +1077,35 @@ export async function onRequest(context) {
         ctaUrl: 'https://pricepointoutlet.us/portal/'
       })
     });
-    await logEmployeeActivity(db, candEmail, user.email, 'PRE_OFFER_EMAIL_SENT', `Sent ${progLabel} ASD-STE100 instructions to ${candName} <${candEmail}> (sent=${emailRes.sent})`);
-    return json({ ok: true, emailSent: emailRes.sent, reason: emailRes.reason || '', programs: progLabel });
+
+    let hrwcSent = false;
+    if (sendToHrwc) {
+      const hrwcRes = await sendPortalEmail(env, {
+        to: 'lfogarty@theworkforcecouncil.org, amanda@pricepointoutlet.us',
+        subject: `OJT Enrollment Request — DP Productions Inc. DBA Price Point Outlet (${candName})`,
+        html: onboardingEmailHtml({
+          heading: 'HRWC Policy 412 — OJT Enrollment Request',
+          lead: 'DP Productions Incorporated DBA Price Point Outlet · Williamsburg, VA',
+          body: `<p>Hi LJ,</p><p>We would like to initiate WIOA OJT eligibility screening and enrollment for the following full-time candidate. We will refrain from starting payroll until HRWC confirms eligibility and signs the OJT Agreement.</p>
+            <table style="width:100%;border-collapse:collapse;font-size:13.5px;margin:12px 0">
+              <tr><td style="padding:6px;border:1px solid #e2e8f0;font-weight:700">Organization Name</td><td style="padding:6px;border:1px solid #e2e8f0">DP Productions Inc. DBA Price Point Outlet (FEIN 82-2440326 · JCC BPOL #908277 · VAWC: PricePointOutlet)</td></tr>
+              <tr><td style="padding:6px;border:1px solid #e2e8f0;font-weight:700">New Hire Name</td><td style="padding:6px;border:1px solid #e2e8f0">${escHtml(candName)}</td></tr>
+              <tr><td style="padding:6px;border:1px solid #e2e8f0;font-weight:700">New Hire Contact #</td><td style="padding:6px;border:1px solid #e2e8f0">${escHtml(candPhone || 'To be confirmed')}</td></tr>
+              <tr><td style="padding:6px;border:1px solid #e2e8f0;font-weight:700">New Hire Email</td><td style="padding:6px;border:1px solid #e2e8f0">${escHtml(candEmail)}</td></tr>
+              <tr><td style="padding:6px;border:1px solid #e2e8f0;font-weight:700">New Hire Position</td><td style="padding:6px;border:1px solid #e2e8f0">${escHtml(position)} (Full-Time)</td></tr>
+              <tr><td style="padding:6px;border:1px solid #e2e8f0;font-weight:700">New Hire Pay Rate</td><td style="padding:6px;border:1px solid #e2e8f0">${hourlyRate ? `$${escHtml(hourlyRate)}/hr` : 'TBD ($15.50+/hr)'}${ojtHours ? ` (Est. ${ojtHours} OJT training hours for $5,000 cap)` : ''}</td></tr>
+              <tr><td style="padding:6px;border:1px solid #e2e8f0;font-weight:700">Target Start Date</td><td style="padding:6px;border:1px solid #e2e8f0">${escHtml(startDate || 'Pending HRWC enrollment approval')}</td></tr>
+            </table>
+            <p>Thank you!<br/><strong>Amanda Fekete</strong> · Owner &amp; Founder, Price Point Outlet · (757) 808-8087</p>`,
+          ctaText: 'Open Pre-Filled OJT PDF (Drive)',
+          ctaUrl: 'https://drive.google.com/file/d/1f2cX3lRCBe_DEdrHDR_5hzqy-gjlMCqs/view'
+        })
+      });
+      hrwcSent = hrwcRes.sent;
+    }
+
+    await logEmployeeActivity(db, candEmail, user.email, 'PRE_OFFER_EMAIL_SENT', `Sent ${progLabel} instructions to ${candName} <${candEmail}> (candSent=${emailRes.sent}, hrwcSent=${hrwcSent})`);
+    return json({ ok: true, emailSent: emailRes.sent, hrwcSent, ojtHours, reason: emailRes.reason || '', programs: progLabel });
   }
 
   if (route === 'brain/hires' && method === 'GET') {

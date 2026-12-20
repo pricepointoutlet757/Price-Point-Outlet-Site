@@ -247,7 +247,8 @@
               <div><strong>Before you hire:</strong> Do <strong>not</strong> start payroll or give a final start date yet. Have HRWC approve the candidate and sign the OJT Agreement first, or the subsidy is lost.</div>
             </div>
             <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;font-size:12px">
-              <a class="pill outline" href="https://drive.google.com/drive/folders/1du8aC2cI0FlhkRP9NoErkJxuq11AQ9vQ" target="_blank" rel="noopener noreferrer" style="padding:3px 9px;font-size:11.5px;text-decoration:none">HRWC OJT Forms (Drive)</a>
+              <a class="pill outline" href="https://drive.google.com/file/d/1f2cX3lRCBe_DEdrHDR_5hzqy-gjlMCqs/view" target="_blank" rel="noopener noreferrer" style="padding:3px 9px;font-size:11.5px;text-decoration:none">Pre-Filled OJT Form (PDF)</a>
+              <a class="pill outline" href="https://drive.google.com/drive/folders/1du8aC2cI0FlhkRP9NoErkJxuq11AQ9vQ" target="_blank" rel="noopener noreferrer" style="padding:3px 9px;font-size:11.5px;text-decoration:none">All HRWC OJT Forms (Drive)</a>
               <a class="pill outline" href="https://www.vawc.virginia.gov" target="_blank" rel="noopener noreferrer" style="padding:3px 9px;font-size:11.5px;text-decoration:none">VA Workforce Connection (VAWC)</a>
               <a class="pill outline" href="mailto:lfogarty@theworkforcecouncil.org?subject=OJT%20Candidate%20Screening%20%E2%80%94%20Price%20Point%20Outlet" style="padding:3px 9px;font-size:11.5px;text-decoration:none">Email LJ Fogarty (HRWC)</a>
             </div>
@@ -322,14 +323,21 @@
             </div>
           </div>
 
-          <!-- Automated Pre-Offer Candidate Email Sender (shows when OJT or WOTC = Yes) -->
+          <!-- Automated Pre-Offer Candidate & HRWC Email Sender (shows when OJT or WOTC = Yes) -->
           <div id="preOfferEmailBox" class="hidden" style="padding:10px 12px;border:1px solid rgba(0,208,156,.35);background:rgba(0,208,156,.06);border-radius:10px;margin-bottom:12px">
-            <div style="font-weight:700;font-size:13px;margin-bottom:4px">Candidate Has Not Completed Screening Yet? Email ASD-STE100 Instructions Automatically</div>
-            <p class="small muted" style="margin:0 0 8px">Sends the exact links and step-by-step instructions for every program marked <strong>Yes</strong> above, plus what to send back so Amanda can unlock the offer.</p>
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;align-items:end">
+            <div style="font-weight:700;font-size:13px;margin-bottom:4px">1-Click Pre-Offer Automation (Emails Candidate &amp; Optional HRWC Request — Auto-Carries to Step 2)</div>
+            <p class="small muted" style="margin:0 0 8px">Enter candidate details once below. Everything carries into Step 2 automatically so you never type it twice.</p>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;align-items:end">
               <label class="field"><span>Candidate Name</span><input id="preCandName" maxlength="140" placeholder="Jane Doe" /></label>
               <label class="field"><span>Candidate Email</span><input type="email" id="preCandEmail" maxlength="160" placeholder="candidate@gmail.com" /></label>
-              <button class="pill mint" type="button" id="sendPreOfferEmailBtn" style="height:42px">Email Pre-Offer Instructions</button>
+              <label class="field"><span>Candidate Phone</span><input type="tel" id="preCandPhone" maxlength="40" placeholder="(757) 555-0100" /></label>
+              <label class="field" id="preOjtRateWrap"><span>Proposed Pay ($/hr)</span><input id="preCandRate" maxlength="12" placeholder="16.00" /></label>
+              <label class="field" id="preOjtStartWrap"><span>Target Start Date</span><input type="date" id="preCandStart" /></label>
+              <label class="field" id="preOjtPosWrap"><span>Proposed Position</span><input id="preCandPos" maxlength="160" value="Warehouse &amp; Inventory Operations Associate" /></label>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:10px">
+              <label id="sendToHrwcWrap" class="hidden" style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;cursor:pointer"><input type="checkbox" id="chkSendToHrwc" /> <span>Also email OJT Enrollment Request directly to <strong>LJ Fogarty (HRWC)</strong> (leave unchecked during tests)</span></label>
+              <button class="pill mint" type="button" id="sendPreOfferEmailBtn">Send Pre-Offer Packet Now</button>
             </div>
           </div>
 
@@ -582,6 +590,6 @@
     </main>
   </div>
 
-  <script type="module" src="/portal/assets/portal-brain.js?v=20261220e"></script>
+  <script type="module" src="/portal/assets/portal-brain.js?v=20261220f"></script>
 </body>
 </html>
