@@ -115,21 +115,30 @@ async function loadOnboarding() {
           </div>
 
           <div id="wizStep2" class="grid cols-2 ${wizardStep === 2 ? '' : 'hidden'}">
-            <label class="field" style="grid-column:1/-1"><span>Federal W-4 Filing Status <em class="muted small">(same status you use on yearly federal taxes)</em></span>
+            <label class="field" style="grid-column:1/-1"><span>Federal W-4 Filing Status</span>
+              <span class="small muted" style="font-weight:400;line-height:1.45">Pick the same status you use on your yearly federal taxes. Pick &ldquo;Single&rdquo; if you are unmarried with no dependents (or married filing separately). Pick &ldquo;Head of household&rdquo; ONLY if you are unmarried AND pay more than half the cost of a home for yourself and a child or dependent. Pick &ldquo;Married filing jointly&rdquo; if you are married and file one tax return together.</span>
               <select name="w4_status">
                 <option ${prev.w4_status === 'Single or Married filing separately' ? 'selected' : ''}>Single or Married filing separately</option>
                 <option ${prev.w4_status === 'Married filing jointly or Qualifying surviving spouse' ? 'selected' : ''}>Married filing jointly or Qualifying surviving spouse</option>
                 <option ${prev.w4_status === 'Head of household' ? 'selected' : ''}>Head of household</option>
               </select></label>
-            <label class="field"><span>Federal W-4 Step 2(c) — Multiple Jobs or Spouse Works?</span>
+            <label class="field" style="grid-column:1/-1"><span>Federal W-4 Step 2(c) — Multiple Jobs or Spouse Works?</span>
+              <span class="small muted" style="font-weight:400;line-height:1.45">Choose &ldquo;Yes&rdquo; ONLY if you work two jobs at the same time (or you are married filing jointly and your spouse also works) and both jobs pay roughly similar amounts. Otherwise, choose &ldquo;No.&rdquo;</span>
               <select name="w4_multiple_jobs">
                 <option ${prev.w4_multiple_jobs !== 'Yes' ? 'selected' : ''}>No</option>
                 <option ${prev.w4_multiple_jobs === 'Yes' ? 'selected' : ''}>Yes</option>
               </select></label>
-            <label class="field"><span>Federal W-4 Step 3 — Dependent Credit ($0 if none)</span><input type="number" min="0" step="1" name="w4_dependents" value="${esc(prev.w4_dependents || '0')}" /></label>
-            <label class="field"><span>Federal W-4 Step 4(c) — Extra Withholding per Paycheck ($0 if none)</span><input type="number" min="0" step="1" name="w4_extra" value="${esc(prev.w4_extra || '0')}" /></label>
-            <label class="field"><span>Virginia Form VA-4 — Total Exemptions <em class="muted small">(usually 1 for yourself)</em></span><input type="number" min="0" max="20" name="va4_exemptions" value="${esc(prev.va4_exemptions || '1')}" required /></label>
+            <label class="field" style="grid-column:1/-1"><span>Federal W-4 Step 3 — Total Dependent Credit ($0 if none)</span>
+              <span class="small muted" style="font-weight:400;line-height:1.45">Only fill this in if you claim children or dependents on your taxes: enter $2,000 for each child under age 17, plus $500 for any other dependent (if household income is under $200,000, or $400,000 married). Enter $0 if you have no dependents or are unsure.</span>
+              <input type="number" min="0" step="1" name="w4_dependents" value="${esc(prev.w4_dependents || '0')}" /></label>
+            <label class="field" style="grid-column:1/-1"><span>Federal W-4 Step 4(c) — Extra Federal Withholding per Pay Period ($0 if none)</span>
+              <span class="small muted" style="font-weight:400;line-height:1.45">Optional: enter a dollar amount ONLY if you want extra federal tax taken out of every paycheck to help avoid owing money at tax time. Most people enter $0.</span>
+              <input type="number" min="0" step="1" name="w4_extra" value="${esc(prev.w4_extra || '0')}" /></label>
+            <label class="field" style="grid-column:1/-1"><span>Virginia Form VA-4 — Total Exemptions (usually 1 for yourself; 0 if claiming none)</span>
+              <span class="small muted" style="font-weight:400;line-height:1.45">This tells Virginia how much state tax to hold from your paycheck. Count 1 for yourself, plus 1 for your spouse (if filing jointly and not claimed elsewhere), plus 1 for each dependent. Most single workers enter 1 (or 0 if you want maximum state tax withheld).</span>
+              <input type="number" min="0" max="20" name="va4_exemptions" value="${esc(prev.va4_exemptions || '1')}" required /></label>
             <label class="field" style="grid-column:1/-1"><span>Form I-9 Citizenship / Work Authorization Status</span>
+              <span class="small muted" style="font-weight:400;line-height:1.45">Select the option that matches your legal right to work in the United States. Most U.S.-born or naturalized workers select &ldquo;U.S. Citizen.&rdquo; (You will show your original ID in person within 3 days of starting.)</span>
               <select name="i9_status">
                 <option ${prev.i9_status === 'U.S. Citizen' ? 'selected' : ''}>U.S. Citizen</option>
                 <option ${prev.i9_status === 'Noncitizen National of the United States' ? 'selected' : ''}>Noncitizen National of the United States</option>
