@@ -1319,29 +1319,37 @@ async function init() {
     const retailDutyCount = checkedDuties.filter((el) => el.dataset.ojtCore === '0').length;
     const totalDutyCount = checkedDuties.length + (otherDuty ? 1 : 0);
     const posOjtOk = /warehouse|inventory|logistics|freight|social media|marketing|operations/i.test(pos);
-    const ojtReasons = [];
-    if (empStatus !== 'Full-Time') ojtReasons.push('requires Full-Time (32+ net paid hrs/wk)');
-    if (!rateVal) ojtReasons.push('enter pay rate ($15.50+/hr)');
-    else if (rateVal < 15.5) ojtReasons.push(`pay $${rateVal.toFixed(2)}/hr is below $15.50/hr`);
-    if (!posOjtOk) ojtReasons.push('position title is pure retail/cashier (needs Warehouse/Inventory/Logistics or Marketing)');
-    if (totalDutyCount === 0) ojtReasons.push('select at least one Key Duty / Role Scope for the Offer Letter');
-    else if (ojtCoreDutyCount === 0) ojtReasons.push('selected duties are retail/checkout only (HRWC OJT requires primary Warehouse/Logistics or Marketing duties)');
-    const ojtQual = ojtReasons.length === 0;
+    const ojtSteps = [];
+    if (empStatus !== 'Full-Time') ojtSteps.push('Add work hours in Expected Weekly Schedule to reach at least 32.0 net paid hrs/wk (Full-Time).');
+    if (!rateVal) ojtSteps.push('Enter an Hourly Pay Rate of at least $15.50/hr.');
+    else if (rateVal < 15.5) ojtSteps.push(`Increase Hourly Pay Rate from $${rateVal.toFixed(2)}/hr to at least $15.50/hr.`);
+    if (!posOjtOk) ojtSteps.push('Select an OJT-eligible Position Title (Warehouse & Inventory Operations Associate or Social Media & Inventory Specialist).');
+    if (totalDutyCount === 0) ojtSteps.push('Select at least one Key Duty / Role Scope for the Offer Letter.');
+    else if (ojtCoreDutyCount === 0) ojtSteps.push('Select at least one OJT Core duty (Warehouse Receiving, Inventory Logistics, or Digital/Social Media).');
+    const ojtQual = ojtSteps.length === 0;
     const ojtPicked = document.querySelector('input[name="gate_ojt"]:checked')?.value === 'YES';
     const wotcPicked = document.querySelector('input[name="gate_wotc"]:checked')?.value === 'YES';
-    const wotcQual = !rateVal || rateVal >= 13.75;
+    const wotcSteps = [];
+    if (rateVal && rateVal < 13.75) wotcSteps.push(`Increase Hourly Pay Rate from $${rateVal.toFixed(2)}/hr to at least $13.75/hr (Virginia 2027 legal minimum wage).`);
+    const wotcQual = wotcSteps.length === 0;
     const dutyNote = retailDutyCount > 0 ? 'primary OJT duties + secondary retail backup allowed' : '100% OJT-eligible core duties';
-    panel.innerHTML = `<div style="font-weight:700;margin-bottom:6px">Live Benefit Qualification &amp; Offer Compliance Check (Position · Auto-Status · Pay · Key Duties)</div>
-      <div style="margin-bottom:4px"><span class="badge ${ojtQual ? 's-OPEN' : 's-CLOSED'}">${ojtQual ? 'QUALIFIES' : 'DOES NOT QUALIFY'}</span> <strong>HRWC Policy 412 OJT ($5,000):</strong> ${
-        ojtQual
-          ? `Meets all requirements (${esc(empStatus)}, $${rateVal.toFixed(2)}/hr, ${dutyNote}).${!ojtPicked ? ' <span style="color:var(--yellow);font-weight:700">You selected No in Step 1 — click "Edit Gate Answers" above if you want to claim this subsidy!</span>' : ''}`
-          : esc(ojtReasons.join('; '))
-      }</div>
-      <div><span class="badge ${wotcQual ? 's-OPEN' : 's-CLOSED'}">${wotcQual ? 'ROLE QUALIFIES' : 'CHECK WAGE'}</span> <strong>Federal WOTC ($1,500–$9,600):</strong> ${
-        wotcQual
-          ? `Any ${esc(empStatus)} role qualifies (120+ hrs partial / 400+ hrs full).${!wotcPicked ? ' <span style="color:var(--yellow);font-weight:700">Tip: Click "Edit Gate Answers" to screen Form 8850 on/before offer date.</span>' : ' Form 8850 Page 1 confirmed.'}`
-          : 'Pay rate must meet VA 2027 minimum wage ($13.75/hr).'
-      }</div>`;
+    const redStyle = 'padding:8px 10px;border-radius:8px;border:1px solid rgba(239,68,68,.55);background:rgba(239,68,68,.12);margin-bottom:8px';
+    const greenStyle = 'padding:8px 10px;border-radius:8px;border:1px solid rgba(0,208,156,.4);background:rgba(0,208,156,.08);margin-bottom:8px';
+    const redPill = 'display:inline-block;padding:2px 7px;border-radius:6px;background:#ef4444;color:#fff;font-weight:800;font-size:11px;margin-right:6px';
+    const greenPill = 'display:inline-block;padding:2px 7px;border-radius:6px;background:var(--mint);color:#0a2540;font-weight:800;font-size:11px;margin-right:6px';
+    panel.innerHTML = `<div style="font-weight:700;margin-bottom:8px">Live Benefit Qualification &amp; Offer Compliance Check (Position · Auto-Status · Pay · Key Duties)</div>
+      <div style="${ojtQual ? greenStyle : redStyle}">
+        <div><span style="${ojtQual ? greenPill : redPill}">${ojtQual ? 'QUALIFIES' : 'DOES NOT QUALIFY'}</span><strong>HRWC Policy 412 OJT ($5,000 Wage Subsidy)</strong></div>
+        ${ojtQual
+          ? `<div style="margin-top:4px">Meets all requirements (${esc(empStatus)}, $${rateVal.toFixed(2)}/hr, ${dutyNote}).${!ojtPicked ? ' <span style="color:var(--yellow);font-weight:700">You selected No in Step 1 — click "Edit Gate Answers" above if you want to claim this subsidy!</span>' : ''}</div>`
+          : `<div style="margin-top:4px;color:#fca5a5;font-weight:700">How to Qualify (ASD-STE100 Steps):</div><ol style="margin:4px 0 0 18px;padding:0">${ojtSteps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>`}
+      </div>
+      <div style="${wotcQual ? greenStyle : redStyle};margin-bottom:0">
+        <div><span style="${wotcQual ? greenPill : redPill}">${wotcQual ? 'ROLE QUALIFIES' : 'DOES NOT QUALIFY'}</span><strong>Federal WOTC ($1,500–$9,600 S-Corp Tax Credit)</strong></div>
+        ${wotcQual
+          ? `<div style="margin-top:4px">Any ${esc(empStatus)} role qualifies (120+ hrs partial / 400+ hrs full).${!wotcPicked ? ' <span style="color:var(--yellow);font-weight:700">Tip: Click "Edit Gate Answers" to screen IRS Form 8850 on/before today\'s offer date.</span>' : ' Form 8850 Page 1 confirmed.'}</div>`
+          : `<div style="margin-top:4px;color:#fca5a5;font-weight:700">How to Qualify (ASD-STE100 Steps):</div><ol style="margin:4px 0 0 18px;padding:0">${wotcSteps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>`}
+      </div>`;
   };
   const syncWageCheck = () => {
     const hint = $('wageCheckHint');
@@ -1432,6 +1440,7 @@ async function init() {
     if ($('preCandEmail')?.value && !$('hireForm').email.value) $('hireForm').email.value = $('preCandEmail').value.trim();
     if ($('preCandRate')?.value && !$('hireForm').hourly_rate.value) $('hireForm').hourly_rate.value = $('preCandRate').value.trim();
     if ($('preCandStart')?.value && !$('hireForm').start_date.value) $('hireForm').start_date.value = $('preCandStart').value.trim();
+    syncDutiesFromPositions();
     if ($('preCandPos')?.value) $('hireForm').position.value = $('preCandPos').value.trim();
     syncSchedule();
     syncWageCheck();
@@ -1440,11 +1449,22 @@ async function init() {
   });
   $('reopenGateBtn')?.addEventListener('click', () => { $('hireForm').classList.add('hidden'); $('preOfferGate').classList.remove('hidden'); });
 
-  $('positionChecks')?.addEventListener('change', () => {
+  const POSITION_DUTY_MAP = {
+    'Warehouse & Inventory Operations Associate': ['Warehouse Receiving & Freight Intake', 'Inventory Logistics & Pricing'],
+    'Retail Sales & Floor Associate': ['Showroom Restocking & Merchandising', 'Retail Floor & Checkout Support'],
+    'Cashier / Checkout Associate': ['Retail Floor & Checkout Support'],
+    'Social Media & Inventory Specialist': ['Digital Presence & Social Media Marketing', 'Inventory Logistics & Pricing']
+  };
+  const syncDutiesFromPositions = () => {
     const picked = [...document.querySelectorAll('#positionChecks input[name="position_opt"]:checked')].map((el) => el.value);
     if (picked.length) $('hireForm').position.value = picked.join(' / ');
+    const wanted = new Set(picked.flatMap((p) => POSITION_DUTY_MAP[p] || []));
+    document.querySelectorAll('#dutyChecks input[name="duty_opt"]').forEach((el) => {
+      el.checked = [...wanted].some((prefix) => String(el.value || '').startsWith(prefix));
+    });
     syncBenefitQualification();
-  });
+  };
+  $('positionChecks')?.addEventListener('change', syncDutiesFromPositions);
   $('newHireBtn')?.addEventListener('click', () => {
     $('hireForm').reset();
     syncSchedule();
