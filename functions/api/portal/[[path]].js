@@ -216,8 +216,9 @@ async function uploadOnboardingDocToDrive(env, { fileName, mimeType, bytes }) {
 
 async function logEmployeeActivity(db, email, actorName, action, detail = '') {
   try {
-    await db.prepare('INSERT INTO employee_activity (email, actor_name, action, detail) VALUES (?1, ?2, ?3, ?4)')
-      .bind(String(email || '').toLowerCase(), String(actorName || '').slice(0, 120), String(action || '').slice(0, 80), String(detail || '').slice(0, 500)).run();
+    const at = new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
+    await db.prepare('INSERT INTO employee_activity (at, email, actor_name, action, detail) VALUES (?1, ?2, ?3, ?4, ?5)')
+      .bind(at, String(email || '').toLowerCase(), String(actorName || '').slice(0, 120), String(action || '').slice(0, 80), String(detail || '').slice(0, 500)).run();
   } catch { /* non-fatal */ }
 }
 
@@ -297,6 +298,10 @@ async function checkSignWellCompleted(env, docId) {
     const j = await r.json().catch(() => ({}));
     return /completed|signed/i.test(String(j.status || ''));
   } catch { return false; }
+}
+
+function escHtml(s) {
+  return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
 function onboardingEmailHtml({ heading, lead, body, ctaText, ctaUrl }) {
