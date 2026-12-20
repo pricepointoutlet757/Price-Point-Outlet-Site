@@ -372,10 +372,6 @@
             </div>
             <label class="field"><input name="position" value="Warehouse &amp; Inventory Operations Associate" required maxlength="240" placeholder="Selected titles auto-fill here, or type custom title" /></label>
           </div>
-          <label class="field"><span>Employment Status</span>
-            <select name="employment_status"><option>Full-Time</option><option>Part-Time</option></select></label>
-          <label class="field"><span>Hourly Pay Rate ($)</span><input name="hourly_rate" placeholder="16.00" required maxlength="20" /></label>
-          <label class="field"><span>Target Start Date</span><input type="date" name="start_date" required /></label>
           <div class="field" style="grid-column:1/-1">
             <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px">
               <span>Expected Weekly Schedule (check days &amp; set start/end times)</span>
@@ -396,6 +392,11 @@
             <div id="schedPreview" class="small" style="margin-top:8px;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:rgba(255,255,255,.02);line-height:1.5"></div>
             <input type="hidden" name="schedule" />
           </div>
+          <label class="field"><span>Employment Status (auto-set from schedule)</span>
+            <input name="employment_status" value="Part-Time" readonly style="font-weight:700;opacity:.92;cursor:not-allowed" /></label>
+          <label class="field"><span>Hourly Pay Rate ($)</span><input name="hourly_rate" placeholder="16.00" required maxlength="20" /><span id="wageCheckHint" class="small" style="font-weight:600"></span></label>
+          <label class="field"><span>Target Start Date</span><input type="date" name="start_date" required /></label>
+          <div id="benefitQualPanel" class="small" style="grid-column:1/-1;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:rgba(255,255,255,.02);line-height:1.5"></div>
           <div class="field" style="grid-column:1/-1">
             <span>Key Duties / Role Scope (check all that apply — appears on Offer Letter)</span>
             <div id="dutyChecks" style="display:grid;gap:6px;margin:4px 0 8px">
@@ -601,6 +602,6 @@
     </main>
   </div>
 
-  <script type="module" src="/portal/assets/portal-brain.js?v=20261220i"></script>
+  <script type="module" src="/portal/assets/portal-brain.js?v=20261220j"></script>
 </body>
 </html>

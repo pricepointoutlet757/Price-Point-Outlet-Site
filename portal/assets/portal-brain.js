@@ -1286,7 +1286,10 @@ async function init() {
     const grossHrs = Math.round((grossMins / 60) * 100) / 100;
     const lunchHrs = Math.round((lunchMins / 60) * 100) / 100;
     const netHrs = Math.round(((grossMins - lunchMins) / 60) * 100) / 100;
-    const empStatus = $('hireForm')?.employment_status?.value || 'Full-Time';
+    // Auto-derive Employment Status from net paid weekly hours (>= 32 hrs/wk = Full-Time)
+    const empStatus = netHrs >= 32 ? 'Full-Time' : 'Part-Time';
+    if ($('hireForm')?.employment_status) $('hireForm').employment_status.value = empStatus;
+    const ojtActive = document.querySelector('input[name="gate_ojt"]:checked')?.value === 'YES';
     const summary = parts.length ? `${parts.join('; ')} (${netHrs} net paid hrs/wk)` : '';
     if ($('hireForm')?.schedule) $('hireForm').schedule.value = summary;
     if ($('schedPreview')) {
@@ -1295,15 +1298,53 @@ async function init() {
         sanity = '<span class="muted">Select at least one work day above.</span>';
       } else if (netHrs > 40) {
         sanity = `<div style="color:var(--yellow);font-weight:700;margin-top:4px">⚠ Overtime Alert: ${netHrs} net paid hrs/wk exceeds 40 hrs — FLSA requires 1.5× overtime pay above 40 hrs/wk.</div>`;
-      } else if (empStatus === 'Full-Time' && netHrs < 32) {
-        sanity = `<div style="color:var(--yellow);font-weight:700;margin-top:4px">⚠ Full-Time Sanity Check: ${netHrs} net paid hrs/wk is below 32 hrs/wk (HRWC OJT / standard FT threshold). Add hours or switch to Part-Time.</div>`;
-      } else if (empStatus === 'Part-Time' && netHrs >= 32) {
-        sanity = `<div style="color:var(--yellow);font-weight:700;margin-top:4px">⚠ Part-Time Sanity Check: ${netHrs} net paid hrs/wk is 32+ hrs/wk — consider Full-Time status.</div>`;
+      } else if (ojtActive && netHrs < 32) {
+        sanity = `<div style="color:var(--yellow);font-weight:700;margin-top:4px">⚠ HRWC OJT Alert: ${netHrs} net paid hrs/wk auto-sets Part-Time (HRWC Policy 412 OJT requires Full-Time: 32+ hrs/wk).</div>`;
       } else {
-        sanity = `<div style="color:var(--mint);font-weight:700;margin-top:4px">✓ ${esc(empStatus)} Sanity Check Passed: ${netHrs} net paid hrs/wk (${grossHrs}h gross − ${lunchHrs}h unpaid lunches · 0 OT).</div>`;
+        sanity = `<div style="color:var(--mint);font-weight:700;margin-top:4px">✓ Auto-Classified ${esc(empStatus)}: ${netHrs} net paid hrs/wk (${grossHrs}h shift − ${lunchHrs}h unpaid lunches · 0 OT).</div>`;
       }
-      $('schedPreview').innerHTML = `${parts.length ? `<div><strong>Weekly Totals:</strong> ${netHrs} net paid hrs/wk (${grossHrs}h shift time − ${lunchHrs}h unpaid lunches)</div>` : ''}${sanity}<div class="muted" style="margin-top:4px"><strong>VA/FLSA Break Rule:</strong> Virginia does not mandate meal/rest breaks for adults (16+); short rest breaks (5–20 min) must be paid, and 30-min meal breaks are unpaid when duty-free (mandatory for minors &lt;16 working 5+ hrs).</div>`;
+      $('schedPreview').innerHTML = `${parts.length ? `<div><strong>Weekly Totals:</strong> ${netHrs} net paid hrs/wk (${grossHrs}h shift − ${lunchHrs}h unpaid lunches) · <strong>Status:</strong> ${esc(empStatus)}</div>` : ''}${sanity}`;
     }
+    syncBenefitQualification(netHrs, empStatus);
+  };
+  const syncBenefitQualification = (netHrsOverride, statusOverride) => {
+    const panel = $('benefitQualPanel');
+    if (!panel) return;
+    const empStatus = statusOverride || $('hireForm')?.employment_status?.value || 'Part-Time';
+    const rateVal = Number(String($('hireForm')?.hourly_rate?.value || '').replace(/[^0-9.]/g, ''));
+    const pos = String($('hireForm')?.position?.value || '');
+    const posOjtOk = /warehouse|inventory|logistics|freight|social media|marketing|operations/i.test(pos);
+    const ojtReasons = [];
+    if (empStatus !== 'Full-Time') ojtReasons.push('requires Full-Time (32+ net paid hrs/wk)');
+    if (!rateVal) ojtReasons.push('enter pay rate ($15.50+/hr)');
+    else if (rateVal < 15.5) ojtReasons.push(`pay $${rateVal.toFixed(2)}/hr is below $15.50/hr`);
+    if (!posOjtOk) ojtReasons.push('pure retail/cashier role (needs Warehouse/Inventory/Logistics or Marketing)');
+    const ojtQual = ojtReasons.length === 0;
+    const ojtPicked = document.querySelector('input[name="gate_ojt"]:checked')?.value === 'YES';
+    const wotcPicked = document.querySelector('input[name="gate_wotc"]:checked')?.value === 'YES';
+    const wotcQual = !rateVal || rateVal >= 13.75;
+    panel.innerHTML = `<div style="font-weight:700;margin-bottom:6px">Live Benefit Qualification Check (Based on Position, Auto-Status &amp; Pay Rate)</div>
+      <div style="margin-bottom:4px"><span class="badge ${ojtQual ? 's-OPEN' : 's-CLOSED'}">${ojtQual ? 'QUALIFIES' : 'DOES NOT QUALIFY'}</span> <strong>HRWC Policy 412 OJT ($5,000):</strong> ${
+        ojtQual
+          ? `Role meets all requirements (${esc(empStatus)}, $${rateVal.toFixed(2)}/hr, eligible sector).${!ojtPicked ? ' <span style="color:var(--yellow);font-weight:700">You selected No in Step 1 — click "Edit Gate Answers" above if you want to claim this subsidy!</span>' : ''}`
+          : esc(ojtReasons.join('; '))
+      }</div>
+      <div><span class="badge ${wotcQual ? 's-OPEN' : 's-CLOSED'}">${wotcQual ? 'ROLE QUALIFIES' : 'CHECK WAGE'}</span> <strong>Federal WOTC ($1,500–$9,600):</strong> ${
+        wotcQual
+          ? `Any ${esc(empStatus)} role qualifies (120+ hrs partial / 400+ hrs full).${!wotcPicked ? ' <span style="color:var(--yellow);font-weight:700">Tip: Click "Edit Gate Answers" to screen Form 8850 on/before offer date.</span>' : ' Form 8850 Page 1 confirmed.'}`
+          : 'Pay rate must meet VA 2027 minimum wage ($13.75/hr).'
+      }</div>`;
+  };
+  const syncWageCheck = () => {
+    const hint = $('wageCheckHint');
+    if (!hint) return;
+    const val = Number(String($('hireForm')?.hourly_rate?.value || '').replace(/[^0-9.]/g, ''));
+    const ojtActive = document.querySelector('input[name="gate_ojt"]:checked')?.value === 'YES';
+    if (!val) { hint.textContent = ''; syncBenefitQualification(); return; }
+    if (val < 13.75) { hint.style.color = 'var(--magenta)'; hint.textContent = '⚠ Below Virginia 2027 legal minimum wage ($13.75/hr).'; }
+    else if (ojtActive && val < 15.5) { hint.style.color = 'var(--yellow)'; hint.textContent = '⚠ Below HRWC Policy 412 OJT minimum ($15.50/hr).'; }
+    else { hint.style.color = 'var(--mint)'; hint.textContent = ojtActive ? '✓ Meets VA 2027 min & HRWC OJT ($15.50+/hr).' : '✓ Meets VA 2027 minimum wage ($13.75+/hr).'; }
+    syncBenefitQualification();
   };
   const applySchedPreset = (map) => {
     document.querySelectorAll('#schedGrid .sched-row').forEach((r) => {
@@ -1317,7 +1358,8 @@ async function init() {
     syncSchedule();
   };
   $('schedGrid')?.addEventListener('change', syncSchedule);
-  $('hireForm')?.employment_status?.addEventListener('change', syncSchedule);
+  $('hireForm')?.hourly_rate?.addEventListener('input', syncWageCheck);
+  $('hireForm')?.position?.addEventListener('input', () => syncBenefitQualification());
   $('schedPresetClear')?.addEventListener('click', () => applySchedPreset({}));
 
   const evalPreOfferGate = () => {
@@ -1381,6 +1423,8 @@ async function init() {
     if ($('preCandRate')?.value && !$('hireForm').hourly_rate.value) $('hireForm').hourly_rate.value = $('preCandRate').value.trim();
     if ($('preCandStart')?.value && !$('hireForm').start_date.value) $('hireForm').start_date.value = $('preCandStart').value.trim();
     if ($('preCandPos')?.value) $('hireForm').position.value = $('preCandPos').value.trim();
+    syncSchedule();
+    syncWageCheck();
     $('hireForm').classList.remove('hidden');
     $('hireForm').full_name.focus();
   });
@@ -1389,6 +1433,7 @@ async function init() {
   $('positionChecks')?.addEventListener('change', () => {
     const picked = [...document.querySelectorAll('#positionChecks input[name="position_opt"]:checked')].map((el) => el.value);
     if (picked.length) $('hireForm').position.value = picked.join(' / ');
+    syncBenefitQualification();
   });
   $('newHireBtn')?.addEventListener('click', () => {
     $('hireForm').reset();
