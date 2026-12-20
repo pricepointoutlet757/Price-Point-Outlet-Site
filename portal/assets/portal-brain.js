@@ -1313,20 +1313,28 @@ async function init() {
     const empStatus = statusOverride || $('hireForm')?.employment_status?.value || 'Part-Time';
     const rateVal = Number(String($('hireForm')?.hourly_rate?.value || '').replace(/[^0-9.]/g, ''));
     const pos = String($('hireForm')?.position?.value || '');
+    const checkedDuties = [...document.querySelectorAll('#dutyChecks input[name="duty_opt"]:checked')];
+    const otherDuty = String($('hireForm')?.duties_other?.value || '').trim();
+    const ojtCoreDutyCount = checkedDuties.filter((el) => el.dataset.ojtCore === '1').length + (/warehouse|inventory|logistics|freight|marketing|social media/i.test(otherDuty) ? 1 : 0);
+    const retailDutyCount = checkedDuties.filter((el) => el.dataset.ojtCore === '0').length;
+    const totalDutyCount = checkedDuties.length + (otherDuty ? 1 : 0);
     const posOjtOk = /warehouse|inventory|logistics|freight|social media|marketing|operations/i.test(pos);
     const ojtReasons = [];
     if (empStatus !== 'Full-Time') ojtReasons.push('requires Full-Time (32+ net paid hrs/wk)');
     if (!rateVal) ojtReasons.push('enter pay rate ($15.50+/hr)');
     else if (rateVal < 15.5) ojtReasons.push(`pay $${rateVal.toFixed(2)}/hr is below $15.50/hr`);
-    if (!posOjtOk) ojtReasons.push('pure retail/cashier role (needs Warehouse/Inventory/Logistics or Marketing)');
+    if (!posOjtOk) ojtReasons.push('position title is pure retail/cashier (needs Warehouse/Inventory/Logistics or Marketing)');
+    if (totalDutyCount === 0) ojtReasons.push('select at least one Key Duty / Role Scope for the Offer Letter');
+    else if (ojtCoreDutyCount === 0) ojtReasons.push('selected duties are retail/checkout only (HRWC OJT requires primary Warehouse/Logistics or Marketing duties)');
     const ojtQual = ojtReasons.length === 0;
     const ojtPicked = document.querySelector('input[name="gate_ojt"]:checked')?.value === 'YES';
     const wotcPicked = document.querySelector('input[name="gate_wotc"]:checked')?.value === 'YES';
     const wotcQual = !rateVal || rateVal >= 13.75;
-    panel.innerHTML = `<div style="font-weight:700;margin-bottom:6px">Live Benefit Qualification Check (Based on Position, Auto-Status &amp; Pay Rate)</div>
+    const dutyNote = retailDutyCount > 0 ? 'primary OJT duties + secondary retail backup allowed' : '100% OJT-eligible core duties';
+    panel.innerHTML = `<div style="font-weight:700;margin-bottom:6px">Live Benefit Qualification &amp; Offer Compliance Check (Position · Auto-Status · Pay · Key Duties)</div>
       <div style="margin-bottom:4px"><span class="badge ${ojtQual ? 's-OPEN' : 's-CLOSED'}">${ojtQual ? 'QUALIFIES' : 'DOES NOT QUALIFY'}</span> <strong>HRWC Policy 412 OJT ($5,000):</strong> ${
         ojtQual
-          ? `Role meets all requirements (${esc(empStatus)}, $${rateVal.toFixed(2)}/hr, eligible sector).${!ojtPicked ? ' <span style="color:var(--yellow);font-weight:700">You selected No in Step 1 — click "Edit Gate Answers" above if you want to claim this subsidy!</span>' : ''}`
+          ? `Meets all requirements (${esc(empStatus)}, $${rateVal.toFixed(2)}/hr, ${dutyNote}).${!ojtPicked ? ' <span style="color:var(--yellow);font-weight:700">You selected No in Step 1 — click "Edit Gate Answers" above if you want to claim this subsidy!</span>' : ''}`
           : esc(ojtReasons.join('; '))
       }</div>
       <div><span class="badge ${wotcQual ? 's-OPEN' : 's-CLOSED'}">${wotcQual ? 'ROLE QUALIFIES' : 'CHECK WAGE'}</span> <strong>Federal WOTC ($1,500–$9,600):</strong> ${
@@ -1360,6 +1368,8 @@ async function init() {
   $('schedGrid')?.addEventListener('change', syncSchedule);
   $('hireForm')?.hourly_rate?.addEventListener('input', syncWageCheck);
   $('hireForm')?.position?.addEventListener('input', () => syncBenefitQualification());
+  $('dutyChecks')?.addEventListener('change', () => syncBenefitQualification());
+  $('hireForm')?.duties_other?.addEventListener('input', () => syncBenefitQualification());
   $('schedPresetClear')?.addEventListener('click', () => applySchedPreset({}));
 
   const evalPreOfferGate = () => {

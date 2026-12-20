@@ -396,18 +396,18 @@
             <input name="employment_status" value="Part-Time" readonly style="font-weight:700;opacity:.92;cursor:not-allowed" /></label>
           <label class="field"><span>Hourly Pay Rate ($)</span><input name="hourly_rate" placeholder="16.00" required maxlength="20" /><span id="wageCheckHint" class="small" style="font-weight:600"></span></label>
           <label class="field"><span>Target Start Date</span><input type="date" name="start_date" required /></label>
-          <div id="benefitQualPanel" class="small" style="grid-column:1/-1;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:rgba(255,255,255,.02);line-height:1.5"></div>
           <div class="field" style="grid-column:1/-1">
-            <span>Key Duties / Role Scope (check all that apply — appears on Offer Letter)</span>
+            <span>Key Duties / Role Scope (check all that apply — appears on Offer Letter &amp; drives Benefit Qualification)</span>
             <div id="dutyChecks" style="display:grid;gap:6px;margin:4px 0 8px">
-              <label style="display:flex;align-items:flex-start;gap:8px;font-size:13px;font-weight:500"><input type="checkbox" name="duty_opt" value="Warehouse Receiving &amp; Freight Intake (unloading pallets, organizing Suite 9 dock &amp; storage)" style="margin-top:3px" /> <span>Warehouse Receiving &amp; Freight Intake (unloading pallets, organizing Suite 9 dock &amp; storage)</span></label>
-              <label style="display:flex;align-items:flex-start;gap:8px;font-size:13px;font-weight:500"><input type="checkbox" name="duty_opt" value="Inventory Logistics &amp; Pricing (opening, inspecting, testing items &amp; researching online prices)" style="margin-top:3px" /> <span>Inventory Logistics &amp; Pricing (opening, inspecting, testing items &amp; researching online prices)</span></label>
-              <label style="display:flex;align-items:flex-start;gap:8px;font-size:13px;font-weight:500"><input type="checkbox" name="duty_opt" value="Showroom Restocking &amp; Merchandising (stocking Suite E shelves and discount bins)" style="margin-top:3px" /> <span>Showroom Restocking &amp; Merchandising (stocking Suite E shelves and discount bins)</span></label>
-              <label style="display:flex;align-items:flex-start;gap:8px;font-size:13px;font-weight:500"><input type="checkbox" name="duty_opt" value="Retail Floor &amp; Checkout Support (assisting customers &amp; operating Helcim POS register)" style="margin-top:3px" /> <span>Retail Floor &amp; Checkout Support (assisting customers &amp; operating Helcim POS register)</span></label>
-              <label style="display:flex;align-items:flex-start;gap:8px;font-size:13px;font-weight:500"><input type="checkbox" name="duty_opt" value="Digital Presence &amp; Social Media Marketing (photographing deals, posting to Facebook/social &amp; customer messaging)" style="margin-top:3px" /> <span>Digital Presence &amp; Social Media Marketing (photographing deals, posting to Facebook/social &amp; customer messaging)</span></label>
+              <label style="display:flex;align-items:flex-start;gap:8px;font-size:13px;font-weight:500"><input type="checkbox" name="duty_opt" data-ojt-core="1" value="Warehouse Receiving &amp; Freight Intake (unloading pallets, organizing Suite 9 dock &amp; storage)" style="margin-top:3px" /> <span>Warehouse Receiving &amp; Freight Intake (unloading pallets, organizing Suite 9 dock &amp; storage) <em class="muted small">· OJT Core</em></span></label>
+              <label style="display:flex;align-items:flex-start;gap:8px;font-size:13px;font-weight:500"><input type="checkbox" name="duty_opt" data-ojt-core="1" value="Inventory Logistics &amp; Pricing (opening, inspecting, testing items &amp; researching online prices)" style="margin-top:3px" /> <span>Inventory Logistics &amp; Pricing (opening, inspecting, testing items &amp; researching online prices) <em class="muted small">· OJT Core</em></span></label>
+              <label style="display:flex;align-items:flex-start;gap:8px;font-size:13px;font-weight:500"><input type="checkbox" name="duty_opt" data-ojt-core="0" value="Showroom Restocking &amp; Merchandising (stocking Suite E shelves and discount bins)" style="margin-top:3px" /> <span>Showroom Restocking &amp; Merchandising (stocking Suite E shelves and discount bins) <em class="muted small">· Retail</em></span></label>
+              <label style="display:flex;align-items:flex-start;gap:8px;font-size:13px;font-weight:500"><input type="checkbox" name="duty_opt" data-ojt-core="0" value="Retail Floor &amp; Checkout Support (assisting customers &amp; operating Helcim POS register)" style="margin-top:3px" /> <span>Retail Floor &amp; Checkout Support (assisting customers &amp; operating Helcim POS register) <em class="muted small">· Retail</em></span></label>
+              <label style="display:flex;align-items:flex-start;gap:8px;font-size:13px;font-weight:500"><input type="checkbox" name="duty_opt" data-ojt-core="1" value="Digital Presence &amp; Social Media Marketing (photographing deals, posting to Facebook/social &amp; customer messaging)" style="margin-top:3px" /> <span>Digital Presence &amp; Social Media Marketing (photographing deals, posting to Facebook/social &amp; customer messaging) <em class="muted small">· OJT Core</em></span></label>
             </div>
             <label class="field"><input name="duties_other" maxlength="300" placeholder="Optional: additional custom duties" /></label>
           </div>
+          <div id="benefitQualPanel" class="small" style="grid-column:1/-1;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:rgba(255,255,255,.02);line-height:1.5"></div>
           <div class="item-actions" style="grid-column:1/-1">
             <button class="pill mint" type="submit" id="saveHireBtn">Create Hire, Grant Portal Access &amp; Email Invite</button>
             <button class="pill outline" type="button" id="cancelHireBtn">Cancel</button>
@@ -602,6 +602,6 @@
     </main>
   </div>
 
-  <script type="module" src="/portal/assets/portal-brain.js?v=20261220j"></script>
+  <script type="module" src="/portal/assets/portal-brain.js?v=20261220k"></script>
 </body>
 </html>
