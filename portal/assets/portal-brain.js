@@ -1235,12 +1235,52 @@ async function init() {
   $('schedGrid')?.addEventListener('change', syncSchedule);
   $('schedPresetClear')?.addEventListener('click', () => applySchedPreset({}));
 
+  const evalPreOfferGate = () => {
+    const ojt = document.querySelector('input[name="gate_ojt"]:checked')?.value || '';
+    const wotc = document.querySelector('input[name="gate_wotc"]:checked')?.value || '';
+    $('gateOjtSteps')?.classList.toggle('hidden', ojt !== 'YES');
+    $('gateWotcSteps')?.classList.toggle('hidden', wotc !== 'YES');
+    const ojtOk = ojt === 'NO' || (ojt === 'YES' && $('chkOjtEligible')?.checked && $('chkOjtSigned')?.checked);
+    const wotcOk = wotc === 'NO' || (wotc === 'YES' && $('chkWotcSigned')?.checked);
+    const ready = Boolean(ojt && wotc && ojtOk && wotcOk);
+    if ($('unlockOfferBtn')) $('unlockOfferBtn').disabled = !ready;
+    if ($('gateStatusHint')) {
+      if (!ojt || !wotc) $('gateStatusHint').textContent = 'Select Yes or No for both programs above to continue.';
+      else if (!ojtOk) $('gateStatusHint').textContent = 'Confirm both HRWC OJT checkboxes above before unlocking the offer form.';
+      else if (!wotcOk) $('gateStatusHint').textContent = 'Confirm IRS Form 8850 Page 1 is signed before unlocking the offer form.';
+      else $('gateStatusHint').textContent = 'Pre-offer compliance verified. Click Unlock Step 2 to issue the offer.';
+    }
+    return { ready, ojt, wotc };
+  };
+  const resetPreOfferGate = () => {
+    document.querySelectorAll('input[name="gate_ojt"], input[name="gate_wotc"]').forEach((el) => { el.checked = false; });
+    ['chkOjtEligible', 'chkOjtSigned', 'chkWotcSigned'].forEach((id) => { if ($(id)) $(id).checked = false; });
+    evalPreOfferGate();
+  };
+  $('preOfferGate')?.addEventListener('change', evalPreOfferGate);
+  $('cancelGateBtn')?.addEventListener('click', () => { $('preOfferGate').classList.add('hidden'); $('hireForm').classList.add('hidden'); });
+  $('unlockOfferBtn')?.addEventListener('click', () => {
+    const g = evalPreOfferGate();
+    if (!g.ready) return;
+    $('preOfferGate').classList.add('hidden');
+    $('gateClearedText').textContent = `Pre-Offer Gate Cleared — HRWC 412 OJT: ${g.ojt === 'YES' ? 'Yes (Verified)' : 'No'} · Federal WOTC: ${g.wotc === 'YES' ? 'Yes (Form 8850 Signed)' : 'No'}`;
+    $('hireForm').classList.remove('hidden');
+    $('hireForm').full_name.focus();
+  });
+  $('reopenGateBtn')?.addEventListener('click', () => { $('hireForm').classList.add('hidden'); $('preOfferGate').classList.remove('hidden'); });
+
   $('positionChecks')?.addEventListener('change', () => {
     const picked = [...document.querySelectorAll('#positionChecks input[name="position_opt"]:checked')].map((el) => el.value);
     if (picked.length) $('hireForm').position.value = picked.join(' / ');
   });
-  $('newHireBtn')?.addEventListener('click', () => { $('hireForm').reset(); syncSchedule(); $('hireForm').classList.remove('hidden'); $('hireForm').full_name.focus(); });
-  $('cancelHireBtn')?.addEventListener('click', () => $('hireForm').classList.add('hidden'));
+  $('newHireBtn')?.addEventListener('click', () => {
+    $('hireForm').reset();
+    syncSchedule();
+    resetPreOfferGate();
+    $('hireForm').classList.add('hidden');
+    $('preOfferGate').classList.remove('hidden');
+  });
+  $('cancelHireBtn')?.addEventListener('click', () => { $('hireForm').classList.add('hidden'); $('preOfferGate').classList.add('hidden'); });
   $('hireForm')?.addEventListener('submit', async (e) => {
     e.preventDefault();
     syncSchedule();
