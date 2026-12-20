@@ -347,7 +347,7 @@ export async function onRequest(context) {
 
   // ---------- Shared: Employee Onboarding Portal Flow ----------
   if (route === 'onboarding' && method === 'GET') {
-    let hire = await db.prepare('SELECT * FROM hires WHERE lower(email) = lower(?1)').bind(user.email).first();
+    let hire = await db.prepare("SELECT * FROM hires WHERE lower(email) = lower(?1) AND stage != 'PRE_OFFER'").bind(user.email).first();
     if (hire && hire.stage === 'READY_TO_SIGN' && hire.signwell_doc_id && env.SIGNWELL_API_KEY) {
       const done = await checkSignWellCompleted(env, hire.signwell_doc_id);
       if (done) {
@@ -1110,7 +1110,21 @@ export async function onRequest(context) {
       hrwcSent = hrwcRes.sent;
     }
 
-    await logEmployeeActivity(db, candEmail, user.email, 'PRE_OFFER_EMAIL_SENT', `Sent ${progLabel} instructions to ${candName} <${candEmail}> (candSent=${emailRes.sent}, hrwcSent=${hrwcSent})`);
+    const nowIso = new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
+    const preMeta = JSON.stringify({ phone: candPhone, ojt: useOjt, wotc: useWotc, pre_offer_sent_at: nowIso });
+    const existingHire = await db.prepare('SELECT id, stage FROM hires WHERE lower(email) = lower(?1)').bind(candEmail).first();
+    if (!existingHire) {
+      const preId = await nextSequenceId(db, 'hires', 'HIRE', 3);
+      await db.prepare(
+        `INSERT INTO hires (id, email, full_name, position, employment_status, hourly_rate, start_date, schedule, duties, stage, intake_json, created_by, created_at, updated_at)
+         VALUES (?1,?2,?3,?4,'Full-Time',?5,?6,'','', 'PRE_OFFER', ?7, ?8, ?9, ?9)`
+      ).bind(preId, candEmail, candName, position, hourlyRate, startDate, preMeta, user.email, nowIso).run();
+    } else if (existingHire.stage === 'PRE_OFFER') {
+      await db.prepare('UPDATE hires SET full_name=?1, position=?2, hourly_rate=?3, start_date=?4, intake_json=?5, updated_at=?6 WHERE id=?7')
+        .bind(candName, position, hourlyRate, startDate, preMeta, nowIso, existingHire.id).run();
+    }
+
+    await logEmployeeActivity(db, candEmail, `${candName} <${candEmail}>`, 'PRE_OFFER_EMAIL_SENT', `Sent ${progLabel} instructions to ${candName} <${candEmail}> (candSent=${emailRes.sent}, hrwcSent=${hrwcSent})`);
     return json({ ok: true, emailSent: emailRes.sent, hrwcSent, ojtHours, reason: emailRes.reason || '', programs: progLabel });
   }
 
@@ -1134,13 +1148,14 @@ export async function onRequest(context) {
     const schedule = String(body?.schedule || '').trim().slice(0, 200);
     const duties = String(body?.duties || '').trim().slice(0, 600);
 
+    const nowIso = new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
     await db.prepare(
-      `INSERT INTO hires (id, email, full_name, position, employment_status, hourly_rate, start_date, schedule, duties, stage, created_by)
-       VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,'INVITED',?10)
+      `INSERT INTO hires (id, email, full_name, position, employment_status, hourly_rate, start_date, schedule, duties, stage, created_by, created_at, updated_at)
+       VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,'INVITED',?10,?11,?11)
        ON CONFLICT(email) DO UPDATE SET full_name=excluded.full_name, position=excluded.position, employment_status=excluded.employment_status,
          hourly_rate=excluded.hourly_rate, start_date=excluded.start_date, schedule=excluded.schedule, duties=excluded.duties,
-         stage='INVITED', signwell_doc_id='', signwell_url='', completed_at='', updated_at=strftime('%Y-%m-%dT%H:%M:%SZ','now')`
-    ).bind(id, email, fullName, position, employmentStatus, hourlyRate, startDate, schedule, duties, user.email).run();
+         stage='INVITED', signwell_doc_id='', signwell_url='', completed_at='', updated_at=excluded.updated_at`
+    ).bind(id, email, fullName, position, employmentStatus, hourlyRate, startDate, schedule, duties, user.email, nowIso).run();
 
     // Auto-grant immediate Staff access to /portal/
     await db.prepare(

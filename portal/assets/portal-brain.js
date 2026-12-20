@@ -795,10 +795,27 @@ async function refreshBadges() {
   } catch { return { items: [], report: null }; }
 }
 
+function resumePreOfferCandidate({ name = '', email = '', phone = '', rate = '', start = '', position = '', ojt = false, wotc = false } = {}) {
+  $('hireForm')?.reset();
+  if ($('preCandName')) $('preCandName').value = name;
+  if ($('preCandEmail')) $('preCandEmail').value = email;
+  if ($('preCandPhone')) $('preCandPhone').value = phone;
+  if ($('preCandRate')) $('preCandRate').value = rate;
+  if ($('preCandStart')) $('preCandStart').value = start;
+  if ($('preCandPos') && position) $('preCandPos').value = position;
+  document.querySelectorAll('input[name="gate_ojt"]').forEach((el) => { el.checked = (el.value === (ojt ? 'YES' : 'NO')); });
+  document.querySelectorAll('input[name="gate_wotc"]').forEach((el) => { el.checked = (el.value === (wotc ? 'YES' : 'NO')); });
+  ['chkOjtEligible', 'chkOjtSigned', 'chkWotcSigned'].forEach((id) => { if ($(id)) $(id).checked = false; });
+  $('preOfferGate')?.dispatchEvent(new Event('change'));
+  $('hireForm')?.classList.add('hidden');
+  $('preOfferGate')?.classList.remove('hidden');
+  $('preOfferGate')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
 async function loadHires() {
   const { hires = [], activity = [], signwellConfigured } = await api('brain/hires');
   $('hiresSummary').textContent = `${hires.length} hire(s) · SignWell API: ${signwellConfigured ? 'Connected' : 'Pending key'}`;
-  const stageBadge = (st) => ({ INVITED: 's-TRIGGERED', INTAKE_SUBMITTED: 's-IN_PROGRESS', READY_TO_SIGN: 's-IN_PROGRESS', COMPLETED: 's-OPEN' }[st] || 'brain');
+  const stageBadge = (st) => ({ PRE_OFFER: 's-TRIGGERED', INVITED: 's-TRIGGERED', INTAKE_SUBMITTED: 's-IN_PROGRESS', READY_TO_SIGN: 's-IN_PROGRESS', COMPLETED: 's-OPEN' }[st] || 'brain');
   const box = $('hiresList');
   box.innerHTML = hires.length ? hires.map((h) => `<article class="item-card">
     <div class="item-head">
@@ -811,11 +828,22 @@ async function loadHires() {
     <div class="small">${esc(h.position)} · ${esc(h.employment_status)}${h.hourly_rate ? ` · $${esc(h.hourly_rate)}/hr` : ''}${h.schedule ? ` · ${esc(h.schedule)}` : ''}</div>
     ${h.signwell_url ? `<div class="small"><a href="${esc(h.signwell_url)}" target="_blank" rel="noopener noreferrer">SignWell Signing Link ↗</a></div>` : ''}
     <div class="item-actions">
-      ${h.stage !== 'COMPLETED' ? `<button class="pill mint" type="button" data-complete-hire="${esc(h.id)}">Mark Completed &amp; Create Compliance Tasks</button>` : ''}
+      ${h.stage === 'PRE_OFFER' ? `<button class="pill mint" type="button" data-continue-hire="${esc(h.id)}">Continue to Gate &amp; Offer &rarr;</button>` : ''}
+      ${h.stage !== 'COMPLETED' && h.stage !== 'PRE_OFFER' ? `<button class="pill mint" type="button" data-complete-hire="${esc(h.id)}">Mark Completed &amp; Create Compliance Tasks</button>` : ''}
       <button class="pill outline" type="button" data-del-hire="${esc(h.id)}">Remove</button>
     </div>
   </article>`).join('') : '<p class="muted small">No hires started yet. Click "+ Start New Hire" to launch portal-first onboarding.</p>';
 
+  box.querySelectorAll('[data-continue-hire]').forEach((b) => b.addEventListener('click', () => {
+    const h = hires.find((x) => x.id === b.dataset.continueHire);
+    if (!h) return;
+    let meta = {};
+    try { meta = JSON.parse(h.intake_json || '{}'); } catch { /* ignore */ }
+    resumePreOfferCandidate({
+      name: h.full_name, email: h.email, phone: meta.phone || '', rate: h.hourly_rate || '',
+      start: h.start_date || '', position: h.position || '', ojt: Boolean(meta.ojt), wotc: Boolean(meta.wotc)
+    });
+  }));
   box.querySelectorAll('[data-complete-hire]').forEach((b) => b.addEventListener('click', async () => {
     b.disabled = true;
     try { await api(`brain/hires/${encodeURIComponent(b.dataset.completeHire)}/complete`, { method: 'POST', body: {} }); toast('Onboarding marked complete & compliance tasks created'); await loadHires(); }
@@ -827,9 +855,32 @@ async function loadHires() {
     await loadHires();
   }));
 
-  $('empActivityTable').innerHTML = `<thead><tr><th>When</th><th>Employee</th><th>Action</th><th>Details</th></tr></thead><tbody>${
-    activity.length ? activity.map((a) => `<tr><td class="small">${esc(fmtDate(a.at))}</td><td class="small">${esc(a.actor_name || a.email)}</td><td><span class="badge brain">${esc(a.action)}</span></td><td class="small">${esc(a.detail)}</td></tr>`).join('')
-      : '<tr><td colspan="4" class="muted">No employee activity logged yet.</td></tr>'}</tbody>`;
+  $('empActivityTable').innerHTML = `<thead><tr><th>When</th><th>Candidate / Employee</th><th>Action</th><th>Details</th><th></th></tr></thead><tbody>${
+    activity.length ? activity.map((a, idx) => `<tr>
+      <td class="small">${esc(fmtDate(a.at))}</td>
+      <td class="small">${esc(a.email && a.actor_name && !a.actor_name.includes('@') ? `${a.actor_name} (${a.email})` : (a.email || a.actor_name))}</td>
+      <td><span class="badge brain">${esc(a.action)}</span></td>
+      <td class="small">${esc(a.detail)}</td>
+      <td>${a.action === 'PRE_OFFER_EMAIL_SENT' ? `<button class="pill outline" type="button" data-resume-act="${idx}" style="padding:3px 9px;font-size:11.5px;white-space:nowrap">Continue &rarr;</button>` : ''}</td>
+    </tr>`).join('')
+      : '<tr><td colspan="5" class="muted">No employee activity logged yet.</td></tr>'}</tbody>`;
+  $('empActivityTable').querySelectorAll('[data-resume-act]').forEach((b) => b.addEventListener('click', () => {
+    const a = activity[Number(b.dataset.resumeAct)];
+    if (!a) return;
+    const m = String(a.detail || '').match(/to\s+([^<]+?)\s*<([^>]+)>/i);
+    const name = m ? m[1].trim() : '';
+    const email = (m ? m[2].trim() : a.email) || '';
+    const isOjt = /OJT/i.test(a.detail || '');
+    const isWotc = /WOTC|8850/i.test(a.detail || '');
+    const existing = hires.find((x) => String(x.email || '').toLowerCase() === email.toLowerCase());
+    let meta = {};
+    try { meta = JSON.parse(existing?.intake_json || '{}'); } catch { /* ignore */ }
+    resumePreOfferCandidate({
+      name: existing?.full_name || name, email, phone: meta.phone || '',
+      rate: existing?.hourly_rate || '', start: existing?.start_date || '',
+      position: existing?.position || '', ojt: existing ? Boolean(meta.ojt) : isOjt, wotc: existing ? Boolean(meta.wotc) : isWotc
+    });
+  }));
 }
 
 async function loadOverview() {
