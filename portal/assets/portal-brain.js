@@ -1531,6 +1531,7 @@ async function init() {
     const payload = {
       full_name: f.full_name.value,
       email: f.email.value,
+      phone: f.phone?.value || '',
       position: f.position.value,
       employment_status: f.employment_status.value,
       hourly_rate: f.hourly_rate.value,

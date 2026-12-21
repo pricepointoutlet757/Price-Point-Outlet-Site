@@ -1336,15 +1336,18 @@ export async function onRequest(context) {
     const startDate = String(body?.start_date || '').trim().slice(0, 20);
     const schedule = String(body?.schedule || '').trim().slice(0, 200);
     const duties = String(body?.duties || '').trim().slice(0, 600);
+    const phone = String(body?.phone || '').trim().slice(0, 40);
+    const initIntake = phone ? JSON.stringify({ phone }) : '{}';
 
     const nowIso = new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
     await db.prepare(
-      `INSERT INTO hires (id, email, full_name, position, employment_status, hourly_rate, start_date, schedule, duties, stage, created_by, created_at, updated_at)
-       VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,'INVITED',?10,?11,?11)
+      `INSERT INTO hires (id, email, full_name, position, employment_status, hourly_rate, start_date, schedule, duties, stage, intake_json, created_by, created_at, updated_at)
+       VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,'INVITED',?10,?11,?12,?12)
        ON CONFLICT(email) DO UPDATE SET full_name=excluded.full_name, position=excluded.position, employment_status=excluded.employment_status,
          hourly_rate=excluded.hourly_rate, start_date=excluded.start_date, schedule=excluded.schedule, duties=excluded.duties,
+         intake_json=CASE WHEN excluded.intake_json != '{}' THEN excluded.intake_json ELSE hires.intake_json END,
          stage='INVITED', signwell_doc_id='', signwell_url='', completed_at='', updated_at=excluded.updated_at`
-    ).bind(id, email, fullName, position, employmentStatus, hourlyRate, startDate, schedule, duties, user.email, nowIso).run();
+    ).bind(id, email, fullName, position, employmentStatus, hourlyRate, startDate, schedule, duties, initIntake, user.email, nowIso).run();
 
     // Auto-grant immediate Staff access to /portal/
     await db.prepare(
