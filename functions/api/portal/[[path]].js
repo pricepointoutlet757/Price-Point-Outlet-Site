@@ -398,40 +398,42 @@ async function createSignWellPacket(env, hire, intake) {
     { name: `04_VA_Form_VA4_${safeSlug}.pdf`, file_url: 'https://pricepointoutlet.us/assets/forms/04_VA_Form_VA4.pdf' }
   ];
 
-  // Exact top-left coordinates (612x792 US Letter) extracted from official IRS W-4 & VA-4 AcroForms
+  // SignWell API v1 uses 96 DPI pixels (816x1056 for US Letter), while PDF AcroForms use 72 DPI points (612x792)
+  const px = (pt) => Math.round((pt * 4) / 3);
+
   const offerFields = [
-    { x: 56, y: 702, page: 1, recipient_id: '1', type: 'signature', required: true },
-    { x: 402, y: 706, page: 1, recipient_id: '1', type: 'date', required: true, lock_sign_date: true }
+    { x: px(56), y: px(704), page: 1, recipient_id: '1', type: 'signature', required: true },
+    { x: px(402), y: px(710), page: 1, recipient_id: '1', type: 'date', required: true, lock_sign_date: true }
   ];
 
   const w4Fields = [
-    { x: 96, y: 95, page: 1, recipient_id: '1', type: 'text', required: false, value: firstAndMi },
-    { x: 276, y: 95, page: 1, recipient_id: '1', type: 'text', required: false, value: lastName },
-    { x: 96, y: 119, page: 1, recipient_id: '1', type: 'text', required: false, value: streetFull },
-    { x: 96, y: 143, page: 1, recipient_id: '1', type: 'text', required: false, value: cityStateZip },
-    { x: 477, y: 95, page: 1, recipient_id: '1', type: 'text', required: true, label: 'Social Security Number', value: '' },
-    { x: 115, y: /married filing jointly/i.test(w4Status) ? 170 : (/head of household/i.test(w4Status) ? 182 : 158), page: 1, recipient_id: '1', type: 'checkbox', required: false, value: true },
-    ...(String(intake.w4_multiple_jobs || '').toUpperCase() === 'YES' ? [{ x: 564, y: 404, page: 1, recipient_id: '1', type: 'checkbox', required: false, value: true }] : []),
-    ...(w4Dep > 0 ? [{ x: 512, y: 516, page: 1, recipient_id: '1', type: 'text', required: false, value: String(w4Dep) }] : []),
-    ...(w4Extra > 0 ? [{ x: 512, y: 606, page: 1, recipient_id: '1', type: 'text', required: false, value: String(w4Extra) }] : []),
-    { x: 105, y: 682, page: 1, recipient_id: '1', type: 'signature', required: true },
-    { x: 477, y: 688, page: 1, recipient_id: '1', type: 'date', required: true, lock_sign_date: true },
-    { x: 96, y: 728, page: 1, recipient_id: '1', type: 'text', required: false, value: 'DP Productions Inc. DBA Price Point Outlet, 7521-E Richmond Rd, Williamsburg, VA 23188' },
-    { x: 391, y: 744, page: 1, recipient_id: '1', type: 'text', required: false, value: startUs },
-    { x: 470, y: 744, page: 1, recipient_id: '1', type: 'text', required: false, value: '82-2440326' }
+    { x: px(96), y: px(95), page: 1, recipient_id: '1', type: 'text', required: false, value: firstAndMi },
+    { x: px(276), y: px(95), page: 1, recipient_id: '1', type: 'text', required: false, value: lastName },
+    { x: px(96), y: px(119), page: 1, recipient_id: '1', type: 'text', required: false, value: streetFull },
+    { x: px(96), y: px(143), page: 1, recipient_id: '1', type: 'text', required: false, value: cityStateZip },
+    { x: px(477), y: px(95), page: 1, recipient_id: '1', type: 'text', required: true, label: 'Social Security Number', value: '' },
+    { x: px(114), y: px(/married filing jointly/i.test(w4Status) ? 169 : (/head of household/i.test(w4Status) ? 181 : 157)), page: 1, recipient_id: '1', type: 'checkbox', required: false, value: true },
+    ...(String(intake.w4_multiple_jobs || '').toUpperCase() === 'YES' ? [{ x: px(563), y: px(403), page: 1, recipient_id: '1', type: 'checkbox', required: false, value: true }] : []),
+    ...(w4Dep > 0 ? [{ x: px(512), y: px(516), page: 1, recipient_id: '1', type: 'text', required: false, value: String(w4Dep) }] : []),
+    ...(w4Extra > 0 ? [{ x: px(512), y: px(606), page: 1, recipient_id: '1', type: 'text', required: false, value: String(w4Extra) }] : []),
+    { x: px(105), y: px(684), page: 1, recipient_id: '1', type: 'signature', required: true },
+    { x: px(477), y: px(690), page: 1, recipient_id: '1', type: 'date', required: true, lock_sign_date: true },
+    { x: px(96), y: px(732), page: 1, recipient_id: '1', type: 'text', required: false, width: px(285), value: 'DP Productions Inc. DBA Price Point Outlet, 7521-E Richmond Rd, Williamsburg, VA 23188' },
+    { x: px(391), y: px(744), page: 1, recipient_id: '1', type: 'text', required: false, value: startUs },
+    { x: px(470), y: px(744), page: 1, recipient_id: '1', type: 'text', required: false, value: '82-2440326' }
   ];
 
   const va4Fields = [
-    { x: 38, y: 423, page: 1, recipient_id: '1', type: 'text', required: true, label: 'Social Security Number', value: '' },
-    { x: 173, y: 423, page: 1, recipient_id: '1', type: 'text', required: false, value: intake.full_name || hire.full_name || '' },
-    { x: 38, y: 452, page: 1, recipient_id: '1', type: 'text', required: false, value: streetFull },
-    { x: 38, y: 481, page: 1, recipient_id: '1', type: 'text', required: false, value: intake.city || '' },
-    { x: 308, y: 481, page: 1, recipient_id: '1', type: 'text', required: false, value: intake.state || 'VA' },
-    { x: 442, y: 481, page: 1, recipient_id: '1', type: 'text', required: false, value: intake.zip || '' },
-    { x: 493, y: 536, page: 1, recipient_id: '1', type: 'text', required: false, value: va4Ex },
-    { x: 493, y: 581, page: 1, recipient_id: '1', type: 'text', required: false, value: va4Ex },
-    { x: 38, y: 690, page: 1, recipient_id: '1', type: 'signature', required: true },
-    { x: 432, y: 696, page: 1, recipient_id: '1', type: 'date', required: true, lock_sign_date: true }
+    { x: px(38), y: px(424), page: 1, recipient_id: '1', type: 'text', required: true, label: 'Social Security Number', value: '' },
+    { x: px(174), y: px(424), page: 1, recipient_id: '1', type: 'text', required: false, value: intake.full_name || hire.full_name || '' },
+    { x: px(38), y: px(453), page: 1, recipient_id: '1', type: 'text', required: false, value: streetFull },
+    { x: px(38), y: px(482), page: 1, recipient_id: '1', type: 'text', required: false, value: intake.city || '' },
+    { x: px(308), y: px(482), page: 1, recipient_id: '1', type: 'text', required: false, value: intake.state || 'VA' },
+    { x: px(442), y: px(482), page: 1, recipient_id: '1', type: 'text', required: false, value: intake.zip || '' },
+    { x: px(494), y: px(536), page: 1, recipient_id: '1', type: 'text', required: false, value: va4Ex },
+    { x: px(494), y: px(581), page: 1, recipient_id: '1', type: 'text', required: false, value: va4Ex },
+    { x: px(38), y: px(688), page: 1, recipient_id: '1', type: 'signature', required: true },
+    { x: px(432), y: px(694), page: 1, recipient_id: '1', type: 'date', required: true, lock_sign_date: true }
   ];
 
   const res = await fetch('https://www.signwell.com/api/v1/documents/', {
