@@ -223,197 +223,174 @@
           <button class="pill mint" type="button" id="newHireBtn">+ Start New Hire</button>
           <span class="status" id="hiresSummary"></span>
         </div>
-        <!-- Step 1: Interactive Pre-Offer Compliance Gatekeeper -->
-        <div class="card hidden" id="preOfferGate" style="margin-bottom:14px;border-left:3px solid var(--yellow)">
-          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px">
-            <h3 style="margin:0;font-size:15px">Step 1: Pre-Offer Compliance Gate (Required Before Issuing Offer)</h3>
-            <button class="pill outline" type="button" id="cancelGateBtn" style="padding:3px 10px;font-size:12px">Cancel</button>
+        <!-- 4-Step Bite-Sized Guided New-Hire Wizard -->
+        <form class="card hidden" id="hireForm" style="margin-bottom:14px">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
+            <h3 id="hireWizTitle" style="margin:0;font-size:15.5px">New Hire — Step 1 of 4: Candidate &amp; Role</h3>
+            <button class="pill outline" type="button" id="cancelHireBtn" style="padding:3px 10px;font-size:12px">Cancel</button>
           </div>
-          <p class="small muted" style="margin:0 0 10px">Enter the candidate's basic info once below (auto-fills Step 2), then complete both program checks before unlocking the Offer Form.</p>
+          <div id="hireWizStepper" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:6px;margin-bottom:14px"></div>
 
-          <!-- Candidate Info Bar (top of Step 1, auto-carries into Step 2) -->
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-bottom:12px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:rgba(255,255,255,.02)">
-            <label class="field"><span>Candidate Name</span><input id="preCandName" maxlength="140" placeholder="Jane Doe" /></label>
-            <label class="field"><span>Candidate Email</span><input type="email" id="preCandEmail" maxlength="160" placeholder="candidate@gmail.com" /></label>
-            <label class="field"><span>Candidate Phone</span><input type="tel" id="preCandPhone" maxlength="40" placeholder="(757) 555-0100" /></label>
+          <!-- STEP 1: Candidate & Role -->
+          <div id="hwStep1" class="grid cols-2">
+            <p class="small muted" style="grid-column:1/-1;margin:0 0 4px">Enter who you are hiring and what they will do. The portal uses this to check which hiring grants/credits apply in Step 3.</p>
+            <label class="field"><span>Candidate Full Legal Name</span><input name="full_name" required maxlength="160" placeholder="Jane Doe" /></label>
+            <label class="field"><span>Candidate Google Email (for Portal Login)</span><input type="email" name="email" required maxlength="160" placeholder="candidate@gmail.com" /></label>
+            <label class="field"><span>Candidate Mobile Phone</span><input type="tel" name="phone" maxlength="40" placeholder="(757) 555-0100" /></label>
+            <div></div>
+            <div class="field" style="grid-column:1/-1">
+              <span>Position Title <em class="muted small">(check all that apply — auto-checks matching duties below)</em></span>
+              <div id="positionChecks" style="display:flex;flex-wrap:wrap;gap:8px 14px;margin:4px 0 8px">
+                <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500"><input type="checkbox" name="position_opt" value="Warehouse &amp; Inventory Operations Associate" checked /> Warehouse &amp; Inventory Operations Associate <em class="muted small">(OJT Primary)</em></label>
+                <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500"><input type="checkbox" name="position_opt" value="Retail Sales &amp; Floor Associate" /> Retail Sales &amp; Floor Associate <em class="muted small">(Secondary)</em></label>
+                <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500"><input type="checkbox" name="position_opt" value="Cashier / Checkout Associate" /> Cashier / Checkout Associate <em class="muted small">(Secondary)</em></label>
+                <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500"><input type="checkbox" name="position_opt" value="Social Media &amp; Inventory Specialist" /> Social Media &amp; Inventory Specialist <em class="muted small">(Secondary)</em></label>
+              </div>
+              <label class="field"><input name="position" value="Warehouse &amp; Inventory Operations Associate" required maxlength="240" placeholder="Selected titles auto-fill here, or type custom title" /></label>
+              <details style="margin-top:6px;font-size:12px">
+                <summary style="cursor:pointer;color:var(--mint);font-weight:700">Why does Primary vs. Secondary matter?</summary>
+                <p class="muted" style="margin:4px 0 0;line-height:1.45">HRWC Policy 412 OJT ($5,000 subsidy) requires <strong>Warehouse &amp; Inventory Operations Associate</strong> as the primary role. Retail, Cashier, and Social Media are allowed only as secondary backup. <strong>Federal WOTC</strong> works for any role.</p>
+              </details>
+            </div>
+            <div class="field" style="grid-column:1/-1">
+              <span>Key Duties / Role Scope <em class="muted small">(appears on Offer Letter)</em></span>
+              <div id="dutyChecks" style="display:grid;gap:6px;margin:4px 0 8px">
+                <label style="display:flex;align-items:flex-start;gap:8px;font-size:13px;font-weight:500"><input type="checkbox" name="duty_opt" data-ojt-core="1" value="Warehouse Receiving &amp; Freight Intake (unloading pallets, organizing Suite 9 dock &amp; storage)" style="margin-top:3px" /> <span>Warehouse Receiving &amp; Freight Intake <em class="muted small">· OJT Core</em></span></label>
+                <label style="display:flex;align-items:flex-start;gap:8px;font-size:13px;font-weight:500"><input type="checkbox" name="duty_opt" data-ojt-core="1" value="Inventory Logistics &amp; Pricing (opening, inspecting, testing items &amp; researching online prices)" style="margin-top:3px" /> <span>Inventory Logistics &amp; Pricing <em class="muted small">· OJT Core</em></span></label>
+                <label style="display:flex;align-items:flex-start;gap:8px;font-size:13px;font-weight:500"><input type="checkbox" name="duty_opt" data-ojt-core="0" value="Showroom Restocking &amp; Merchandising (stocking Suite E shelves and discount bins)" style="margin-top:3px" /> <span>Showroom Restocking &amp; Merchandising <em class="muted small">· Retail</em></span></label>
+                <label style="display:flex;align-items:flex-start;gap:8px;font-size:13px;font-weight:500"><input type="checkbox" name="duty_opt" data-ojt-core="0" value="Retail Floor &amp; Checkout Support (assisting customers &amp; operating Helcim POS register)" style="margin-top:3px" /> <span>Retail Floor &amp; Checkout Support <em class="muted small">· Retail</em></span></label>
+                <label style="display:flex;align-items:flex-start;gap:8px;font-size:13px;font-weight:500"><input type="checkbox" name="duty_opt" data-ojt-core="0" value="Digital Presence &amp; Social Media Marketing (photographing deals, posting to Facebook/social &amp; customer messaging)" style="margin-top:3px" /> <span>Digital Presence &amp; Social Media Marketing <em class="muted small">· Secondary</em></span></label>
+              </div>
+              <label class="field"><input name="duties_other" maxlength="300" placeholder="Optional: additional custom duties" /></label>
+            </div>
+            <div class="item-actions" style="grid-column:1/-1">
+              <button class="pill mint" type="button" id="hwNext1Btn">Next: Schedule &amp; Pay &rarr;</button>
+            </div>
           </div>
 
-          <!-- Gate A: HRWC Policy 412 OJT -->
-          <div style="padding:10px 12px;border:1px solid var(--border);border-radius:10px;margin-bottom:10px">
-            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px">
-              <strong style="font-size:13.5px">1. HRWC Policy 412 OJT Wage Subsidy ($5,000 / 50–75% reimbursement)</strong>
-              <div style="display:flex;gap:12px;font-size:13px">
-                <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer"><input type="radio" name="gate_ojt" value="YES" /> Yes, use OJT</label>
-                <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer"><input type="radio" name="gate_ojt" value="NO" /> No, skip OJT</label>
+          <!-- STEP 2: Schedule & Pay -->
+          <div id="hwStep2" class="grid cols-2 hidden">
+            <p class="small muted" style="grid-column:1/-1;margin:0 0 4px">Pick work days, start/stop times, pay rate, and start date. Full-Time vs. Part-Time is calculated automatically.</p>
+            <div class="field" style="grid-column:1/-1">
+              <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px">
+                <span>Expected Weekly Schedule <em class="muted small">(default: 0m lunch = straight paid shift)</em></span>
+                <button class="pill outline" type="button" id="schedPresetClear" style="padding:3px 9px;font-size:11.5px">Clear</button>
               </div>
-            </div>
-            <div class="small muted" style="margin-top:8px;line-height:1.48">
-              <div><strong>Why use this:</strong> Hampton Roads Workforce Council pays back <strong>50% to 75% of the new hire's wages (up to $5,000)</strong> while you train them on the job.</div>
-              <div><strong>Who qualifies:</strong> Local workers who are unemployed, laid off, low-income, veterans, or need hands-on job training (HRWC checks eligibility for free).</div>
-              <div><strong>What jobs qualify:</strong> <strong>Full-Time only</strong> (32+ hrs/wk, <strong>$15.50+/hr</strong>, healthcare offered). Must be primarily <strong>Warehouse / Freight Intake / Inventory Logistics</strong> or <strong>Business / Marketing</strong> (occasional retail/checkout backup is OK, but pure retail cashier or part-time roles do <strong>not</strong> qualify).</div>
-              <div><strong>Before you hire:</strong> Do <strong>not</strong> start payroll or give a final start date yet. Have HRWC approve the candidate and sign the OJT Agreement first, or the subsidy is lost.</div>
-            </div>
-            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;font-size:12px">
-              <a class="pill outline" href="https://drive.google.com/file/d/1f2cX3lRCBe_DEdrHDR_5hzqy-gjlMCqs/view" target="_blank" rel="noopener noreferrer" style="padding:3px 9px;font-size:11.5px;text-decoration:none">Pre-Filled OJT Form (PDF)</a>
-              <a class="pill outline" href="https://drive.google.com/drive/folders/1du8aC2cI0FlhkRP9NoErkJxuq11AQ9vQ" target="_blank" rel="noopener noreferrer" style="padding:3px 9px;font-size:11.5px;text-decoration:none">All HRWC OJT Forms (Drive)</a>
-              <a class="pill outline" href="https://www.vawc.virginia.gov" target="_blank" rel="noopener noreferrer" style="padding:3px 9px;font-size:11.5px;text-decoration:none">VA Workforce Connection (VAWC)</a>
-              <a class="pill outline" href="mailto:lfogarty@theworkforcecouncil.org?subject=OJT%20Candidate%20Screening%20%E2%80%94%20Price%20Point%20Outlet" style="padding:3px 9px;font-size:11.5px;text-decoration:none">Email LJ Fogarty (HRWC)</a>
-            </div>
-            <details style="margin-top:8px;font-size:12.5px">
-              <summary style="cursor:pointer;font-weight:700;color:var(--mint)">Expand ASD-STE100 Instructions: For Amanda (Employer) &amp; Candidate</summary>
-              <div style="margin-top:8px;padding:10px;border-radius:8px;background:rgba(255,255,255,.03);border:1px solid var(--border);line-height:1.5">
-                <div style="font-weight:700;margin-bottom:4px">For Amanda (Employer Steps):</div>
-                <ol style="margin:0 0 10px 18px;padding:0">
-                  <li>Do not issue a formal start date or add the candidate to payroll yet.</li>
-                  <li>Email LJ Fogarty (<a href="mailto:lfogarty@theworkforcecouncil.org">lfogarty@theworkforcecouncil.org</a> · <code>(757) 782-4529</code>) with the candidate's name, email, phone, and target full-time role.</li>
-                  <li>Open the <a href="https://drive.google.com/drive/folders/1du8aC2cI0FlhkRP9NoErkJxuq11AQ9vQ" target="_blank" rel="noopener noreferrer">HRWC OJT Packet folder</a> and send the OJT Enrollment Request and Training Outline to HRWC.</li>
-                  <li>Wait until HRWC confirms WIOA eligibility and returns the countersigned OJT Agreement (allow ~2 weeks).</li>
-                  <li>Once signed off, select <strong>Yes</strong> above, check both confirmation boxes, and unlock Step 2.</li>
-                </ol>
-                <div style="font-weight:700;margin-bottom:4px">For the Candidate (Send These Steps to Applicant):</div>
-                <ol style="margin:0 0 0 18px;padding:0">
-                  <li>Create a free job-seeker profile at <a href="https://www.vawc.virginia.gov" target="_blank" rel="noopener noreferrer">vawc.virginia.gov</a>.</li>
-                  <li>Call or visit <strong>Virginia Career Works — Williamsburg Center</strong> (<code>4601 Opportunity Way, Room 221</code> · <code>(757) 920-5344</code>) and ask for <strong>WIOA OJT eligibility screening for Price Point Outlet</strong>.</li>
-                  <li>Bring a photo ID, Social Security card (or work authorization), and proof of recent income/unemployment if applicable.</li>
-                  <li>Notify Amanda as soon as your HRWC career navigator confirms you are WIOA-eligible.</li>
-                </ol>
+              <div id="schedGrid" style="display:grid;gap:6px">
+                <div class="sched-row" data-day="Mon" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px"><label style="display:inline-flex;align-items:center;gap:6px;min-width:62px;font-size:13px;font-weight:600"><input type="checkbox" class="sched-on" /> Mon</label><input type="time" class="sched-start" value="09:00" disabled style="padding:4px 8px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--ink)" /><span class="muted small">to</span><input type="time" class="sched-end" value="17:00" disabled style="padding:4px 8px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--ink)" /><select class="sched-lunch" disabled title="Unpaid meal break" style="padding:4px 6px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--ink);font-size:12px"><option value="0" selected>0m lunch</option><option value="30">30m unpaid lunch</option><option value="60">60m unpaid lunch</option></select><span class="sched-day-hrs small muted"></span></div>
+                <div class="sched-row" data-day="Tue" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px"><label style="display:inline-flex;align-items:center;gap:6px;min-width:62px;font-size:13px;font-weight:600"><input type="checkbox" class="sched-on" /> Tue</label><input type="time" class="sched-start" value="09:00" disabled style="padding:4px 8px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--ink)" /><span class="muted small">to</span><input type="time" class="sched-end" value="17:00" disabled style="padding:4px 8px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--ink)" /><select class="sched-lunch" disabled title="Unpaid meal break" style="padding:4px 6px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--ink);font-size:12px"><option value="0" selected>0m lunch</option><option value="30">30m unpaid lunch</option><option value="60">60m unpaid lunch</option></select><span class="sched-day-hrs small muted"></span></div>
+                <div class="sched-row" data-day="Wed" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px"><label style="display:inline-flex;align-items:center;gap:6px;min-width:62px;font-size:13px;font-weight:600"><input type="checkbox" class="sched-on" /> Wed</label><input type="time" class="sched-start" value="09:00" disabled style="padding:4px 8px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--ink)" /><span class="muted small">to</span><input type="time" class="sched-end" value="17:00" disabled style="padding:4px 8px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--ink)" /><select class="sched-lunch" disabled title="Unpaid meal break" style="padding:4px 6px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--ink);font-size:12px"><option value="0" selected>0m lunch</option><option value="30">30m unpaid lunch</option><option value="60">60m unpaid lunch</option></select><span class="sched-day-hrs small muted"></span></div>
+                <div class="sched-row" data-day="Thu" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px"><label style="display:inline-flex;align-items:center;gap:6px;min-width:62px;font-size:13px;font-weight:600"><input type="checkbox" class="sched-on" checked /> Thu</label><input type="time" class="sched-start" value="10:00" style="padding:4px 8px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--ink)" /><span class="muted small">to</span><input type="time" class="sched-end" value="18:00" style="padding:4px 8px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--ink)" /><select class="sched-lunch" title="Unpaid meal break" style="padding:4px 6px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--ink);font-size:12px"><option value="0" selected>0m lunch</option><option value="30">30m unpaid lunch</option><option value="60">60m unpaid lunch</option></select><span class="sched-day-hrs small muted"></span></div>
+                <div class="sched-row" data-day="Fri" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px"><label style="display:inline-flex;align-items:center;gap:6px;min-width:62px;font-size:13px;font-weight:600"><input type="checkbox" class="sched-on" checked /> Fri</label><input type="time" class="sched-start" value="10:00" style="padding:4px 8px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--ink)" /><span class="muted small">to</span><input type="time" class="sched-end" value="18:00" style="padding:4px 8px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--ink)" /><select class="sched-lunch" title="Unpaid meal break" style="padding:4px 6px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--ink);font-size:12px"><option value="0" selected>0m lunch</option><option value="30">30m unpaid lunch</option><option value="60">60m unpaid lunch</option></select><span class="sched-day-hrs small muted"></span></div>
+                <div class="sched-row" data-day="Sat" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px"><label style="display:inline-flex;align-items:center;gap:6px;min-width:62px;font-size:13px;font-weight:600"><input type="checkbox" class="sched-on" checked /> Sat</label><input type="time" class="sched-start" value="10:00" style="padding:4px 8px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--ink)" /><span class="muted small">to</span><input type="time" class="sched-end" value="18:00" style="padding:4px 8px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--ink)" /><select class="sched-lunch" title="Unpaid meal break" style="padding:4px 6px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--ink);font-size:12px"><option value="0" selected>0m lunch</option><option value="30">30m unpaid lunch</option><option value="60">60m unpaid lunch</option></select><span class="sched-day-hrs small muted"></span></div>
+                <div class="sched-row" data-day="Sun" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px"><label style="display:inline-flex;align-items:center;gap:6px;min-width:62px;font-size:13px;font-weight:600"><input type="checkbox" class="sched-on" checked /> Sun</label><input type="time" class="sched-start" value="10:00" style="padding:4px 8px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--ink)" /><span class="muted small">to</span><input type="time" class="sched-end" value="17:00" style="padding:4px 8px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--ink)" /><select class="sched-lunch" title="Unpaid meal break" style="padding:4px 6px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--ink);font-size:12px"><option value="0" selected>0m lunch</option><option value="30">30m unpaid lunch</option><option value="60">60m unpaid lunch</option></select><span class="sched-day-hrs small muted"></span></div>
               </div>
-            </details>
-            <div id="gateOjtSteps" class="hidden" style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);font-size:12.5px;line-height:1.5">
-              <div style="padding:10px 12px;border:1px solid rgba(0,208,156,.35);background:rgba(0,208,156,.06);border-radius:10px;margin-bottom:10px">
-                <div style="font-weight:700;font-size:13px;margin-bottom:6px">1-Click HRWC OJT Automation (Auto-Carries to Step 2)</div>
-                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;align-items:end">
-                  <label class="field"><span>Proposed Pay ($/hr, $15.50+)</span><input id="preCandRate" maxlength="12" placeholder="16.00" /></label>
-                  <label class="field"><span>Target Start Date</span><input type="date" id="preCandStart" /></label>
-                  <label class="field"><span>Proposed Position</span><input id="preCandPos" maxlength="160" value="Warehouse &amp; Inventory Operations Associate" /></label>
+              <div id="schedPreview" class="small" style="margin-top:8px;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:rgba(255,255,255,.02);line-height:1.45"></div>
+              <details style="margin-top:6px;font-size:12px">
+                <summary style="cursor:pointer;color:var(--mint);font-weight:700">Virginia &amp; FLSA Break Rules (Paid vs. Unpaid)</summary>
+                <p class="muted" style="margin:4px 0 0;line-height:1.45">Virginia does <strong>not</strong> require meal or rest breaks for adults (16+); minors ages 14–15 require a 30-min break after 5 hrs. <strong>Paid:</strong> Short rests (5–20 min) and working meals must be paid. <strong>Unpaid (optional):</strong> A 30+ min meal break may be unpaid only when completely off-duty.</p>
+              </details>
+              <input type="hidden" name="schedule" />
+            </div>
+            <label class="field"><span>Employment Status (auto-set from schedule)</span>
+              <input name="employment_status" value="Part-Time" readonly style="font-weight:700;opacity:.92;cursor:not-allowed" /></label>
+            <label class="field"><span>Hourly Pay Rate ($)</span><input name="hourly_rate" placeholder="16.00" required maxlength="20" /><span id="wageCheckHint" class="small" style="font-weight:600"></span></label>
+            <label class="field"><span>Target Start Date</span><input type="date" name="start_date" required /></label>
+            <div class="item-actions" style="grid-column:1/-1">
+              <button class="pill outline" type="button" id="hwBack2Btn">&larr; Back</button>
+              <button class="pill mint" type="button" id="hwNext2Btn">Next: Check Benefits &amp; Pre-Offer Gate &rarr;</button>
+            </div>
+          </div>
+
+          <!-- STEP 3: Automatic Benefit Qualification & Pre-Offer Compliance Gate -->
+          <div id="hwStep3" class="hidden" style="display:grid;gap:12px">
+            <p class="small muted" style="margin:0">Based on your Role, Schedule, and Pay from Steps 1–2, here is what this hire qualifies for before you send the offer.</p>
+
+            <!-- Card A: HRWC Policy 412 OJT -->
+            <div id="gateOjtCard" style="padding:12px;border:1px solid var(--border);border-radius:10px">
+              <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px">
+                <div><span id="ojtQualPill"></span><strong style="font-size:13.5px">1. HRWC Policy 412 OJT ($5,000 Wage Subsidy)</strong></div>
+                <div id="ojtToggleWrap" style="display:flex;gap:12px;font-size:13px">
+                  <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer"><input type="radio" name="gate_ojt" value="YES" /> Yes, use OJT</label>
+                  <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer"><input type="radio" name="gate_ojt" value="NO" /> No, skip</label>
                 </div>
-                <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:10px">
-                  <label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;cursor:pointer"><input type="checkbox" id="chkSendToHrwc" /> <span>Also email OJT Enrollment Request directly to <strong>LJ Fogarty (HRWC)</strong> (uncheck during tests)</span></label>
+              </div>
+              <div id="ojtQualDetail" class="small" style="margin-top:6px;line-height:1.45"></div>
+              <div id="gateOjtSteps" class="hidden" style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);font-size:12.5px;line-height:1.5">
+                <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:8px;border:1px solid rgba(0,208,156,.35);background:rgba(0,208,156,.06);margin-bottom:8px">
+                  <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="chkSendToHrwc" /> <span>Also email OJT Request to <strong>LJ Fogarty (HRWC)</strong> (uncheck for tests)</span></label>
                   <button class="pill mint" type="button" id="sendOjtEmailBtn">Send HRWC OJT Packet</button>
                 </div>
+                <details style="margin-bottom:8px">
+                  <summary style="cursor:pointer;font-weight:700;color:var(--mint)">ASD-STE100 Steps &amp; Links (Amanda &amp; Candidate)</summary>
+                  <div style="margin-top:6px;padding:8px 10px;border-radius:8px;background:rgba(255,255,255,.03);border:1px solid var(--border)">
+                    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px">
+                      <a class="pill outline" href="https://drive.google.com/file/d/1f2cX3lRCBe_DEdrHDR_5hzqy-gjlMCqs/view" target="_blank" rel="noopener noreferrer" style="padding:2px 8px;font-size:11.5px;text-decoration:none">Pre-Filled OJT PDF</a>
+                      <a class="pill outline" href="https://drive.google.com/drive/folders/1du8aC2cI0FlhkRP9NoErkJxuq11AQ9vQ" target="_blank" rel="noopener noreferrer" style="padding:2px 8px;font-size:11.5px;text-decoration:none">HRWC Drive Folder</a>
+                      <a class="pill outline" href="https://www.vawc.virginia.gov" target="_blank" rel="noopener noreferrer" style="padding:2px 8px;font-size:11.5px;text-decoration:none">vawc.virginia.gov</a>
+                    </div>
+                    <ol style="margin:0 0 0 18px;padding:0">
+                      <li>Click <strong>Send HRWC OJT Packet</strong> above (do not start payroll yet).</li>
+                      <li>HRWC calls the candidate to verify WIOA eligibility and emails Amanda the OJT Agreement.</li>
+                      <li>Once HRWC confirms eligibility and signs off, check both boxes below to unlock the offer.</li>
+                    </ol>
+                  </div>
+                </details>
+                <div style="font-weight:700;color:var(--yellow);margin-bottom:4px">Confirm Before Issuing Offer:</div>
+                <label style="display:flex;align-items:flex-start;gap:8px;margin-bottom:4px;cursor:pointer"><input type="checkbox" id="chkOjtEligible" style="margin-top:3px" /> <span>HRWC verified candidate WIOA eligibility.</span></label>
+                <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer"><input type="checkbox" id="chkOjtSigned" style="margin-top:3px" /> <span>HRWC countersigned OJT Agreement (or gave written approval).</span></label>
               </div>
-              <div style="font-weight:700;color:var(--yellow);margin-bottom:4px">STOP — Confirm Both Items Before Unlocking Offer Form:</div>
-              <label style="display:flex;align-items:flex-start;gap:8px;margin-bottom:4px;cursor:pointer"><input type="checkbox" id="chkOjtEligible" style="margin-top:3px" /> <span>Confirmed: HRWC verified candidate WIOA eligibility.</span></label>
-              <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer"><input type="checkbox" id="chkOjtSigned" style="margin-top:3px" /> <span>Confirmed: HRWC countersigned the OJT Training Agreement (or gave written approval to issue offer).</span></label>
             </div>
-          </div>
 
-          <!-- Gate B: Federal WOTC -->
-          <div style="padding:10px 12px;border:1px solid var(--border);border-radius:10px;margin-bottom:12px">
-            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px">
-              <strong style="font-size:13.5px">2. Federal WOTC Tax Credit ($1,500–$9,600 S-Corp credit · IRS Form 8850)</strong>
-              <div style="display:flex;gap:12px;font-size:13px">
-                <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer"><input type="radio" name="gate_wotc" value="YES" /> Yes, screen for WOTC</label>
-                <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer"><input type="radio" name="gate_wotc" value="NO" /> No, skip WOTC</label>
-              </div>
-            </div>
-            <div class="small muted" style="margin-top:8px;line-height:1.48">
-              <div><strong>Why use this:</strong> Cuts your federal income taxes by <strong>$1,500 to $9,600 per hire</strong> (flows straight to your S-Corp tax return).</div>
-              <div><strong>Who qualifies:</strong> Veterans, people who received SNAP (food stamps) or TANF, long-term unemployed (27+ weeks), SSI recipients, or ex-felons.</div>
-              <div><strong>What jobs qualify:</strong> <strong>Any role</strong> (retail checkout, showroom, warehouse, or marketing) — <strong>Part-Time OR Full-Time</strong>. Employee just needs to work at least <strong>120 hours</strong> (partial credit) or <strong>400+ hours</strong> (full credit).</div>
-              <div><strong>Before you hire:</strong> The candidate <strong>must</strong> sign and date <code>IRS Form 8850</code> Page 1 <strong>on or before the day you offer the job</strong>. Even one day late voids the credit.</div>
-            </div>
-            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;font-size:12px">
-              <a class="pill outline" href="https://www.irs.gov/pub/irs-pdf/f8850.pdf" target="_blank" rel="noopener noreferrer" style="padding:3px 9px;font-size:11.5px;text-decoration:none">IRS Form 8850 (PDF)</a>
-              <a class="pill outline" href="https://www.dol.gov/sites/dolgov/files/ETA/wotc/pdfs/ETA-9061.pdf" target="_blank" rel="noopener noreferrer" style="padding:3px 9px;font-size:11.5px;text-decoration:none">ETA Form 9061 (PDF)</a>
-              <a class="pill outline" href="https://www.virginiaworks.gov/work-opportunity-tax-credit/" target="_blank" rel="noopener noreferrer" style="padding:3px 9px;font-size:11.5px;text-decoration:none">Virginia Works WOTC Portal</a>
-            </div>
-            <details style="margin-top:8px;font-size:12.5px">
-              <summary style="cursor:pointer;font-weight:700;color:var(--mint)">Expand ASD-STE100 Instructions: For Amanda (Employer) &amp; Candidate</summary>
-              <div style="margin-top:8px;padding:10px;border-radius:8px;background:rgba(255,255,255,.03);border:1px solid var(--border);line-height:1.5">
-                <div style="font-weight:700;margin-bottom:4px">For Amanda (Employer Steps):</div>
-                <ol style="margin:0 0 10px 18px;padding:0">
-                  <li>Download <a href="https://www.irs.gov/pub/irs-pdf/f8850.pdf" target="_blank" rel="noopener noreferrer">IRS Form 8850</a> and give Page 1 to the candidate <strong>before or on the day you make the job offer</strong>.</li>
-                  <li>Check that the candidate signed and dated Page 1 with today's date or earlier.</li>
-                  <li>Select <strong>Yes</strong> above, check the confirmation box, and issue the offer in Step 2.</li>
-                  <li>After the hire completes onboarding, complete Page 2 of Form 8850 + <a href="https://www.dol.gov/sites/dolgov/files/ETA/wotc/pdfs/ETA-9061.pdf" target="_blank" rel="noopener noreferrer">ETA Form 9061</a> and submit on the <a href="https://www.virginiaworks.gov/work-opportunity-tax-credit/" target="_blank" rel="noopener noreferrer">Virginia Works WOTC Portal</a> within <strong>28 calendar days</strong> of the start date (portal auto-creates this deadline).</li>
-                </ol>
-                <div style="font-weight:700;margin-bottom:4px">For the Candidate (Send These Steps to Applicant):</div>
-                <ol style="margin:0 0 0 18px;padding:0">
-                  <li>Open <a href="https://www.irs.gov/pub/irs-pdf/f8850.pdf" target="_blank" rel="noopener noreferrer">IRS Form 8850 (Page 1 only)</a>.</li>
-                  <li>Enter your legal name, SSN, address, and check any statements (1–7) that apply to you. This form is voluntary, confidential, and does not affect hiring.</li>
-                  <li>Sign and date Page 1 <strong>today</strong> (before accepting the job offer) and return it to Amanda.</li>
-                </ol>
-              </div>
-            </details>
-            <div id="gateWotcSteps" class="hidden" style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);font-size:12.5px;line-height:1.5">
-              <div style="padding:10px 12px;border:1px solid rgba(0,208,156,.35);background:rgba(0,208,156,.06);border-radius:10px;margin-bottom:10px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px">
-                <div>
-                  <div style="font-weight:700;font-size:13px">1-Click Federal WOTC Pre-Screening Automation</div>
-                  <div class="small muted">Emails the candidate <code>IRS Form 8850</code> (Page 1 PDF) with ASD-STE100 steps to sign today before the offer.</div>
+            <!-- Card B: Federal WOTC -->
+            <div id="gateWotcCard" style="padding:12px;border:1px solid var(--border);border-radius:10px">
+              <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px">
+                <div><span id="wotcQualPill"></span><strong style="font-size:13.5px">2. Federal WOTC Tax Credit ($1,500–$9,600 · IRS Form 8850)</strong></div>
+                <div style="display:flex;gap:12px;font-size:13px">
+                  <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer"><input type="radio" name="gate_wotc" value="YES" /> Yes, screen WOTC</label>
+                  <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer"><input type="radio" name="gate_wotc" value="NO" /> No, skip</label>
                 </div>
-                <button class="pill mint" type="button" id="sendWotcEmailBtn">Email WOTC Form 8850 to Candidate</button>
               </div>
-              <div style="font-weight:700;color:var(--yellow);margin-bottom:4px">STOP — Confirm Before Unlocking Offer Form:</div>
-              <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer"><input type="checkbox" id="chkWotcSigned" style="margin-top:3px" /> <span>Confirmed: Candidate signed and dated IRS Form 8850 Page 1 on or before today's offer date.</span></label>
+              <div id="wotcQualDetail" class="small" style="margin-top:6px;line-height:1.45"></div>
+              <div id="gateWotcSteps" class="hidden" style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);font-size:12.5px;line-height:1.5">
+                <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:8px;border:1px solid rgba(0,208,156,.35);background:rgba(0,208,156,.06);margin-bottom:8px">
+                  <span>Sends <code>IRS Form 8850</code> Page 1 PDF + ASD-STE100 steps to sign today before the offer.</span>
+                  <button class="pill mint" type="button" id="sendWotcEmailBtn">Email Form 8850 to Candidate</button>
+                </div>
+                <details style="margin-bottom:8px">
+                  <summary style="cursor:pointer;font-weight:700;color:var(--mint)">ASD-STE100 Steps &amp; Links (Amanda &amp; Candidate)</summary>
+                  <div style="margin-top:6px;padding:8px 10px;border-radius:8px;background:rgba(255,255,255,.03);border:1px solid var(--border)">
+                    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px">
+                      <a class="pill outline" href="https://www.irs.gov/pub/irs-pdf/f8850.pdf" target="_blank" rel="noopener noreferrer" style="padding:2px 8px;font-size:11.5px;text-decoration:none">IRS Form 8850 (PDF)</a>
+                      <a class="pill outline" href="https://www.dol.gov/sites/dolgov/files/ETA/wotc/pdfs/ETA-9061.pdf" target="_blank" rel="noopener noreferrer" style="padding:2px 8px;font-size:11.5px;text-decoration:none">ETA Form 9061 (PDF)</a>
+                      <a class="pill outline" href="https://www.virginiaworks.gov/work-opportunity-tax-credit/" target="_blank" rel="noopener noreferrer" style="padding:2px 8px;font-size:11.5px;text-decoration:none">Virginia Works WOTC</a>
+                    </div>
+                    <ol style="margin:0 0 0 18px;padding:0">
+                      <li>Candidate signs &amp; dates <strong>IRS Form 8850 Page 1 on or before today's offer date</strong> (even 1 day late voids the credit).</li>
+                      <li>Check the box below once signed Page 1 is in hand.</li>
+                      <li>After onboarding, portal auto-creates your 28-day Virginia Works filing deadline.</li>
+                    </ol>
+                  </div>
+                </details>
+                <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer"><input type="checkbox" id="chkWotcSigned" style="margin-top:3px" /> <span>Confirmed: Candidate signed &amp; dated IRS Form 8850 Page 1 on or before today.</span></label>
+              </div>
+            </div>
+
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px">
+              <button class="pill outline" type="button" id="hwBack3Btn">&larr; Edit Schedule / Role</button>
+              <button class="pill mint" type="button" id="hwNext3Btn" disabled>Next: Review &amp; Send Offer &rarr;</button>
+              <span class="small muted" id="gateStatusHint">Choose Yes or No for eligible programs above to continue.</span>
             </div>
           </div>
 
-          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px">
-            <button class="pill mint" type="button" id="unlockOfferBtn" disabled>Unlock Step 2: Offer Form &rarr;</button>
-            <span class="small muted" id="gateStatusHint">Select Yes or No for both programs above to continue.</span>
-          </div>
-        </div>
-
-        <form class="card grid cols-2 hidden" id="hireForm" style="margin-bottom:14px">
-          <div id="gateClearedBanner" class="small" style="grid-column:1/-1;padding:8px 10px;border-radius:8px;background:rgba(0,208,156,.12);border:1px solid rgba(0,208,156,.35);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px">
-            <span id="gateClearedText">Pre-Offer Compliance Gate cleared.</span>
-            <button class="pill outline" type="button" id="reopenGateBtn" style="padding:2px 8px;font-size:11.5px">Edit Gate Answers</button>
-          </div>
-          <label class="field"><span>Candidate Full Legal Name</span><input name="full_name" required maxlength="160" /></label>
-          <label class="field"><span>Candidate Google Email (for Portal Login)</span><input type="email" name="email" required maxlength="160" /></label>
-          <div class="field" style="grid-column:1/-1">
-            <span>Position Title (check all that apply — drives Key Duties &amp; Benefit Qualification)</span>
-            <div class="small muted" style="margin:3px 0 6px;line-height:1.45">
-              <strong>Note for Amanda (HRWC OJT Role Rule):</strong> <strong>Warehouse &amp; Inventory Operations Associate</strong> is the qualifying <em>primary</em> role for HRWC Policy 412 OJT ($5,000). <strong>Retail Sales</strong>, <strong>Cashier</strong>, and <strong>Social Media Specialist</strong> do <strong>not</strong> qualify as standalone primary roles — they are allowed only as secondary backup alongside Warehouse/Logistics. <em>(All roles qualify for Federal WOTC.)</em>
+          <!-- STEP 4: Final Review & Issue Offer -->
+          <div id="hwStep4" class="hidden" style="display:grid;gap:12px">
+            <p class="small muted" style="margin:0">Review the offer summary below. Clicking <strong>Create Hire</strong> grants immediate Employee Portal access and emails the 4-step ASD-STE100 onboarding invite.</p>
+            <div id="hireReviewSummary" class="small" style="padding:12px;border-radius:10px;border:1px solid rgba(0,208,156,.35);background:rgba(0,208,156,.06);line-height:1.6"></div>
+            <div class="item-actions">
+              <button class="pill outline" type="button" id="hwBack4Btn">&larr; Back</button>
+              <button class="pill mint" type="submit" id="saveHireBtn">Create Hire, Grant Portal Access &amp; Email Invite</button>
             </div>
-            <div id="positionChecks" style="display:flex;flex-wrap:wrap;gap:8px 14px;margin:4px 0 8px">
-              <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500"><input type="checkbox" name="position_opt" value="Warehouse &amp; Inventory Operations Associate" checked /> Warehouse &amp; Inventory Operations Associate <em class="muted small">(OJT Primary)</em></label>
-              <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500"><input type="checkbox" name="position_opt" value="Retail Sales &amp; Floor Associate" /> Retail Sales &amp; Floor Associate <em class="muted small">(Secondary)</em></label>
-              <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500"><input type="checkbox" name="position_opt" value="Cashier / Checkout Associate" /> Cashier / Checkout Associate <em class="muted small">(Secondary)</em></label>
-              <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500"><input type="checkbox" name="position_opt" value="Social Media &amp; Inventory Specialist" /> Social Media &amp; Inventory Specialist <em class="muted small">(Secondary)</em></label>
-            </div>
-            <label class="field"><input name="position" value="Warehouse &amp; Inventory Operations Associate" required maxlength="240" placeholder="Selected titles auto-fill here, or type custom title" /></label>
-          </div>
-          <div class="field" style="grid-column:1/-1">
-            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px">
-              <span>Expected Weekly Schedule (check days &amp; set start/end times)</span>
-              <button class="pill outline" type="button" id="schedPresetClear" style="padding:3px 9px;font-size:11.5px">Clear</button>
-            </div>
-            <div class="small muted" style="margin-bottom:8px;line-height:1.45">
-              <strong>Note for Amanda (VA &amp; FLSA Break Rules):</strong> Virginia does <strong>not</strong> require meal or rest breaks for adults (16+); only minors ages 14–15 legally require a 30-min break after 5 hrs. <strong>Paid:</strong> Short rests (5–20 min) and any working meal (watching register/floor) must be paid. <strong>Unpaid (optional):</strong> A 30+ min meal break may be unpaid only when completely off-duty. Default below is <strong>0m lunch</strong> (straight paid shift).
-            </div>
-            <div id="schedGrid" style="display:grid;gap:6px">
-              <div class="sched-row" data-day="Mon" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px"><label style="display:inline-flex;align-items:center;gap:6px;min-width:62px;font-size:13px;font-weight:600"><input type="checkbox" class="sched-on" /> Mon</label><input type="time" class="sched-start" value="09:00" disabled style="padding:4px 8px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--ink)" /><span class="muted small">to</span><input type="time" class="sched-end" value="17:00" disabled style="padding:4px 8px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--ink)" /><select class="sched-lunch" disabled title="Unpaid meal break" style="padding:4px 6px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--ink);font-size:12px"><option value="0" selected>0m lunch</option><option value="30">30m unpaid lunch</option><option value="60">60m unpaid lunch</option></select><span class="sched-day-hrs small muted"></span></div>
-              <div class="sched-row" data-day="Tue" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px"><label style="display:inline-flex;align-items:center;gap:6px;min-width:62px;font-size:13px;font-weight:600"><input type="checkbox" class="sched-on" /> Tue</label><input type="time" class="sched-start" value="09:00" disabled style="padding:4px 8px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--ink)" /><span class="muted small">to</span><input type="time" class="sched-end" value="17:00" disabled style="padding:4px 8px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--ink)" /><select class="sched-lunch" disabled title="Unpaid meal break" style="padding:4px 6px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--ink);font-size:12px"><option value="0" selected>0m lunch</option><option value="30">30m unpaid lunch</option><option value="60">60m unpaid lunch</option></select><span class="sched-day-hrs small muted"></span></div>
-              <div class="sched-row" data-day="Wed" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px"><label style="display:inline-flex;align-items:center;gap:6px;min-width:62px;font-size:13px;font-weight:600"><input type="checkbox" class="sched-on" /> Wed</label><input type="time" class="sched-start" value="09:00" disabled style="padding:4px 8px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--ink)" /><span class="muted small">to</span><input type="time" class="sched-end" value="17:00" disabled style="padding:4px 8px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--ink)" /><select class="sched-lunch" disabled title="Unpaid meal break" style="padding:4px 6px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--ink);font-size:12px"><option value="0" selected>0m lunch</option><option value="30">30m unpaid lunch</option><option value="60">60m unpaid lunch</option></select><span class="sched-day-hrs small muted"></span></div>
-              <div class="sched-row" data-day="Thu" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px"><label style="display:inline-flex;align-items:center;gap:6px;min-width:62px;font-size:13px;font-weight:600"><input type="checkbox" class="sched-on" checked /> Thu</label><input type="time" class="sched-start" value="10:00" style="padding:4px 8px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--ink)" /><span class="muted small">to</span><input type="time" class="sched-end" value="18:00" style="padding:4px 8px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--ink)" /><select class="sched-lunch" title="Unpaid meal break" style="padding:4px 6px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--ink);font-size:12px"><option value="0" selected>0m lunch</option><option value="30">30m unpaid lunch</option><option value="60">60m unpaid lunch</option></select><span class="sched-day-hrs small muted"></span></div>
-              <div class="sched-row" data-day="Fri" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px"><label style="display:inline-flex;align-items:center;gap:6px;min-width:62px;font-size:13px;font-weight:600"><input type="checkbox" class="sched-on" checked /> Fri</label><input type="time" class="sched-start" value="10:00" style="padding:4px 8px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--ink)" /><span class="muted small">to</span><input type="time" class="sched-end" value="18:00" style="padding:4px 8px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--ink)" /><select class="sched-lunch" title="Unpaid meal break" style="padding:4px 6px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--ink);font-size:12px"><option value="0" selected>0m lunch</option><option value="30">30m unpaid lunch</option><option value="60">60m unpaid lunch</option></select><span class="sched-day-hrs small muted"></span></div>
-              <div class="sched-row" data-day="Sat" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px"><label style="display:inline-flex;align-items:center;gap:6px;min-width:62px;font-size:13px;font-weight:600"><input type="checkbox" class="sched-on" checked /> Sat</label><input type="time" class="sched-start" value="10:00" style="padding:4px 8px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--ink)" /><span class="muted small">to</span><input type="time" class="sched-end" value="18:00" style="padding:4px 8px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--ink)" /><select class="sched-lunch" title="Unpaid meal break" style="padding:4px 6px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--ink);font-size:12px"><option value="0" selected>0m lunch</option><option value="30">30m unpaid lunch</option><option value="60">60m unpaid lunch</option></select><span class="sched-day-hrs small muted"></span></div>
-              <div class="sched-row" data-day="Sun" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px"><label style="display:inline-flex;align-items:center;gap:6px;min-width:62px;font-size:13px;font-weight:600"><input type="checkbox" class="sched-on" checked /> Sun</label><input type="time" class="sched-start" value="10:00" style="padding:4px 8px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--ink)" /><span class="muted small">to</span><input type="time" class="sched-end" value="17:00" style="padding:4px 8px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--ink)" /><select class="sched-lunch" title="Unpaid meal break" style="padding:4px 6px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--ink);font-size:12px"><option value="0" selected>0m lunch</option><option value="30">30m unpaid lunch</option><option value="60">60m unpaid lunch</option></select><span class="sched-day-hrs small muted"></span></div>
-            </div>
-            <div id="schedPreview" class="small" style="margin-top:8px;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:rgba(255,255,255,.02);line-height:1.5"></div>
-            <input type="hidden" name="schedule" />
-          </div>
-          <label class="field"><span>Employment Status (auto-set from schedule)</span>
-            <input name="employment_status" value="Part-Time" readonly style="font-weight:700;opacity:.92;cursor:not-allowed" /></label>
-          <label class="field"><span>Hourly Pay Rate ($)</span><input name="hourly_rate" placeholder="16.00" required maxlength="20" /><span id="wageCheckHint" class="small" style="font-weight:600"></span></label>
-          <label class="field"><span>Target Start Date</span><input type="date" name="start_date" required /></label>
-          <div class="field" style="grid-column:1/-1">
-            <span>Key Duties / Role Scope (check all that apply — appears on Offer Letter &amp; drives Benefit Qualification)</span>
-            <div id="dutyChecks" style="display:grid;gap:6px;margin:4px 0 8px">
-              <label style="display:flex;align-items:flex-start;gap:8px;font-size:13px;font-weight:500"><input type="checkbox" name="duty_opt" data-ojt-core="1" value="Warehouse Receiving &amp; Freight Intake (unloading pallets, organizing Suite 9 dock &amp; storage)" style="margin-top:3px" /> <span>Warehouse Receiving &amp; Freight Intake (unloading pallets, organizing Suite 9 dock &amp; storage) <em class="muted small">· OJT Core</em></span></label>
-              <label style="display:flex;align-items:flex-start;gap:8px;font-size:13px;font-weight:500"><input type="checkbox" name="duty_opt" data-ojt-core="1" value="Inventory Logistics &amp; Pricing (opening, inspecting, testing items &amp; researching online prices)" style="margin-top:3px" /> <span>Inventory Logistics &amp; Pricing (opening, inspecting, testing items &amp; researching online prices) <em class="muted small">· OJT Core</em></span></label>
-              <label style="display:flex;align-items:flex-start;gap:8px;font-size:13px;font-weight:500"><input type="checkbox" name="duty_opt" data-ojt-core="0" value="Showroom Restocking &amp; Merchandising (stocking Suite E shelves and discount bins)" style="margin-top:3px" /> <span>Showroom Restocking &amp; Merchandising (stocking Suite E shelves and discount bins) <em class="muted small">· Retail</em></span></label>
-              <label style="display:flex;align-items:flex-start;gap:8px;font-size:13px;font-weight:500"><input type="checkbox" name="duty_opt" data-ojt-core="0" value="Retail Floor &amp; Checkout Support (assisting customers &amp; operating Helcim POS register)" style="margin-top:3px" /> <span>Retail Floor &amp; Checkout Support (assisting customers &amp; operating Helcim POS register) <em class="muted small">· Retail</em></span></label>
-              <label style="display:flex;align-items:flex-start;gap:8px;font-size:13px;font-weight:500"><input type="checkbox" name="duty_opt" data-ojt-core="0" value="Digital Presence &amp; Social Media Marketing (photographing deals, posting to Facebook/social &amp; customer messaging)" style="margin-top:3px" /> <span>Digital Presence &amp; Social Media Marketing (photographing deals, posting to Facebook/social &amp; customer messaging) <em class="muted small">· Secondary</em></span></label>
-            </div>
-            <label class="field"><input name="duties_other" maxlength="300" placeholder="Optional: additional custom duties" /></label>
-          </div>
-          <div id="benefitQualPanel" class="small" style="grid-column:1/-1;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:rgba(255,255,255,.02);line-height:1.5"></div>
-          <div class="item-actions" style="grid-column:1/-1">
-            <button class="pill mint" type="submit" id="saveHireBtn">Create Hire, Grant Portal Access &amp; Email Invite</button>
-            <button class="pill outline" type="button" id="cancelHireBtn">Cancel</button>
           </div>
         </form>
         <div id="hiresList" class="grid" style="margin-bottom:16px"></div>
@@ -605,6 +582,6 @@
     </main>
   </div>
 
-  <script type="module" src="/portal/assets/portal-brain.js?v=20261220m"></script>
+  <script type="module" src="/portal/assets/portal-brain.js?v=20261221a"></script>
 </body>
 </html>

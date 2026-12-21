@@ -795,21 +795,24 @@ async function refreshBadges() {
   } catch { return { items: [], report: null }; }
 }
 
+let goHireWizStep = () => {};
+
 function resumePreOfferCandidate({ name = '', email = '', phone = '', rate = '', start = '', position = '', ojt = false, wotc = false } = {}) {
-  $('hireForm')?.reset();
-  if ($('preCandName')) $('preCandName').value = name;
-  if ($('preCandEmail')) $('preCandEmail').value = email;
-  if ($('preCandPhone')) $('preCandPhone').value = phone;
-  if ($('preCandRate')) $('preCandRate').value = rate;
-  if ($('preCandStart')) $('preCandStart').value = start;
-  if ($('preCandPos') && position) $('preCandPos').value = position;
+  const f = $('hireForm');
+  if (!f) return;
+  f.reset();
+  if (f.full_name) f.full_name.value = name;
+  if (f.email) f.email.value = email;
+  if (f.phone) f.phone.value = phone;
+  if (f.hourly_rate) f.hourly_rate.value = rate;
+  if (f.start_date) f.start_date.value = start;
+  if (f.position && position) f.position.value = position;
   document.querySelectorAll('input[name="gate_ojt"]').forEach((el) => { el.checked = (el.value === (ojt ? 'YES' : 'NO')); });
   document.querySelectorAll('input[name="gate_wotc"]').forEach((el) => { el.checked = (el.value === (wotc ? 'YES' : 'NO')); });
   ['chkOjtEligible', 'chkOjtSigned', 'chkWotcSigned'].forEach((id) => { if ($(id)) $(id).checked = false; });
-  $('preOfferGate')?.dispatchEvent(new Event('change'));
-  $('hireForm')?.classList.add('hidden');
-  $('preOfferGate')?.classList.remove('hidden');
-  $('preOfferGate')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  f.classList.remove('hidden');
+  goHireWizStep(3);
+  f.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 async function loadHires() {
@@ -1249,6 +1252,22 @@ async function init() {
     const h12 = (h % 12) || 12;
     return `${h12}:${mStr} ${ampm}`;
   };
+  let wizStep = 1;
+  let lastNetHrs = 31;
+  const POSITION_DUTY_MAP = {
+    'Warehouse & Inventory Operations Associate': ['Warehouse Receiving & Freight Intake', 'Inventory Logistics & Pricing'],
+    'Retail Sales & Floor Associate': ['Showroom Restocking & Merchandising', 'Retail Floor & Checkout Support'],
+    'Cashier / Checkout Associate': ['Retail Floor & Checkout Support'],
+    'Social Media & Inventory Specialist': ['Digital Presence & Social Media Marketing', 'Inventory Logistics & Pricing']
+  };
+  const syncDutiesFromPositions = () => {
+    const picked = [...document.querySelectorAll('#positionChecks input[name="position_opt"]:checked')].map((el) => el.value);
+    if (picked.length) $('hireForm').position.value = picked.join(' / ');
+    const wanted = new Set(picked.flatMap((p) => POSITION_DUTY_MAP[p] || []));
+    document.querySelectorAll('#dutyChecks input[name="duty_opt"]').forEach((el) => {
+      el.checked = [...wanted].some((prefix) => String(el.value || '').startsWith(prefix));
+    });
+  };
   const syncSchedule = () => {
     const rows = [...document.querySelectorAll('#schedGrid .sched-row')];
     const parts = [];
@@ -1274,7 +1293,7 @@ async function init() {
           lunchMins += Math.min(diff, lVal);
           const gHrs = Math.round((diff / 60) * 100) / 100;
           const nHrs = Math.round((net / 60) * 100) / 100;
-          if (out) out.textContent = lVal > 0 ? `${nHrs}h paid (${gHrs}h shift − ${lVal}m lunch)` : `${nHrs}h paid`;
+          if (out) out.textContent = lVal > 0 ? `${nHrs}h paid (${gHrs}h − ${lVal}m)` : `${nHrs}h paid`;
           parts.push(`${r.dataset.day} ${fmt12(s.value)}–${fmt12(e.value)}${lVal ? ` (${lVal}m lunch)` : ''}`);
         } else if (out) {
           out.textContent = 'Check end time';
@@ -1285,140 +1304,187 @@ async function init() {
     }
     const grossHrs = Math.round((grossMins / 60) * 100) / 100;
     const lunchHrs = Math.round((lunchMins / 60) * 100) / 100;
-    const netHrs = Math.round(((grossMins - lunchMins) / 60) * 100) / 100;
-    // Auto-derive Employment Status from net paid weekly hours (>= 32 hrs/wk = Full-Time)
-    const empStatus = netHrs >= 32 ? 'Full-Time' : 'Part-Time';
+    lastNetHrs = Math.round(((grossMins - lunchMins) / 60) * 100) / 100;
+    const empStatus = lastNetHrs >= 32 ? 'Full-Time' : 'Part-Time';
     if ($('hireForm')?.employment_status) $('hireForm').employment_status.value = empStatus;
-    const ojtActive = document.querySelector('input[name="gate_ojt"]:checked')?.value === 'YES';
-    const summary = parts.length ? `${parts.join('; ')} (${netHrs} net paid hrs/wk)` : '';
+    const summary = parts.length ? `${parts.join('; ')} (${lastNetHrs} net paid hrs/wk)` : '';
     if ($('hireForm')?.schedule) $('hireForm').schedule.value = summary;
     if ($('schedPreview')) {
       let sanity = '';
-      if (!parts.length) {
-        sanity = '<span class="muted">Select at least one work day above.</span>';
-      } else if (netHrs > 40) {
-        sanity = `<div style="color:var(--yellow);font-weight:700;margin-top:4px">⚠ Overtime Alert: ${netHrs} net paid hrs/wk exceeds 40 hrs — FLSA requires 1.5× overtime pay above 40 hrs/wk.</div>`;
-      } else if (ojtActive && netHrs < 32) {
-        sanity = `<div style="color:var(--yellow);font-weight:700;margin-top:4px">⚠ HRWC OJT Alert: ${netHrs} net paid hrs/wk auto-sets Part-Time (HRWC Policy 412 OJT requires Full-Time: 32+ hrs/wk).</div>`;
-      } else {
-        sanity = `<div style="color:var(--mint);font-weight:700;margin-top:4px">✓ Auto-Classified ${esc(empStatus)}: ${netHrs} net paid hrs/wk (${grossHrs}h shift − ${lunchHrs}h unpaid lunches · 0 OT).</div>`;
-      }
-      $('schedPreview').innerHTML = `${parts.length ? `<div><strong>Weekly Totals:</strong> ${netHrs} net paid hrs/wk (${grossHrs}h shift − ${lunchHrs}h unpaid lunches) · <strong>Status:</strong> ${esc(empStatus)}</div>` : ''}${sanity}`;
+      if (!parts.length) sanity = '<span style="color:var(--magenta);font-weight:700">Select at least one work day above.</span>';
+      else if (lastNetHrs > 40) sanity = `<div style="color:var(--yellow);font-weight:700;margin-top:3px">⚠ Overtime Alert: ${lastNetHrs} net paid hrs/wk exceeds 40 hrs (1.5× OT pay required).</div>`;
+      else sanity = `<div style="color:var(--mint);font-weight:700;margin-top:3px">✓ Auto-Classified ${esc(empStatus)}: ${lastNetHrs} net paid hrs/wk (${grossHrs}h shift − ${lunchHrs}h lunch · 0 OT).</div>`;
+      $('schedPreview').innerHTML = `${parts.length ? `<div><strong>Weekly Totals:</strong> ${lastNetHrs} net paid hrs/wk · <strong>Status:</strong> ${esc(empStatus)}</div>` : ''}${sanity}`;
     }
-    syncBenefitQualification(netHrs, empStatus);
-  };
-  const syncBenefitQualification = (netHrsOverride, statusOverride) => {
-    const panel = $('benefitQualPanel');
-    if (!panel) return;
-    const empStatus = statusOverride || $('hireForm')?.employment_status?.value || 'Part-Time';
-    const rateVal = Number(String($('hireForm')?.hourly_rate?.value || '').replace(/[^0-9.]/g, ''));
-    const pos = String($('hireForm')?.position?.value || '');
-    const checkedDuties = [...document.querySelectorAll('#dutyChecks input[name="duty_opt"]:checked')];
-    const otherDuty = String($('hireForm')?.duties_other?.value || '').trim();
-    const ojtCoreDutyCount = checkedDuties.filter((el) => el.dataset.ojtCore === '1').length + (/warehouse|inventory|logistics|freight/i.test(otherDuty) ? 1 : 0);
-    const secondaryDutyCount = checkedDuties.filter((el) => el.dataset.ojtCore === '0').length;
-    const totalDutyCount = checkedDuties.length + (otherDuty ? 1 : 0);
-    const posOjtPrimary = /warehouse|logistics|freight|operations/i.test(pos);
-    const ojtSteps = [];
-    if (empStatus !== 'Full-Time') ojtSteps.push('Add work hours in Expected Weekly Schedule to reach at least 32.0 net paid hrs/wk (Full-Time).');
-    if (!rateVal) ojtSteps.push('Enter an Hourly Pay Rate of at least $15.50/hr.');
-    else if (rateVal < 15.5) ojtSteps.push(`Increase Hourly Pay Rate from $${rateVal.toFixed(2)}/hr to at least $15.50/hr.`);
-    if (!posOjtPrimary) ojtSteps.push('Check "Warehouse & Inventory Operations Associate" as the primary Position Title (Retail, Cashier, and Social Media only qualify as secondary backup alongside Warehouse/Logistics).');
-    if (totalDutyCount === 0) ojtSteps.push('Select at least one Key Duty / Role Scope for the Offer Letter.');
-    else if (ojtCoreDutyCount === 0) ojtSteps.push('Select at least one primary Warehouse/Logistics duty (Warehouse Receiving & Freight Intake or Inventory Logistics & Pricing).');
-    const ojtQual = ojtSteps.length === 0;
-    const ojtPicked = document.querySelector('input[name="gate_ojt"]:checked')?.value === 'YES';
-    const wotcPicked = document.querySelector('input[name="gate_wotc"]:checked')?.value === 'YES';
-    const wotcSteps = [];
-    if (rateVal && rateVal < 13.75) wotcSteps.push(`Increase Hourly Pay Rate from $${rateVal.toFixed(2)}/hr to at least $13.75/hr (Virginia 2027 legal minimum wage).`);
-    const wotcQual = wotcSteps.length === 0;
-    const dutyNote = secondaryDutyCount > 0 ? 'primary Warehouse/Logistics role + allowed secondary support duties' : '100% primary Warehouse/Logistics duties';
-    const redStyle = 'padding:8px 10px;border-radius:8px;border:1px solid rgba(239,68,68,.55);background:rgba(239,68,68,.12);margin-bottom:8px';
-    const greenStyle = 'padding:8px 10px;border-radius:8px;border:1px solid rgba(0,208,156,.4);background:rgba(0,208,156,.08);margin-bottom:8px';
-    const redPill = 'display:inline-block;padding:2px 7px;border-radius:6px;background:#ef4444;color:#fff;font-weight:800;font-size:11px;margin-right:6px';
-    const greenPill = 'display:inline-block;padding:2px 7px;border-radius:6px;background:var(--mint);color:#0a2540;font-weight:800;font-size:11px;margin-right:6px';
-    panel.innerHTML = `<div style="font-weight:700;margin-bottom:8px">Live Benefit Qualification &amp; Offer Compliance Check (Position · Auto-Status · Pay · Key Duties)</div>
-      <div style="${ojtQual ? greenStyle : redStyle}">
-        <div><span style="${ojtQual ? greenPill : redPill}">${ojtQual ? 'QUALIFIES' : 'DOES NOT QUALIFY'}</span><strong>HRWC Policy 412 OJT ($5,000 Wage Subsidy)</strong></div>
-        ${ojtQual
-          ? `<div style="margin-top:4px">Meets all requirements (${esc(empStatus)}, $${rateVal.toFixed(2)}/hr, ${dutyNote}).${!ojtPicked ? ' <span style="color:var(--yellow);font-weight:700">You selected No in Step 1 — click "Edit Gate Answers" above if you want to claim this subsidy!</span>' : ''}</div>`
-          : `<div style="margin-top:4px;color:#fca5a5;font-weight:700">How to Qualify (ASD-STE100 Steps):</div><ol style="margin:4px 0 0 18px;padding:0">${ojtSteps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>`}
-      </div>
-      <div style="${wotcQual ? greenStyle : redStyle};margin-bottom:0">
-        <div><span style="${wotcQual ? greenPill : redPill}">${wotcQual ? 'ROLE QUALIFIES' : 'DOES NOT QUALIFY'}</span><strong>Federal WOTC ($1,500–$9,600 S-Corp Tax Credit)</strong></div>
-        ${wotcQual
-          ? `<div style="margin-top:4px">Any ${esc(empStatus)} role qualifies (120+ hrs partial / 400+ hrs full).${!wotcPicked ? ' <span style="color:var(--yellow);font-weight:700">Tip: Click "Edit Gate Answers" to screen IRS Form 8850 on/before today\'s offer date.</span>' : ' Form 8850 Page 1 confirmed.'}</div>`
-          : `<div style="margin-top:4px;color:#fca5a5;font-weight:700">How to Qualify (ASD-STE100 Steps):</div><ol style="margin:4px 0 0 18px;padding:0">${wotcSteps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>`}
-      </div>`;
+    return { parts, netHrs: lastNetHrs, empStatus };
   };
   const syncWageCheck = () => {
     const hint = $('wageCheckHint');
     if (!hint) return;
     const val = Number(String($('hireForm')?.hourly_rate?.value || '').replace(/[^0-9.]/g, ''));
-    const ojtActive = document.querySelector('input[name="gate_ojt"]:checked')?.value === 'YES';
-    if (!val) { hint.textContent = ''; syncBenefitQualification(); return; }
-    if (val < 13.75) { hint.style.color = 'var(--magenta)'; hint.textContent = '⚠ Below Virginia 2027 legal minimum wage ($13.75/hr).'; }
-    else if (ojtActive && val < 15.5) { hint.style.color = 'var(--yellow)'; hint.textContent = '⚠ Below HRWC Policy 412 OJT minimum ($15.50/hr).'; }
-    else { hint.style.color = 'var(--mint)'; hint.textContent = ojtActive ? '✓ Meets VA 2027 min & HRWC OJT ($15.50+/hr).' : '✓ Meets VA 2027 minimum wage ($13.75+/hr).'; }
-    syncBenefitQualification();
+    if (!val) { hint.textContent = ''; return; }
+    if (val < 13.75) { hint.style.color = '#ef4444'; hint.textContent = '⚠ Below Virginia 2027 legal minimum wage ($13.75/hr).'; }
+    else if (val < 15.5) { hint.style.color = 'var(--yellow)'; hint.textContent = '✓ Meets VA min ($13.75+). Note: HRWC OJT requires $15.50+/hr.'; }
+    else { hint.style.color = 'var(--mint)'; hint.textContent = '✓ Meets VA 2027 min & HRWC OJT ($15.50+/hr).'; }
   };
-  const applySchedPreset = (map) => {
-    document.querySelectorAll('#schedGrid .sched-row').forEach((r) => {
-      const cfg = map[r.dataset.day];
-      r.querySelector('.sched-on').checked = Boolean(cfg);
-      if (cfg) {
-        r.querySelector('.sched-start').value = cfg[0];
-        r.querySelector('.sched-end').value = cfg[1];
-      }
-    });
-    syncSchedule();
+  const evalStep3Benefits = () => {
+    const f = $('hireForm');
+    if (!f) return { ready: false };
+    const empStatus = f.employment_status.value || 'Part-Time';
+    const rateVal = Number(String(f.hourly_rate.value || '').replace(/[^0-9.]/g, ''));
+    const pos = String(f.position.value || '');
+    const checkedDuties = [...document.querySelectorAll('#dutyChecks input[name="duty_opt"]:checked')];
+    const otherDuty = String(f.duties_other?.value || '').trim();
+    const ojtCoreDutyCount = checkedDuties.filter((el) => el.dataset.ojtCore === '1').length + (/warehouse|inventory|logistics|freight/i.test(otherDuty) ? 1 : 0);
+    const secondaryDutyCount = checkedDuties.filter((el) => el.dataset.ojtCore === '0').length;
+    const posOjtPrimary = /warehouse|logistics|freight|operations/i.test(pos);
+    const ojtSteps = [];
+    if (empStatus !== 'Full-Time') ojtSteps.push(`Add hours in Step 2 to reach 32+ net paid hrs/wk (currently ${lastNetHrs}h Part-Time).`);
+    if (!rateVal || rateVal < 15.5) ojtSteps.push(`Set Hourly Pay Rate to at least $15.50/hr in Step 2 (currently ${rateVal ? '$' + rateVal.toFixed(2) : 'blank'}).`);
+    if (!posOjtPrimary) ojtSteps.push('Check "Warehouse & Inventory Operations Associate" as the primary role in Step 1 (Retail/Cashier/Social Media only qualify as secondary backup).');
+    if (ojtCoreDutyCount === 0) ojtSteps.push('Check at least one primary Warehouse/Logistics duty in Step 1.');
+    const ojtQual = ojtSteps.length === 0;
+    const wotcQual = rateVal >= 13.75;
+
+    const pill = (ok, txt) => `<span style="display:inline-block;padding:2px 7px;border-radius:6px;background:${ok ? 'var(--mint)' : '#ef4444'};color:${ok ? '#0a2540' : '#fff'};font-weight:800;font-size:11px;margin-right:6px">${txt}</span>`;
+    if ($('gateOjtCard')) {
+      $('gateOjtCard').style.borderColor = ojtQual ? 'rgba(0,208,156,.45)' : 'rgba(239,68,68,.55)';
+      $('gateOjtCard').style.background = ojtQual ? 'rgba(0,208,156,.05)' : 'rgba(239,68,68,.09)';
+    }
+    if ($('ojtQualPill')) $('ojtQualPill').innerHTML = pill(ojtQual, ojtQual ? 'QUALIFIES' : 'DOES NOT QUALIFY');
+    if ($('ojtToggleWrap')) $('ojtToggleWrap').classList.toggle('hidden', !ojtQual);
+    if ($('ojtQualDetail')) {
+      $('ojtQualDetail').innerHTML = ojtQual
+        ? `<div class="muted"><strong>Why use it:</strong> HRWC reimburses 50–75% of wages (up to <strong>$5,000</strong>) while you train (${esc(empStatus)}, $${rateVal.toFixed(2)}/hr, ${secondaryDutyCount ? 'primary Warehouse/Logistics + secondary backup' : 'primary Warehouse/Logistics'}). Choose <strong>Yes</strong> or <strong>No</strong> above.</div>`
+        : `<div style="color:#fca5a5;font-weight:700">How to Qualify (ASD-STE100 Steps — or skip and continue):</div><ol style="margin:4px 0 0 18px;padding:0">${ojtSteps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>`;
+    }
+    if (!ojtQual) {
+      document.querySelectorAll('input[name="gate_ojt"]').forEach((el) => { el.checked = (el.value === 'NO'); });
+    }
+
+    if ($('gateWotcCard')) {
+      $('gateWotcCard').style.borderColor = wotcQual ? 'rgba(0,208,156,.45)' : 'rgba(239,68,68,.55)';
+      $('gateWotcCard').style.background = wotcQual ? 'rgba(0,208,156,.05)' : 'rgba(239,68,68,.09)';
+    }
+    if ($('wotcQualPill')) $('wotcQualPill').innerHTML = pill(wotcQual, wotcQual ? 'ROLE QUALIFIES' : 'DOES NOT QUALIFY');
+    if ($('wotcQualDetail')) {
+      $('wotcQualDetail').innerHTML = wotcQual
+        ? `<div class="muted"><strong>Why use it:</strong> Cuts S-Corp federal taxes by <strong>$1,500–$9,600</strong> for veterans, SNAP/TANF, or long-term unemployed hires (any ${esc(empStatus)} role, 120+ hrs). Choose <strong>Yes</strong> or <strong>No</strong> above.</div>`
+        : '<div style="color:#fca5a5;font-weight:700">Increase Hourly Pay Rate to at least $13.75/hr in Step 2.</div>';
+    }
+
+    const ojtChoice = ojtQual ? (document.querySelector('input[name="gate_ojt"]:checked')?.value || '') : 'NO';
+    const wotcChoice = document.querySelector('input[name="gate_wotc"]:checked')?.value || '';
+    $('gateOjtSteps')?.classList.toggle('hidden', !(ojtQual && ojtChoice === 'YES'));
+    $('gateWotcSteps')?.classList.toggle('hidden', wotcChoice !== 'YES');
+
+    const ojtOk = !ojtQual || ojtChoice === 'NO' || (ojtChoice === 'YES' && $('chkOjtEligible')?.checked && $('chkOjtSigned')?.checked);
+    const wotcOk = wotcChoice === 'NO' || (wotcChoice === 'YES' && $('chkWotcSigned')?.checked);
+    const ready = Boolean((!ojtQual || ojtChoice) && wotcChoice && ojtOk && wotcOk);
+    if ($('hwNext3Btn')) $('hwNext3Btn').disabled = !ready;
+    if ($('gateStatusHint')) {
+      if ((ojtQual && !ojtChoice) || !wotcChoice) $('gateStatusHint').textContent = 'Select Yes or No for each qualifying program above to continue.';
+      else if (!ojtOk) $('gateStatusHint').textContent = 'Confirm both HRWC OJT checkboxes above before continuing.';
+      else if (!wotcOk) $('gateStatusHint').textContent = 'Confirm IRS Form 8850 Page 1 is signed before continuing.';
+      else $('gateStatusHint').textContent = 'Pre-offer compliance cleared. Click Next to review and send the offer.';
+    }
+    return { ready, ojtQual, ojtChoice, wotcChoice };
   };
+  const renderHireStepper = (step) => {
+    const labels = [
+      { n: 1, t: '1. Candidate & Role' },
+      { n: 2, t: '2. Schedule & Pay' },
+      { n: 3, t: '3. Benefits & Gate' },
+      { n: 4, t: '4. Review & Send' }
+    ];
+    if ($('hireWizTitle')) $('hireWizTitle').textContent = `New Hire — Step ${step} of 4: ${labels[step - 1].t.replace(/^\d+\.\s*/, '')}`;
+    if ($('hireWizStepper')) {
+      $('hireWizStepper').innerHTML = labels.map((s) => {
+        const st = s.n < step ? 'COMPLETE' : (s.n === step ? 'IN PROGRESS' : 'PENDING');
+        const bg = st === 'COMPLETE' ? 'rgba(0,208,156,.14)' : (st === 'IN PROGRESS' ? 'rgba(255,222,89,.12)' : 'rgba(255,255,255,.02)');
+        const bd = st === 'COMPLETE' ? 'rgba(0,208,156,.45)' : (st === 'IN PROGRESS' ? 'rgba(255,222,89,.45)' : 'var(--border)');
+        const pill = st === 'COMPLETE' ? 's-OPEN' : (st === 'IN PROGRESS' ? 's-TRIGGERED' : 's-CLOSED');
+        return `<div style="padding:6px 8px;border-radius:8px;border:1px solid ${bd};background:${bg}"><div style="font-size:12px;font-weight:700;margin-bottom:2px">${s.t}</div><span class="badge ${pill}" style="font-size:10px">${st}</span></div>`;
+      }).join('');
+    }
+  };
+  const renderStep4Review = () => {
+    const f = $('hireForm');
+    if (!f || !$('hireReviewSummary')) return;
+    const dutiesPicked = [...f.querySelectorAll('input[name="duty_opt"]:checked')].map((el) => el.value);
+    const otherDuty = String(f.duties_other?.value || '').trim();
+    if (otherDuty) dutiesPicked.push(otherDuty);
+    const g = evalStep3Benefits();
+    $('hireReviewSummary').innerHTML = `
+      <div><strong>Candidate:</strong> ${esc(f.full_name.value)} &lt;${esc(f.email.value)}&gt;${f.phone?.value ? ` · ${esc(f.phone.value)}` : ''}</div>
+      <div><strong>Position:</strong> ${esc(f.position.value)}</div>
+      <div><strong>Status &amp; Pay:</strong> ${esc(f.employment_status.value)} · $${esc(f.hourly_rate.value)}/hr · Start ${esc(f.start_date.value)}</div>
+      <div><strong>Schedule:</strong> ${esc(f.schedule.value)}</div>
+      <div><strong>Key Duties:</strong> ${esc(dutiesPicked.join('; '))}</div>
+      <div><strong>Pre-Offer Compliance:</strong> HRWC OJT = ${g.ojtChoice === 'YES' ? 'Yes (Verified)' : 'Skipped/N/A'} · Federal WOTC = ${g.wotcChoice === 'YES' ? 'Yes (Form 8850 Signed)' : 'Skipped'}</div>`;
+  };
+  goHireWizStep = (step) => {
+    wizStep = step;
+    [1, 2, 3, 4].forEach((n) => $(`hwStep${n}`)?.classList.toggle('hidden', n !== step));
+    renderHireStepper(step);
+    if (step === 2) { syncSchedule(); syncWageCheck(); }
+    if (step === 3) { syncSchedule(); evalStep3Benefits(); }
+    if (step === 4) { syncSchedule(); renderStep4Review(); }
+  };
+
+  $('positionChecks')?.addEventListener('change', syncDutiesFromPositions);
   $('schedGrid')?.addEventListener('change', syncSchedule);
   $('hireForm')?.hourly_rate?.addEventListener('input', syncWageCheck);
-  $('hireForm')?.position?.addEventListener('input', () => syncBenefitQualification());
-  $('dutyChecks')?.addEventListener('change', () => syncBenefitQualification());
-  $('hireForm')?.duties_other?.addEventListener('input', () => syncBenefitQualification());
-  $('schedPresetClear')?.addEventListener('click', () => applySchedPreset({}));
+  $('schedPresetClear')?.addEventListener('click', () => {
+    document.querySelectorAll('#schedGrid .sched-row .sched-on').forEach((el) => { el.checked = false; });
+    syncSchedule();
+  });
+  $('hwStep3')?.addEventListener('change', evalStep3Benefits);
 
-  const evalPreOfferGate = () => {
-    const ojt = document.querySelector('input[name="gate_ojt"]:checked')?.value || '';
-    const wotc = document.querySelector('input[name="gate_wotc"]:checked')?.value || '';
-    $('gateOjtSteps')?.classList.toggle('hidden', ojt !== 'YES');
-    $('gateWotcSteps')?.classList.toggle('hidden', wotc !== 'YES');
-    const ojtOk = ojt === 'NO' || (ojt === 'YES' && $('chkOjtEligible')?.checked && $('chkOjtSigned')?.checked);
-    const wotcOk = wotc === 'NO' || (wotc === 'YES' && $('chkWotcSigned')?.checked);
-    const ready = Boolean(ojt && wotc && ojtOk && wotcOk);
-    if ($('unlockOfferBtn')) $('unlockOfferBtn').disabled = !ready;
-    if ($('gateStatusHint')) {
-      if (!ojt || !wotc) $('gateStatusHint').textContent = 'Select Yes or No for both programs above to continue.';
-      else if (!ojtOk) $('gateStatusHint').textContent = 'Confirm both HRWC OJT checkboxes above before unlocking the offer form.';
-      else if (!wotcOk) $('gateStatusHint').textContent = 'Confirm IRS Form 8850 Page 1 is signed before unlocking the offer form.';
-      else $('gateStatusHint').textContent = 'Pre-offer compliance verified. Click Unlock Step 2 to issue the offer.';
-    }
-    return { ready, ojt, wotc };
-  };
-  const resetPreOfferGate = () => {
-    document.querySelectorAll('input[name="gate_ojt"], input[name="gate_wotc"]').forEach((el) => { el.checked = false; });
-    ['chkOjtEligible', 'chkOjtSigned', 'chkWotcSigned'].forEach((id) => { if ($(id)) $(id).checked = false; });
-    evalPreOfferGate();
-  };
-  $('preOfferGate')?.addEventListener('change', evalPreOfferGate);
-  $('cancelGateBtn')?.addEventListener('click', () => { $('preOfferGate').classList.add('hidden'); $('hireForm').classList.add('hidden'); });
+  $('hwNext1Btn')?.addEventListener('click', () => {
+    const f = $('hireForm');
+    if (!f.full_name.reportValidity() || !f.email.reportValidity() || !f.position.reportValidity()) return;
+    const duties = [...f.querySelectorAll('input[name="duty_opt"]:checked')].length + (String(f.duties_other?.value || '').trim() ? 1 : 0);
+    if (!duties) return toast('Select at least one Key Duty / Role Scope for the Offer Letter.', true);
+    goHireWizStep(2);
+  });
+  $('hwBack2Btn')?.addEventListener('click', () => goHireWizStep(1));
+  $('hwNext2Btn')?.addEventListener('click', () => {
+    const f = $('hireForm');
+    const sc = syncSchedule();
+    if (!sc.parts.length) return toast('Select at least one work day in Expected Weekly Schedule.', true);
+    if (!f.hourly_rate.reportValidity() || !f.start_date.reportValidity()) return;
+    const rateVal = Number(String(f.hourly_rate.value || '').replace(/[^0-9.]/g, ''));
+    if (!Number.isFinite(rateVal) || rateVal < 13.75) return toast('Hourly pay rate must be at least $13.75/hr (Virginia 2027 legal minimum wage).', true);
+    goHireWizStep(3);
+  });
+  $('hwBack3Btn')?.addEventListener('click', () => goHireWizStep(2));
+  $('hwNext3Btn')?.addEventListener('click', () => {
+    if (!evalStep3Benefits().ready) return;
+    goHireWizStep(4);
+  });
+  $('hwBack4Btn')?.addEventListener('click', () => goHireWizStep(3));
+
   const sendPreOfferPacket = async ({ ojt, wotc, btn, label }) => {
-    const candidate_name = String($('preCandName')?.value || '').trim();
-    const candidate_email = String($('preCandEmail')?.value || '').trim();
-    const candidate_phone = String($('preCandPhone')?.value || '').trim();
-    const hourly_rate = String($('preCandRate')?.value || '').trim();
-    const start_date = String($('preCandStart')?.value || '').trim();
-    const position = String($('preCandPos')?.value || '').trim();
-    const send_to_hrwc = ojt && Boolean($('chkSendToHrwc')?.checked);
-    if (!candidate_email || !candidate_email.includes('@')) return toast('Enter a valid Candidate Email at the top of Step 1 first.', true);
+    const f = $('hireForm');
+    const candidate_email = String(f?.email?.value || '').trim();
+    if (!candidate_email || !candidate_email.includes('@')) return toast('Enter a valid Candidate Email in Step 1 first.', true);
     btn.disabled = true;
     btn.textContent = 'Sending…';
     try {
       const res = await api('brain/hires/pre-offer-email', {
         method: 'POST',
-        body: { candidate_name: candidate_name || 'Candidate', candidate_email, candidate_phone, hourly_rate, start_date, position, ojt, wotc, send_to_hrwc }
+        body: {
+          candidate_name: String(f.full_name.value || 'Candidate').trim(),
+          candidate_email,
+          candidate_phone: String(f.phone?.value || '').trim(),
+          hourly_rate: String(f.hourly_rate.value || '').trim(),
+          start_date: String(f.start_date.value || '').trim(),
+          position: String(f.position.value || '').trim(),
+          ojt,
+          wotc,
+          send_to_hrwc: ojt && Boolean($('chkSendToHrwc')?.checked)
+        }
       });
       const msg = res.emailSent
         ? `Sent ${res.programs} instructions to ${candidate_email}${res.hrwcSent ? ' + OJT Request emailed to HRWC!' : '!'}`
@@ -1430,49 +1496,20 @@ async function init() {
     btn.textContent = label;
   };
   $('sendOjtEmailBtn')?.addEventListener('click', (e) => sendPreOfferPacket({ ojt: true, wotc: false, btn: e.currentTarget, label: 'Send HRWC OJT Packet' }));
-  $('sendWotcEmailBtn')?.addEventListener('click', (e) => sendPreOfferPacket({ ojt: false, wotc: true, btn: e.currentTarget, label: 'Email WOTC Form 8850 to Candidate' }));
-  $('unlockOfferBtn')?.addEventListener('click', () => {
-    const g = evalPreOfferGate();
-    if (!g.ready) return;
-    $('preOfferGate').classList.add('hidden');
-    $('gateClearedText').textContent = `Pre-Offer Gate Cleared — HRWC 412 OJT: ${g.ojt === 'YES' ? 'Yes (Verified)' : 'No'} · Federal WOTC: ${g.wotc === 'YES' ? 'Yes (Form 8850 Signed)' : 'No'}`;
-    if ($('preCandName')?.value && !$('hireForm').full_name.value) $('hireForm').full_name.value = $('preCandName').value.trim();
-    if ($('preCandEmail')?.value && !$('hireForm').email.value) $('hireForm').email.value = $('preCandEmail').value.trim();
-    if ($('preCandRate')?.value && !$('hireForm').hourly_rate.value) $('hireForm').hourly_rate.value = $('preCandRate').value.trim();
-    if ($('preCandStart')?.value && !$('hireForm').start_date.value) $('hireForm').start_date.value = $('preCandStart').value.trim();
-    syncDutiesFromPositions();
-    if ($('preCandPos')?.value) $('hireForm').position.value = $('preCandPos').value.trim();
-    syncSchedule();
-    syncWageCheck();
-    $('hireForm').classList.remove('hidden');
-    $('hireForm').full_name.focus();
-  });
-  $('reopenGateBtn')?.addEventListener('click', () => { $('hireForm').classList.add('hidden'); $('preOfferGate').classList.remove('hidden'); });
+  $('sendWotcEmailBtn')?.addEventListener('click', (e) => sendPreOfferPacket({ ojt: false, wotc: true, btn: e.currentTarget, label: 'Email Form 8850 to Candidate' }));
 
-  const POSITION_DUTY_MAP = {
-    'Warehouse & Inventory Operations Associate': ['Warehouse Receiving & Freight Intake', 'Inventory Logistics & Pricing'],
-    'Retail Sales & Floor Associate': ['Showroom Restocking & Merchandising', 'Retail Floor & Checkout Support'],
-    'Cashier / Checkout Associate': ['Retail Floor & Checkout Support'],
-    'Social Media & Inventory Specialist': ['Digital Presence & Social Media Marketing', 'Inventory Logistics & Pricing']
-  };
-  const syncDutiesFromPositions = () => {
-    const picked = [...document.querySelectorAll('#positionChecks input[name="position_opt"]:checked')].map((el) => el.value);
-    if (picked.length) $('hireForm').position.value = picked.join(' / ');
-    const wanted = new Set(picked.flatMap((p) => POSITION_DUTY_MAP[p] || []));
-    document.querySelectorAll('#dutyChecks input[name="duty_opt"]').forEach((el) => {
-      el.checked = [...wanted].some((prefix) => String(el.value || '').startsWith(prefix));
-    });
-    syncBenefitQualification();
-  };
-  $('positionChecks')?.addEventListener('change', syncDutiesFromPositions);
   $('newHireBtn')?.addEventListener('click', () => {
-    $('hireForm').reset();
+    const f = $('hireForm');
+    f.reset();
+    document.querySelectorAll('input[name="gate_ojt"], input[name="gate_wotc"]').forEach((el) => { el.checked = false; });
+    ['chkOjtEligible', 'chkOjtSigned', 'chkWotcSigned', 'chkSendToHrwc'].forEach((id) => { if ($(id)) $(id).checked = false; });
+    syncDutiesFromPositions();
     syncSchedule();
-    resetPreOfferGate();
-    $('hireForm').classList.add('hidden');
-    $('preOfferGate').classList.remove('hidden');
+    f.classList.remove('hidden');
+    goHireWizStep(1);
+    f.full_name.focus();
   });
-  $('cancelHireBtn')?.addEventListener('click', () => { $('hireForm').classList.add('hidden'); $('preOfferGate').classList.add('hidden'); });
+  $('cancelHireBtn')?.addEventListener('click', () => $('hireForm').classList.add('hidden'));
   $('hireForm')?.addEventListener('submit', async (e) => {
     e.preventDefault();
     syncSchedule();
