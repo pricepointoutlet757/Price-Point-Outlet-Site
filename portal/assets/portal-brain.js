@@ -1355,8 +1355,13 @@ async function init() {
     if ($('ojtToggleWrap')) $('ojtToggleWrap').classList.toggle('hidden', !ojtQual);
     if ($('ojtQualDetail')) {
       $('ojtQualDetail').innerHTML = ojtQual
-        ? `<div class="muted"><strong>Why use it:</strong> HRWC reimburses 50–75% of wages (up to <strong>$5,000</strong>) while you train (${esc(empStatus)}, $${rateVal.toFixed(2)}/hr, ${secondaryDutyCount ? 'primary Warehouse/Logistics + secondary backup' : 'primary Warehouse/Logistics'}). Choose <strong>Yes</strong> or <strong>No</strong> above.</div>`
-        : `<div style="color:#fca5a5;font-weight:700">How to Qualify (ASD-STE100 Steps — or skip and continue):</div><ol style="margin:4px 0 0 18px;padding:0">${ojtSteps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>`;
+        ? `<div class="muted" style="display:grid;gap:3px">
+            <div><strong>Why use it:</strong> HRWC pays back <strong>50–75% of wages (up to $5,000)</strong> while you train (${esc(empStatus)}, $${rateVal.toFixed(2)}/hr, ${secondaryDutyCount ? 'primary Warehouse/Logistics + secondary backup' : 'primary Warehouse/Logistics'}).</div>
+            <div><strong>Who qualifies:</strong> Local workers who are unemployed, laid off, low-income, veterans, or need hands-on job training (HRWC checks for free).</div>
+            <div><strong>Before you hire:</strong> Do <strong>not</strong> start payroll yet — HRWC must approve the candidate and sign the OJT Agreement first.</div>
+          </div>`
+        : `<div class="muted" style="margin-bottom:6px"><strong>Why use it:</strong> Up to <strong>$5,000</strong> wage reimbursement for qualifying Full-Time ($15.50+/hr) Warehouse/Logistics hires.</div>
+           <div style="color:#fca5a5;font-weight:700">How to Qualify (ASD-STE100 Steps — or skip and continue):</div><ol style="margin:4px 0 0 18px;padding:0">${ojtSteps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>`;
     }
     if (!ojtQual) {
       document.querySelectorAll('input[name="gate_ojt"]').forEach((el) => { el.checked = (el.value === 'NO'); });
@@ -1369,7 +1374,11 @@ async function init() {
     if ($('wotcQualPill')) $('wotcQualPill').innerHTML = pill(wotcQual, wotcQual ? 'ROLE QUALIFIES' : 'DOES NOT QUALIFY');
     if ($('wotcQualDetail')) {
       $('wotcQualDetail').innerHTML = wotcQual
-        ? `<div class="muted"><strong>Why use it:</strong> Cuts S-Corp federal taxes by <strong>$1,500–$9,600</strong> for veterans, SNAP/TANF, or long-term unemployed hires (any ${esc(empStatus)} role, 120+ hrs). Choose <strong>Yes</strong> or <strong>No</strong> above.</div>`
+        ? `<div class="muted" style="display:grid;gap:3px">
+            <div><strong>Why use it:</strong> Cuts S-Corp federal taxes by <strong>$1,500–$9,600 per hire</strong> (any ${esc(empStatus)} role; 120+ hrs partial / 400+ hrs full credit).</div>
+            <div><strong>Who qualifies:</strong> Veterans, SNAP (food stamps) or TANF recipients, long-term unemployed (27+ weeks), SSI recipients, or ex-felons.</div>
+            <div><strong>Before you hire:</strong> Candidate <strong>must</strong> sign &amp; date <code>IRS Form 8850</code> Page 1 <strong>on or before today's offer date</strong> (1 day late voids the credit).</div>
+          </div>`
         : '<div style="color:#fca5a5;font-weight:700">Increase Hourly Pay Rate to at least $13.75/hr in Step 2.</div>';
     }
 
