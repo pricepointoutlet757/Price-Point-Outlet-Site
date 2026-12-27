@@ -1356,46 +1356,70 @@
     const sched = getGbpLangSchedule();
     const footerHoursLine = (sched && sched.footerHours) || t('ftr_hours');
     const footerClosedLine = (sched && sched.footerClosed) || t('ftr_intake');
+    const shopLinks = [
+      { href: '/', label: t('nav_showroom') },
+      { href: '/bin-store', label: lang === 'es' ? 'Tienda de Bins ($4–$1)' : 'Williamsburg Bin Store ($4–$1)' },
+      { href: '/thrift-store-alternative-williamsburg', label: lang === 'es' ? 'Alternativa a Segunda Mano' : 'Thrift Store Alternative' },
+      { href: '/hampton-roads-outlet', label: lang === 'es' ? 'Guía Hampton Roads y Península' : 'Hampton Roads & Peninsula Guide' },
+      { href: '/wholesale-pallets', label: t('nav_wholesale') },
+      { href: '/deals.xml', label: lang === 'es' ? 'Feed RSS de Ofertas en Vivo' : 'Live Deals RSS Feed', raw: true }
+    ];
+    const companyLinks = [
+      { href: '/how-we-do-it', label: t('nav_how') },
+      { href: '/reviews', label: t('nav_reviews') },
+      { href: '/community', label: t('nav_community') },
+      { href: '/meet-amanda', label: t('nav_amanda') },
+      { href: '/jobs', label: t('nav_jobs') },
+      { href: '/visit', label: t('nav_visit') }
+    ];
     mount.innerHTML = `
-      <footer class="bg-[#0a2540] text-white/85 py-12 px-4 sm:px-8 border-t-4 border-[#ff1fa9] mt-16">
-        <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-8 pb-8 border-b border-white/15">
-          <div class="md:col-span-5 space-y-3">
-            <a href="${routeHref('/')}" class="inline-flex items-center min-h-[44px] bg-white rounded-2xl px-4 py-2 border-2 border-[#00d09c]">
-              <img src="/assets/logo.svg" alt="Price Point Outlet" width="200" height="88" loading="lazy" decoding="async" class="h-10 w-auto object-contain" />
-            </a>
-            <p class="text-xs sm:text-sm text-white/80 max-w-sm leading-relaxed">${esc(t('ftr_blurb'))}</p>
-            <div class="flex flex-wrap items-center gap-2 pt-1">
-              <a href="${MAPS_PLACE_URL}" target="_blank" rel="noopener noreferrer" class="min-h-[44px] inline-flex items-center px-3.5 py-2 rounded-full border border-white/20 bg-white/5 hover:bg-white/10 hover:border-[#00d09c] text-xs font-extrabold text-white transition-colors">${esc(t('ftr_gmaps'))}</a>
-              <a href="${FB_PAGE_URL}" target="_blank" rel="noopener noreferrer" class="min-h-[44px] inline-flex items-center px-3.5 py-2 rounded-full border border-white/20 bg-white/5 hover:bg-white/10 hover:border-[#00d09c] text-xs font-extrabold text-white transition-colors">${esc(t('ftr_fb'))}</a>
-              <a href="${YELP_PAGE_URL}" target="_blank" rel="noopener noreferrer" class="min-h-[44px] inline-flex items-center px-3.5 py-2 rounded-full border border-white/20 bg-white/5 hover:bg-white/10 hover:border-[#00d09c] text-xs font-extrabold text-white transition-colors">${esc(t('ftr_yelp'))}</a>
+      <footer class="bg-[#0a2540] text-white/85 border-t-4 border-[#ff1fa9] mt-16 ppo-footer-shell">
+        <div class="max-w-7xl mx-auto">
+          <div class="ppo-footer-grid">
+            <div class="space-y-3">
+              <a href="${routeHref('/')}" class="inline-flex items-center min-h-[44px] bg-white rounded-2xl px-4 py-2 border-2 border-[#00d09c]">
+                <img src="/assets/logo.svg" alt="Price Point Outlet" width="200" height="88" loading="lazy" decoding="async" class="h-10 w-auto object-contain" />
+              </a>
+              <p class="text-xs sm:text-sm text-white/80 max-w-xs leading-relaxed">${esc(t('ftr_blurb'))}</p>
+              <div class="flex flex-wrap items-center gap-2 pt-1">
+                <a href="${MAPS_PLACE_URL}" target="_blank" rel="noopener noreferrer" class="min-h-[44px] inline-flex items-center px-3.5 py-2 rounded-full border border-white/20 bg-white/5 hover:bg-white/10 hover:border-[#00d09c] text-xs font-extrabold text-white transition-colors">${esc(t('ftr_gmaps'))}</a>
+                <a href="${FB_PAGE_URL}" target="_blank" rel="noopener noreferrer" class="min-h-[44px] inline-flex items-center px-3.5 py-2 rounded-full border border-white/20 bg-white/5 hover:bg-white/10 hover:border-[#00d09c] text-xs font-extrabold text-white transition-colors">${esc(t('ftr_fb'))}</a>
+                <a href="${YELP_PAGE_URL}" target="_blank" rel="noopener noreferrer" class="min-h-[44px] inline-flex items-center px-3.5 py-2 rounded-full border border-white/20 bg-white/5 hover:bg-white/10 hover:border-[#00d09c] text-xs font-extrabold text-white transition-colors">${esc(t('ftr_yelp'))}</a>
+              </div>
+            </div>
+
+            <nav aria-label="${lang === 'es' ? 'Compras y Guías' : 'Shop & Guides'}">
+              <span class="ppo-footer-heading">${lang === 'es' ? 'Compras y Guías' : 'Shop & Guides'}</span>
+              <ul class="ppo-footer-list">
+                ${shopLinks.map((item) => `<li><a href="${item.raw ? item.href : routeHref(item.href)}" class="ppo-footer-link">${esc(item.label)}</a></li>`).join('')}
+              </ul>
+            </nav>
+
+            <nav aria-label="${lang === 'es' ? 'Nuestra Tienda' : 'About & Info'}">
+              <span class="ppo-footer-heading">${lang === 'es' ? 'Nuestra Tienda' : 'About & Info'}</span>
+              <ul class="ppo-footer-list">
+                ${companyLinks.map((item) => `<li><a href="${routeHref(item.href)}" class="ppo-footer-link">${esc(item.label)}</a></li>`).join('')}
+              </ul>
+            </nav>
+
+            <div class="space-y-2 text-xs">
+              <span class="ppo-footer-heading">${esc(t('ftr_storefront'))}</span>
+              <p><a href="${MAPS_PLACE_URL}" target="_blank" rel="noopener noreferrer" class="font-bold text-white hover:text-[#00d09c] underline decoration-white/35 underline-offset-4">7521-E Richmond Rd, Williamsburg, VA 23188 ↗</a></p>
+              <p><a href="tel:+17575044436" class="font-bold text-white hover:text-[#00d09c]">(757) 504-4436</a></p>
+              <p class="leading-relaxed">${esc(footerHoursLine)}</p>
+              <p class="text-white/70 leading-relaxed">${esc(footerClosedLine)}</p>
+              <p class="pt-0.5">
+                <a href="mailto:${['amanda', 'pricepointoutlet.us'].join('@')}" class="inline-flex items-center min-h-[36px] text-[#00d09c] font-bold hover:underline">${['amanda', 'pricepointoutlet.us'].join('@')}</a>
+              </p>
             </div>
           </div>
-          <nav aria-label="${esc(t('ftr_explore'))}" class="md:col-span-3 space-y-1 text-xs">
-            <span class="font-display text-sm text-[#ffde59] block mb-2">${esc(t('ftr_explore'))}</span>
-            <ul class="space-y-1">
-              ${PAGES.map((p) => `<li><a href="${routeHref(p.href)}" class="min-h-[44px] flex items-center text-white/85 hover:text-[#00d09c] font-bold">${esc(t(p.key))}</a></li>`).join('')}
-              <li><a href="${routeHref('/bin-store')}" class="min-h-[44px] flex items-center text-white/85 hover:text-[#00d09c] font-bold">${lang === 'es' ? 'Tienda de Bins ($4–$1)' : 'Williamsburg Bin Store ($4–$1)'}</a></li>
-              <li><a href="${routeHref('/thrift-store-alternative-williamsburg')}" class="min-h-[44px] flex items-center text-white/85 hover:text-[#00d09c] font-bold">${lang === 'es' ? 'Alternativa a Segunda Mano' : 'Thrift Store Alternative'}</a></li>
-              <li><a href="${routeHref('/hampton-roads-outlet')}" class="min-h-[44px] flex items-center text-white/85 hover:text-[#00d09c] font-bold">${lang === 'es' ? 'Guía Hampton Roads y Península' : 'Hampton Roads & Peninsula Guide'}</a></li>
-              <li><a href="/deals.xml" class="min-h-[44px] flex items-center text-white/70 hover:text-[#ffde59] font-bold">${lang === 'es' ? 'Feed RSS de Ofertas en Vivo' : 'Live Deals RSS Feed'}</a></li>
-            </ul>
-          </nav>
-          <div class="md:col-span-4 space-y-2 text-xs">
-            <span class="font-display text-sm text-[#ffde59] block mb-2">${esc(t('ftr_storefront'))}</span>
-            <p><a href="${MAPS_PLACE_URL}" target="_blank" rel="noopener noreferrer" class="font-bold text-white hover:text-[#00d09c] underline decoration-white/35 underline-offset-4">7521-E Richmond Rd, Williamsburg, VA 23188 ↗</a></p>
-            <p><a href="tel:+17575044436" class="font-bold text-white hover:text-[#00d09c]">(757) 504-4436</a></p>
-            <p>${esc(footerHoursLine)}</p>
-            <p class="text-white/70">${esc(footerClosedLine)}</p>
-            <p class="pt-1">
-              <a href="mailto:${['amanda', 'pricepointoutlet.us'].join('@')}" class="inline-flex items-center min-h-[44px] text-[#00d09c] font-bold hover:underline">${['amanda', 'pricepointoutlet.us'].join('@')}</a>
-            </p>
+
+          <div class="ppo-footer-bottom">
+            <span>${esc(t('ftr_copy_l'))}</span>
+            <a id="footerAltLangLink" href="${alternateLangHref()}" lang="${lang === 'en' ? 'es' : 'en'}" hreflang="${lang === 'en' ? 'es-US' : 'en-US'}" class="min-h-[44px] inline-flex items-center text-[#ffde59] hover:text-[#00d09c] font-bold underline decoration-white/30 underline-offset-4">${esc(t('ftr_alt_lang'))}</a>
+            <a href="/portal/" rel="nofollow" class="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 rounded-full border border-[#00d09c]/60 text-[#00d09c] hover:bg-[#00d09c] hover:text-[#0a2540] font-bold transition-colors"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>${esc(t('ftr_portal'))}</a>
+            <span>${esc(t('ftr_copy_r'))}</span>
           </div>
-        </div>
-        <div class="max-w-7xl mx-auto pt-6 flex flex-wrap items-center justify-between gap-3 text-[11px] text-white/70">
-          <span>${esc(t('ftr_copy_l'))}</span>
-          <a id="footerAltLangLink" href="${alternateLangHref()}" lang="${lang === 'en' ? 'es' : 'en'}" hreflang="${lang === 'en' ? 'es-US' : 'en-US'}" class="min-h-[44px] inline-flex items-center text-[#ffde59] hover:text-[#00d09c] font-bold underline decoration-white/30 underline-offset-4">${esc(t('ftr_alt_lang'))}</a>
-          <a href="/portal/" rel="nofollow" class="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 rounded-full border border-[#00d09c]/60 text-[#00d09c] hover:bg-[#00d09c] hover:text-[#0a2540] font-bold transition-colors"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>${esc(t('ftr_portal'))}</a>
-          <span>${esc(t('ftr_copy_r'))}</span>
         </div>
       </footer>
     `;

@@ -2125,3 +2125,79 @@ body main details.rounded-2xl:nth-child(3n) {
 
 
 
+
+/* ==========================================================================
+   Clean Compact 4-Column Footer
+   ========================================================================== */
+.ppo-footer-shell {
+  padding: 2.5rem 1rem 2rem;
+}
+@media (min-width: 640px) {
+  .ppo-footer-shell {
+    padding: 2.75rem 2rem 2rem;
+  }
+}
+.ppo-footer-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2rem;
+  padding-bottom: 1.75rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}
+@media (min-width: 640px) {
+  .ppo-footer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem 1.75rem;
+  }
+}
+@media (min-width: 1024px) {
+  .ppo-footer-grid {
+    grid-template-columns: 1.35fr 1fr 1fr 1.15fr;
+    gap: 2rem;
+    align-items: start;
+  }
+}
+.ppo-footer-heading {
+  display: block;
+  font-family: 'Paytone One', sans-serif;
+  font-size: 0.9375rem;
+  color: #ffde59;
+  margin-bottom: 0.65rem;
+  letter-spacing: 0.01em;
+}
+.ppo-footer-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+.ppo-footer-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.84);
+  text-decoration: none;
+  transition: color 150ms ease;
+}
+.ppo-footer-link:hover {
+  color: #00d09c;
+}
+@media (min-width: 1024px) {
+  .ppo-footer-link {
+    min-height: 30px;
+  }
+}
+.ppo-footer-bottom {
+  padding-top: 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.72);
+}
