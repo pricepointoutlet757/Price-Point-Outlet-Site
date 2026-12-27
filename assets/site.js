@@ -938,15 +938,16 @@
   };
 
   const isEsPath = /^\/es(?:\/|$)/.test(window.location.pathname || '');
+  const isStaticLocalizedPage = document.body && (document.body.getAttribute('data-page') === 'bin-store' || document.body.getAttribute('data-page') === 'hampton-roads-outlet');
   let lang = isEsPath || document.documentElement.lang === 'es' ? 'es' : 'en';
-  if (!isEsPath) {
+  if (!isEsPath && !isStaticLocalizedPage) {
     try {
       const saved = localStorage.getItem(LANG_KEY);
       if (saved === 'es' || saved === 'en') lang = saved;
     } catch (_) {}
   } else {
     try {
-      localStorage.setItem(LANG_KEY, 'es');
+      localStorage.setItem(LANG_KEY, lang);
     } catch (_) {}
   }
 
@@ -1334,9 +1335,15 @@
     if (btn) {
       btn.addEventListener('click', (e) => {
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+        const nextLang = lang === 'en' ? 'es' : 'en';
+        try { localStorage.setItem(LANG_KEY, nextLang); } catch (_) {}
+        if (activePage === 'bin-store' || activePage === 'hampton-roads-outlet') {
+          e.preventDefault();
+          window.location.href = alternateLangHref();
+          return;
+        }
         e.preventDefault();
-        lang = lang === 'en' ? 'es' : 'en';
-        try { localStorage.setItem(LANG_KEY, lang); } catch (_) {}
+        lang = nextLang;
         syncUrlWithLang();
         applyAllTranslations();
       });
@@ -1367,6 +1374,9 @@
             <span class="font-display text-sm text-[#ffde59] block mb-2">${esc(t('ftr_explore'))}</span>
             <ul class="space-y-1">
               ${PAGES.map((p) => `<li><a href="${routeHref(p.href)}" class="min-h-[44px] flex items-center text-white/85 hover:text-[#00d09c] font-bold">${esc(t(p.key))}</a></li>`).join('')}
+              <li><a href="${routeHref('/bin-store')}" class="min-h-[44px] flex items-center text-white/85 hover:text-[#00d09c] font-bold">${lang === 'es' ? 'Tienda de Bins ($4–$1)' : 'Williamsburg Bin Store ($4–$1)'}</a></li>
+              <li><a href="${routeHref('/hampton-roads-outlet')}" class="min-h-[44px] flex items-center text-white/85 hover:text-[#00d09c] font-bold">${lang === 'es' ? 'Guía Hampton Roads y Península' : 'Hampton Roads & Peninsula Guide'}</a></li>
+              <li><a href="/deals.xml" class="min-h-[44px] flex items-center text-white/70 hover:text-[#ffde59] font-bold">${lang === 'es' ? 'Feed RSS de Ofertas en Vivo' : 'Live Deals RSS Feed'}</a></li>
             </ul>
           </nav>
           <div class="md:col-span-4 space-y-2 text-xs">
@@ -1392,9 +1402,15 @@
     if (altLink) {
       altLink.addEventListener('click', (e) => {
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+        const nextLang = lang === 'en' ? 'es' : 'en';
+        try { localStorage.setItem(LANG_KEY, nextLang); } catch (_) {}
+        if (activePage === 'bin-store' || activePage === 'hampton-roads-outlet') {
+          e.preventDefault();
+          window.location.href = alternateLangHref();
+          return;
+        }
         e.preventDefault();
-        lang = lang === 'en' ? 'es' : 'en';
-        try { localStorage.setItem(LANG_KEY, lang); } catch (_) {}
+        lang = nextLang;
         syncUrlWithLang();
         applyAllTranslations();
       });

@@ -5,7 +5,7 @@
  * 2. Returns 404 for repository-internal files that Git-integrated Pages builds would otherwise
  *    publish as static assets (Pages does not honor .assetsignore for Git builds).
  */
-const INTERNAL_PATH = /^\/(?:AGENTS\.md|GEMINI\.md|README\.md|wrangler\.toml|package(?:-lock)?\.json|\.assetsignore|\.gitignore|\.dev\.vars[^/]*|(?:docs|scripts|wiki|portal-backend|workers|swam-upload-ready|\.agents|\.github|\.wrangler|node_modules)(?:\/.*)?)$/i;
+const INTERNAL_PATH = /^\/(?:AGENTS\.md|GEMINI\.md|README\.md|wrangler\.toml|package(?:-lock)?\.json|\.assetsignore|\.gitignore|\.dev\.vars[^/]*|JPG-01\.jpg|SVG-01\.svg|headshot\.jpg|suite-e-storefront\.jpg|suite-9-warehouse-loading-dock\.jpg|(?:docs|scripts|wiki|portal-backend|workers|swam-upload-ready|\.agents|\.github|\.wrangler|node_modules)(?:\/.*)?)$/i;
 
 export async function onRequest(context) {
   const url = new URL(context.request.url);

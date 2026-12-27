@@ -2,7 +2,12 @@ User-agent: *
 Allow: /
 Disallow: /api/
 Disallow: /portal/
+Disallow: /assets/forms/
 Disallow: /cdn-cgi/
 Disallow: /es/cdn-cgi/
 
+# Canonical Sitemap, Live Deals Feed & AI Entity Directory
 Sitemap: https://pricepointoutlet.us/sitemap.xml
+# Live Deals RSS: https://pricepointoutlet.us/deals.xml
+# AI / LLM Context: https://pricepointoutlet.us/llms.txt
+# AI / LLM Full Guide: https://pricepointoutlet.us/llms-full.txt

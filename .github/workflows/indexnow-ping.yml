@@ -7,6 +7,8 @@ on:
       - '*.html'
       - 'es/*.html'
       - 'sitemap.xml'
+      - 'llms.txt'
+      - 'llms-full.txt'
       - 'e4b91c7a2f8d4e0b9c6a3f1d8e5b2c4a.txt'
   workflow_dispatch:
 
@@ -15,7 +17,7 @@ permissions:
 
 jobs:
   indexnow:
-    name: Submit 16 Canonical URLs to IndexNow API
+    name: Submit All Canonical URLs to IndexNow API
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

@@ -4,8 +4,8 @@
  *
  * Unattended zero-cost CLI powered by official Google Search Console API + IndexNow Protocol:
  *   1. --submit-sitemap : Submits https://pricepointoutlet.us/sitemap.xml & verifies 0 errors
- *   2. --indexnow       : Pushes all 14 EN + ES URLs to Bing, Yahoo, DuckDuckGo & ChatGPT Search
- *   3. --inspect        : Audits live Google index verdict, crawl date, canonicals & JSON-LD rich results across all 14 URLs
+ *   2. --indexnow       : Pushes all canonical EN + ES sitemap URLs to Bing, Yahoo, DuckDuckGo & ChatGPT Search
+ *   3. --inspect        : Audits live Google index verdict, crawl date, canonicals & JSON-LD rich results across all sitemap URLs
  *   4. --keywords       : Pulls real organic search queries, striking-distance ranks (#4–#20), CTR gaps, and missing on-page terms -> docs/seo-keyword-radar.md
  *   5. --all (default)  : Runs --submit-sitemap, --inspect, --keywords, and --indexnow
  *
@@ -26,7 +26,7 @@ const RADAR_DOC_PATH = path.join(ROOT, 'docs', 'seo-keyword-radar.md');
 const SITE_PROPERTY = 'sc-domain:pricepointoutlet.us';
 const PROD_ORIGIN = 'https://pricepointoutlet.us';
 const SITEMAP_URL = `${PROD_ORIGIN}/sitemap.xml`;
-const INDEXNOW_KEY = '8f4c2e9a7b1d6f3e5c0a8b4d2e9f1a6c';
+const INDEXNOW_KEY = 'e4b91c7a2f8d4e0b9c6a3f1d8e5b2c4a';
 const INDEXNOW_KEY_LOCATION = `${PROD_ORIGIN}/${INDEXNOW_KEY}.txt`;
 const WEBMASTERS_V3 = 'https://www.googleapis.com/webmasters/v3';
 const INSPECTION_V1 = 'https://searchconsole.googleapis.com/v1/urlInspection/index:inspect';
@@ -72,7 +72,9 @@ function collectLocalCorpusText() {
     'reviews.html',
     'community.html',
     'jobs.html',
-    'meet-amanda.html'
+    'meet-amanda.html',
+    'bin-store.html',
+    'hampton-roads-outlet.html'
   ];
   let combined = '';
   for (const f of htmlFiles) {
