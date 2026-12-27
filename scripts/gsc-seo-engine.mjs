@@ -74,7 +74,8 @@ function collectLocalCorpusText() {
     'jobs.html',
     'meet-amanda.html',
     'bin-store.html',
-    'hampton-roads-outlet.html'
+    'hampton-roads-outlet.html',
+    'thrift-store-alternative-williamsburg.html'
   ];
   let combined = '';
   for (const f of htmlFiles) {

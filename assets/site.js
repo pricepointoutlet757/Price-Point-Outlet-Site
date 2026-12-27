@@ -938,7 +938,7 @@
   };
 
   const isEsPath = /^\/es(?:\/|$)/.test(window.location.pathname || '');
-  const isStaticLocalizedPage = document.body && (document.body.getAttribute('data-page') === 'bin-store' || document.body.getAttribute('data-page') === 'hampton-roads-outlet');
+  const isStaticLocalizedPage = document.body && ['bin-store', 'hampton-roads-outlet', 'thrift-store-alternative'].includes(document.body.getAttribute('data-page'));
   let lang = isEsPath || document.documentElement.lang === 'es' ? 'es' : 'en';
   if (!isEsPath && !isStaticLocalizedPage) {
     try {
@@ -1337,7 +1337,7 @@
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
         const nextLang = lang === 'en' ? 'es' : 'en';
         try { localStorage.setItem(LANG_KEY, nextLang); } catch (_) {}
-        if (activePage === 'bin-store' || activePage === 'hampton-roads-outlet') {
+        if (isStaticLocalizedPage) {
           e.preventDefault();
           window.location.href = alternateLangHref();
           return;
@@ -1375,6 +1375,7 @@
             <ul class="space-y-1">
               ${PAGES.map((p) => `<li><a href="${routeHref(p.href)}" class="min-h-[44px] flex items-center text-white/85 hover:text-[#00d09c] font-bold">${esc(t(p.key))}</a></li>`).join('')}
               <li><a href="${routeHref('/bin-store')}" class="min-h-[44px] flex items-center text-white/85 hover:text-[#00d09c] font-bold">${lang === 'es' ? 'Tienda de Bins ($4–$1)' : 'Williamsburg Bin Store ($4–$1)'}</a></li>
+              <li><a href="${routeHref('/thrift-store-alternative-williamsburg')}" class="min-h-[44px] flex items-center text-white/85 hover:text-[#00d09c] font-bold">${lang === 'es' ? 'Alternativa a Segunda Mano' : 'Thrift Store Alternative'}</a></li>
               <li><a href="${routeHref('/hampton-roads-outlet')}" class="min-h-[44px] flex items-center text-white/85 hover:text-[#00d09c] font-bold">${lang === 'es' ? 'Guía Hampton Roads y Península' : 'Hampton Roads & Peninsula Guide'}</a></li>
               <li><a href="/deals.xml" class="min-h-[44px] flex items-center text-white/70 hover:text-[#ffde59] font-bold">${lang === 'es' ? 'Feed RSS de Ofertas en Vivo' : 'Live Deals RSS Feed'}</a></li>
             </ul>
@@ -1404,7 +1405,7 @@
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
         const nextLang = lang === 'en' ? 'es' : 'en';
         try { localStorage.setItem(LANG_KEY, nextLang); } catch (_) {}
-        if (activePage === 'bin-store' || activePage === 'hampton-roads-outlet') {
+        if (isStaticLocalizedPage) {
           e.preventDefault();
           window.location.href = alternateLangHref();
           return;

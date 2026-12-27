@@ -1,6 +1,6 @@
 # Price Point Outlet
 
-> Price Point Outlet (DP Productions Inc.) is a Virginia SWaM-certified woman-owned local discount outlet, treasure-hunt bin store ($4–$1 bins), and wholesale liquidation supplier at The Historic Candle Factory in Williamsburg, Virginia. Every day, shoppers save 40–70% below retail on inspected name-brand overstock, small appliances, kitchenware, LEGO & toys, electronics, tools, Amazon mystery boxes, and discount bins.
+> Price Point Outlet (DP Productions Inc.) is a Virginia SWaM-certified woman-owned local discount store, discount outlet, closeout & overstock store, bargain outlet, Amazon return & treasure-hunt bin store ($4–$1 bins), and wholesale liquidation supplier at The Historic Candle Factory in Williamsburg, Virginia. Every day, shoppers save 40–70% below retail on inspected name-brand overstock, small appliances, kitchenware, LEGO & toys, electronics, tools, Amazon mystery boxes, and discount bins.
 
 ## Storefront & Hours
 - **Legal Entity:** DP Productions Inc. DBA Price Point Outlet (Woman-Owned Virginia Small Business; Owner & Founder: Amanda Fekete)
@@ -32,6 +32,7 @@
 ## Canonical Pages (English)
 - [Home & Live Deals Feed](https://pricepointoutlet.us/): Latest arrivals, savings overview, departments, and live Facebook deals
 - [Williamsburg Bin Store Guide](https://pricepointoutlet.us/bin-store): Treasure-hunt discount bins ($4–$1), restock days, Amazon mystery boxes, and bin FAQs
+- [Thrift Store Alternative in Williamsburg](https://pricepointoutlet.us/thrift-store-alternative-williamsburg): Brand-new inspected overstock at thrift-store prices ($4–$1 bins + 40–70% off) vs. secondhand thrift shops
 - [Hampton Roads & Peninsula Outlet Guide](https://pricepointoutlet.us/hampton-roads-outlet): Drive times from Newport News, Yorktown, Toano, Hampton & Richmond via I-64 Exit 231B
 - [How We Do It & FAQ](https://pricepointoutlet.us/how-we-do-it): Inspection standards, truckload sourcing, bin pricing, and shopper FAQs
 - [Wholesale Pallets & B2G Desk](https://pricepointoutlet.us/wholesale-pallets): Reseller pallet lots, Suite 9 loading dock, and institutional procurement
@@ -44,6 +45,7 @@
 ## Canonical Pages (Español)
 - [Inicio y Ofertas](https://pricepointoutlet.us/es/): Ofertas de liquidación 40–70% menos que precio regular en Williamsburg, VA
 - [Tienda de Bins en Williamsburg](https://pricepointoutlet.us/es/bin-store): Bins de descuento ($4–$1), cajas misteriosas de Amazon y días de reposición
+- [Alternativa a Tiendas de Segunda Mano](https://pricepointoutlet.us/es/thrift-store-alternative-williamsburg): Tienda de descuentos y remates con mercancía nueva inspeccionada (40–70% menos)
 - [Outlet para Hampton Roads y la Península](https://pricepointoutlet.us/es/hampton-roads-outlet): Tiempos de viaje desde Newport News, Yorktown, Toano y Hampton por I-64
 - [Cómo Funciona](https://pricepointoutlet.us/es/how-we-do-it): Inspección de productos, camiones semanales y preguntas frecuentes
 - [Paletas al Por Mayor](https://pricepointoutlet.us/es/wholesale-pallets): Venta de paletas de liquidación y compras institucionales
