@@ -21,7 +21,7 @@
 ## Institutional & Government Procurement (B2G)
 - **Virginia SWaM Certification:** Certified Women-Owned & Micro Business — **SWaM #849502**
 - **Virginia eVA Supplier ID:** SUP379054 (VLIN: VA10143610) — Accepts Commonwealth Visa SPCC micro-purchases (<= $10,000) & Form ST-12 tax-exempt orders
-- **Federal SAM.gov UEI:** T1ZUJUZ99LW8
+- **Federal SAM.gov Active:** UEI `T1ZUJUZ99LW8` · **DLA CAGE Code:** `293G3` (All Awards & Federal GPC Micro-Purchases <= $10,000)
 - **Primary NAICS:** 455219 (All Other General Merchandise Retailers), 459999 (All Other Miscellaneous Retailers), 423990 (Other Miscellaneous Durable Goods Merchant Wholesalers)
 - **Capability Statement PDF:** https://pricepointoutlet.us/assets/Price-Point-Outlet-Capability-Statement.pdf
 

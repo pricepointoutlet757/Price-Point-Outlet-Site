@@ -8,7 +8,7 @@
 - **Ownership:** 100% Woman-Owned Virginia Small Business — Amanda Fekete, Owner & Founder
 - **Virginia SWaM Certification:** #849502 (Women-Owned & Micro Certified)
 - **Virginia eVA Supplier ID:** SUP379054 (VLIN: VA10143610)
-- **Federal SAM.gov UEI:** T1ZUJUZ99LW8
+- **Federal SAM.gov Active:** UEI `T1ZUJUZ99LW8` · **DLA CAGE Code:** `293G3` (Activated 2026-12-29 · All Awards & Federal GPC Ready)
 - **Primary NAICS Codes:**
   - `455219` — All Other General Merchandise Retailers
   - `459999` — All Other Miscellaneous Retailers
