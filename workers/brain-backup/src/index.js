@@ -468,8 +468,9 @@ export async function runOnboardingWatcher(env) {
     const markerId = `hire:${c.email}`;
     const seen = await env.BRAIN_DB.prepare('SELECT 1 FROM inbox_queue WHERE gmail_id = ?1').bind(markerId).first();
     if (seen) continue;
-    // Skip internal test email from initial setup
-    if (c.email === 'joefek@gmail.com') {
+    // Skip configured internal test emails (set via ONBOARDING_TEST_EMAILS secret)
+    const testEmails = new Set(String(env.ONBOARDING_TEST_EMAILS || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean));
+    if (testEmails.has(String(c.email || '').toLowerCase())) {
       await env.BRAIN_DB.prepare(
         "INSERT OR IGNORE INTO inbox_queue (gmail_id, thread_id, received_at, sender, subject, snippet, matched_rule, suggested_category, status) VALUES (?1,'',?2,?3,?4,?5,'ONBOARDING','HR & Governance','DISMISSED')"
       ).bind(markerId, todayIso, c.email, `Test intake: ${c.fullName}`, 'Initial setup test submission').run();
